@@ -1,6 +1,6 @@
 # Sightline: Work Split
 
-**Approach:** build the shared core loop **together** (pair programming), then each member owns **one complete feature** from gesture to AI to speech. Each member also looks after one core piece and one project-wide area, so nothing shared goes unowned.
+**Approach:** build the shared core loop **together** (pair programming), then each member owns **one complete feature** from gesture to AI to speech, **one core piece**, and **one HCI responsibility**. Nobody is code-only: every member also writes a persona and a task analysis, evaluates the whole app, runs study sessions, and leads one part of the HCI work.
 
 > Fill in names in the first PR: Member 1 = ______ · Member 2 = ______ · Member 3 = ______
 
@@ -8,48 +8,63 @@
 
 ## 1. Who owns what
 
-|                                | **Member 1: Describe mode**                                                                                                                  | **Member 2: Read mode**                                                                                               | **Member 3: Accessibility & personalisation**                                                                              |
-| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| **Feature, end to end**        | Double-tap capture, two-finger tap for detail, describe prompt, clock directions, short vs detailed wording, capture/thinking/success sounds | Swipe to switch mode, swipe down to stop, read prompt, long text in chunks, "no text found", mode-change/error sounds | Spoken settings menu, single-tap mode, long-press timing, speech rate, captions, high contrast, vibration, spoken tutorial |
-| **Extra AI/vision task**       | Prompt test set of 20 photos, response-time measurements                                                                                     | "I think…" wording for low confidence                                                                                 | Image check on the phone (too dark / blurry → instant advice)                                                              |
-| **Core piece they look after** | Gemini backend (`api/`)                                                                                                                      | Speech + sound engine (`src/output/speech.ts`, `cues.ts`)                                                             | Camera (`src/input/camera.ts`) + gesture engine                                                                            |
-| **Project-wide area**          | Deployment, API key, Vercel                                                                                                                  | Logging, error handling, Sentry                                                                                       | Study coordination and analysis                                                                                            |
-| **CV line**                    | "Built the AI scene-description pipeline"                                                                                                    | "Built the OCR reading mode and the audio and error-handling system"                                                  | "Built accessibility personalisation and on-device image checks"                                                           |
+|                                  | **Member 1: Describe mode**                                                                                         | **Member 2: Read mode**                                                                                                                       | **Member 3: Accessibility & personalisation**                                                                                  |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| **Feature, end to end**          | Double-tap capture handler, two-finger tap (short/detailed), describe prompt, clock directions, short vs detailed wording | Swipe left/right mode handlers, swipe down to stop, read prompt, long text in chunks, "no text found", spoken error messages               | Spoken settings menu, single-tap mode, long-press repeat and timing, speech rate, captions, high contrast, spoken tutorial     |
+| **Extra technical task**         | Prompt test set of 20 photos + response-time measurements; **on-device image check** (too dark / blurry → instant advice) | Haptic patterns matched to the sound cues; "I think…" wording for low confidence; capture/thinking/success/error/mode-change cues (with M1) | Camera capture + resize (spoken camera errors); gesture engine thresholds tuned from pilot results                              |
+| **Core piece they look after**   | Gemini backend (`api/`)                                                                                             | Speech + sound engine (`src/output/speech.ts`, `cues.ts`)                                                                                     | Camera (`src/input/camera.ts`) + gesture engine (detects gestures only)                                                        |
+| **Engineering project-wide**     | Deployment, API key, Vercel                                                                                         | Logging, error handling, Sentry                                                                                                               | GitHub repo hygiene: protected `main`, CI green, PR template                                                                   |
+| **HCI lead area**                | **User study execution and analysis:** data collection, analysis script, task time/success, SUS, charts, results section | **Heuristic evaluation and design rationale:** merge the 3 evaluations, severity ratings, fix list; compile the design-rationale document | **User study design and ethics:** protocol, consent form, session script, counterbalancing, object/label sets, SUS + interview questions, recruitment |
+| **Own HCI documents (each)**     | Persona: fully blind adult · Task analysis: describe a scene                                                        | Persona: low-vision older adult · Task analysis: read a product label                                                                         | Persona: motor impairment / hard of hearing · Task analysis: change a setting                                                  |
+| **CV line**                      | "Built the AI scene-description pipeline and analysed the user study (task time, SUS)"                              | "Built the OCR reading mode and audio/haptic feedback system; led the heuristic evaluation"                                                   | "Built the gesture engine and accessibility personalisation; designed the user study"                                          |
+
+### Balance check (rough days of effort, 7-day plan)
+
+| Member | Feature + core code | HCI lead work | Individual HCI items (persona, task analysis, own-feature analysis, 2 study sessions, viva Q&A) |
+| ------ | ------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
+| M1     | ~7                  | ~2.5          | same for all three                                                                                |
+| M2     | ~7                  | ~2            | same for all three                                                                                |
+| M3     | ~7                  | ~1.5 + study log events | same for all three                                                                      |
 
 ### Files by owner
 
-| Member 1                                | Member 2                                     | Member 3                                                  | Shared (all review)   |
-| --------------------------------------- | -------------------------------------------- | --------------------------------------------------------- | --------------------- |
-| `api/describe.ts`, `api/_lib/gemini.ts` | `src/output/speech.ts`, `cues.ts`            | `src/input/camera.ts`, `gestures.ts` (engine)             | `shared/*`            |
-| `api/_lib/prompts.ts` (describe)        | `api/_lib/prompts.ts` (read)                 | `src/ai/imageCheck.ts`                                    | `src/App.tsx`         |
-| `src/ai/client.ts`                      | `src/ai/format.ts` (read, "I think", errors) | `src/settings/*` (settings, screen, tutorial)             | `src/dev/DevPage.tsx` |
-| `src/ai/format.ts` (describe)           | `src/input/modes.ts`                         | `src/output/haptics.ts`, `Captions.tsx`, `src/styles.css` |                       |
-| `study/prompt-harness/`                 | `src/lib/*` (logger, Sentry, debug panel)    | `src/study/*`, `study/*`                                  |                       |
+| Member 1                                      | Member 2                                                          | Member 3                                                          | Shared (all review)   |
+| --------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------- |
+| `api/describe.ts`, `api/_lib/gemini.ts`       | `src/output/speech.ts`, `cues.ts`, `haptics.ts`                   | `src/input/camera.ts`, `gestures.ts` (engine)                     | `shared/*`            |
+| `api/_lib/prompts.describe.ts` (see note)     | `api/_lib/prompts.read.ts` (see note)                             | `src/settings/*` (settings, screen, tutorial)                     | `src/App.tsx`         |
+| `src/ai/client.ts`                            | `src/ai/format.read.ts` (read, "I think", errors) (see note)      | `src/output/Captions.tsx`, `src/styles.css`                       | `src/dev/DevPage.tsx` |
+| `src/ai/format.describe.ts` (see note)        | `src/input/modes.ts`                                              | `src/study/*` (study event logging)                               |                       |
+| `src/ai/imageCheck.ts`                        | `src/lib/*` (logger, Sentry, debug panel)                         | `study/consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets |          |
+| `study/prompt-harness/`, `study/analysis/`    | `docs/hci/heuristic-evaluation.md`, `docs/hci/design-rationale.md` | `docs/hci/` own persona + task analysis (all members do this)     |                       |
 
-Search the code for `TODO (Member N)` with your number to find your tasks.
+**Note (first PR):** split `prompts.ts` and `format.ts` into per-mode files (`prompts.describe.ts` / `prompts.read.ts`, `format.describe.ts` / `format.read.ts`) so M1 and M2 never edit the same file.
+
+Search the code for `TODO (Member N)` with your number to find your tasks. After this change, move the `TODO (Member 3)` comments in `imageCheck.ts` to Member 1 and in `haptics.ts` to Member 2.
 
 ---
 
 ## 2. Working rules
 
 - **Small PRs, merged at least once a day.** One reviewer per PR.
-- **The member who looks after a core piece reviews any change to it** (Member 1: backend, Member 2: speech/sounds/logging, Member 3: camera/gestures).
+- **The member who looks after a core piece reviews any change to it** (Member 1: backend, Member 2: speech/sounds/logging, Member 3: camera/gestures). `imageCheck.ts` is reviewed by Member 3 because it sits in the capture path.
 - **`shared/` and `App.tsx` changes need all three to approve.**
+- **The gesture engine only detects gestures** and dispatches the actions defined in `shared/events.ts`. Each member writes the handler for their own actions (M1: capture, toggle detail · M2: next/previous mode, stop · M3: repeat last, settings), so nobody edits `gestures.ts` for someone else's feature.
 - **Test alone first:** `/dev.html` (buttons for every function) and `?debug=1` (logs on screen, works on phones).
 - **Log with `log.*`**, never `console.log`. Never log images, keys or user text.
 - **Daily 10-minute standup:** done / doing / blocked.
+- **HCI documents are reviewed like code:** each HCI doc change goes through a PR and one reviewer.
 
 ---
 
 ## 3. Milestones
 
-| Milestone              | End of | Result                                                                    | Check                                              |
-| ---------------------- | ------ | ------------------------------------------------------------------------- | -------------------------------------------------- |
-| **M0: Setup**          | Day 0  | Everyone runs the app; Vercel, Sentry, GitHub ready                       | Deployed URL works with mocks; CI green            |
-| **M1: Core loop**      | Day 2  | Real camera → real Gemini → real speech on a phone                        | 10 captures in a row, no errors in `?debug=1`      |
-| **M2: Feature freeze** | Day 5  | All three features done; heuristic evaluation merged; pilot with 2 people | Bug fixes only after this                          |
-| **M3: Study**          | Day 6  | 6 sessions done, data exported                                            | 6 JSON files in `study/data/` (not committed)      |
-| **M4: Delivery**       | Day 7  | Analysis, slides, backup demo video, practice viva                        | Everyone answers questions on a teammate's feature |
+| Milestone              | End of | Result                                                                                      | Check                                              |
+| ---------------------- | ------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| **M0: Setup**          | Day 0  | Everyone runs the app; Vercel, Sentry, GitHub ready                                         | Deployed URL works with mocks; CI green            |
+| **M1: Core loop**      | Day 2  | Real camera → real Gemini → real speech on a phone                                          | 10 captures in a row, no errors in `?debug=1`      |
+| **M2: Feature freeze** | Day 5  | All three features done; personas and task analyses merged; heuristic evaluation merged; pilot with 2 people | Bug fixes only after this          |
+| **M3: Study**          | Day 6  | 6 sessions done, data exported                                                              | 6 JSON files in `study/data/` (not committed)      |
+| **M4: Delivery**       | Day 7  | Analysis, design rationale, slides, backup demo video, practice viva                        | Everyone answers questions on a teammate's feature |
 
 ---
 
@@ -59,16 +74,16 @@ Search the code for `TODO (Member N)` with your number to find your tasks.
 
 **All three**
 
-1. Install **Node 22.12+** (`node -v`). Windows, if `npm` is blocked: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.
+1. Install **Node 22.12+** (`node -v`). Windows, if `npm` is blocked: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`. Keep the project in a folder path **without `&`** (it breaks `npm run dev` on Windows).
 2. Clone → `npm install` → `copy .env.example .env.local` → `npm run dev` → open `http://localhost:5173/?debug=1`, tap, watch the logs.
 3. Open `/dev.html`, click every button once.
 4. Read `README.md`, this file, `DECISIONS.md`, `CONTRIBUTING.md` and the `shared/` folder.
 5. Learn: React "Quick Start" (react.dev), "TypeScript for JavaScript Programmers" (typescriptlang.org), Git branches + PRs.
 
-| Member 1                                                                               | Member 2                                                           | Member 3                                                    |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ----------------------------------------------------------- |
-| Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Create the GitHub repo, protect `main` (PR + 1 review + CI) |
-| Choose the Gemini Flash model; note free-tier limits in `DECISIONS.md`                 | Read `src/lib/logger.ts` and `CONTRIBUTING.md` debugging checklist | Fill in team names in this file (first PR)                  |
+| Member 1                                                                               | Member 2                                                           | Member 3                                                                 |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Protect `main` (PR + 1 review + CI); add collaborators                   |
+| Choose the Gemini Flash model; note free-tier limits in `DECISIONS.md`                 | Read `src/lib/logger.ts` and `CONTRIBUTING.md` debugging checklist | Fill in team names in this file (first PR); split `prompts.ts`/`format.ts` per mode |
 
 ---
 
@@ -87,77 +102,83 @@ One person types, the other two review and suggest; swap at each session. Everyo
 1. **Camera (Member 3 types):** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize to 768 px → JPEG 0.7 → base64 without prefix. Camera errors are logged **and spoken**. Test with `npm run dev:phone`.
 2. **Gemini (Member 1 types):** fill `callGemini()` in `api/_lib/gemini.ts` (image + `buildPrompt`, JSON output, validate with `ModelOutputSchema`, return `modelMs`). Map quota → `RATE_LIMITED`, bad JSON → `MODEL_ERROR`. Test with `npm run dev:full` or a Vercel preview URL.
 3. **Speech (Member 2 types):** `speak()` with `speechSynthesis`, interrupt by default, rate from settings, sentence chunking, `unlockSpeech()` for iOS. Basic Web Audio cues: capture, thinking loop, success, error.
-4. **Double-tap → CAPTURE** in `gestures.ts` (replace the single-tap stub).
+4. **Double-tap → CAPTURE** detected in `gestures.ts` (replace the single-tap stub); Member 1 writes the capture handler.
 5. **M1 check, together:** 10 captures in a row on a real Android phone with `?debug=1`, no errors. Trace one `requestId` from the debug panel into Vercel logs.
 
 ---
 
-### Phase 2: Features (Days 3–5, each separately)
+### Phase 2: Features and HCI work (Days 3–5, each separately)
 
-#### Member 1: Describe mode
+#### Member 1: Describe mode + study analysis
 
 1. Tune the **describe prompt**: clock directions relative to the camera, distances, max 3 objects (short) / 6 (detailed), skip trivia.
 2. Collect **20 test photos** (dark, blurry, cluttered desk, door, corridor, labels, signs; no faces) in `study/prompt-harness/photos/`.
 3. Run every photo through `/api/describe`; record results per `PROMPT_VERSION` in the harness table; measure **median response time** (target < 3 s).
-4. Refine **describe wording** in `format.ts` (short ≈ one breath); add test cases to `format.test.ts`.
-5. **Two-finger tap → toggle short/detailed**, spoken ("Detailed descriptions").
-6. Tune your cues with Member 2: **capture, thinking, success**.
-7. Day 4: write the **persona** (fully blind adult) and **task analysis** (describe a scene) in `docs/hci/`.
+4. Refine **describe wording** in `format.describe.ts` (short ≈ one breath); add test cases to `format.test.ts`.
+5. **Capture handler and two-finger tap → toggle short/detailed**, spoken ("Detailed descriptions").
+6. **Image check on the phone** (`imageCheck.ts`): brightness + blur on a small canvas → instant advice for bad photos, no upload. Pick thresholds from the harness photos; unit-test the maths.
+7. Tune your cues with Member 2: **capture, thinking, success**.
+8. **HCI:** Day 4: write the **persona** (fully blind adult) and **task analysis** (describe a scene) in `docs/hci/`.
+9. **HCI:** build the **study analysis script** in `study/analysis/` (task time and success by condition, SUS scoring, charts). Agree the exported JSON format with Member 3 by Day 3 and test the script with fake data.
 
-**Done when:** 20/20 harness photos return valid responses, directions make sense, median < 3 s.
+**Done when:** 20/20 harness photos return valid responses, directions make sense, median < 3 s, bad images are caught before upload, and the analysis script runs on fake data.
 
-#### Member 2: Read mode
+#### Member 2: Read mode + feedback design + heuristic evaluation
 
 1. Write and tune the **read prompt**: text in reading order, never guess unreadable text, `no_text_found` when empty.
 2. **Swipe left/right → switch mode**, mode name spoken + mode-change sound; **swipe down → stop speaking**.
 3. **Long text:** split into sentences, speak in chunks, interrupt cleanly on a new tap.
-4. **"I think…" wording** for low confidence, in `format.ts`; add tests.
+4. **"I think…" wording** for low confidence, in `format.read.ts`; add tests.
 5. **Error handling:** 1 retry on network/5xx, a spoken message for every `ErrorCode`, "taking longer than usual" after 6 s.
-6. **Reliability:** verify a test error reaches Sentry; check no images/keys in logs; error/mode-change cues tuned.
-7. Day 4: write the **persona** (low-vision older adult reading labels) and **task analysis** (read a product label) in `docs/hci/`.
+6. **Haptic patterns** (`haptics.ts`) recognisable by feel and matched to the sound cues, so each event has a consistent sound + vibration + caption.
+7. **Reliability:** verify a test error reaches Sentry; check no images/keys in logs; error/mode-change cues tuned.
+8. **HCI:** Day 4: write the **persona** (low-vision older adult reading labels) and **task analysis** (read a product label) in `docs/hci/`.
+9. **HCI:** prepare the **heuristic evaluation** template (Nielsen's 10 heuristics, severity scale 0–4) and the **design-rationale** outline in `docs/hci/`. Ask each member for 5–10 lines on their feature's design decisions by Day 4.
 
-**Done when:** labels, packaging and signs are read correctly, and every failure produces a helpful spoken message.
+**Done when:** labels, packaging and signs are read correctly, every failure produces a helpful spoken message, and the evaluation template and rationale outline are ready.
 
-#### Member 3: Accessibility & personalisation
+#### Member 3: Accessibility & personalisation + study design
 
-1. **Gesture engine:** full map with `@use-gesture/react`; generous thresholds; log every gesture (`log.debug('gesture', …)`).
+1. **Gesture engine:** full map with `@use-gesture/react`; generous thresholds; log every gesture (`log.debug('gesture', …)`); dispatch only the actions in `shared/events.ts`.
 2. **Settings screen** (swipe up): gesture-driven and spoken: speech rate, default detail, single-tap mode, long-press time, captions + size, high contrast, sound cues, haptics, replay tutorial. Saved with `saveSettings()`.
 3. **Single-tap mode** and **long-press → repeat last** working from settings.
-4. **Vibration patterns** (`haptics.ts`) recognisable by feel; **captions** large, high-contrast, always matching speech.
+4. **Captions** large, high-contrast, always matching speech; **high-contrast** theme.
 5. **Spoken tutorial** on first launch: the user tries each gesture once.
-6. **Image check on the phone** (`imageCheck.ts`): brightness + blur on a small canvas → instant advice for bad photos, no upload. Pick thresholds using Member 1's harness photos; unit-test the maths.
-7. **Study prep:** finish `study/consent-form.md`, `study/session-script.md`, prepare object/label sets A and B; start the analysis script with test data.
-8. Day 4: write the **persona** (user with motor impairment / hard of hearing) and **task analysis** (change a setting) in `docs/hci/`.
+6. **Camera polish:** orientation, permission-denied and no-camera cases, all spoken.
+7. **HCI:** Day 4: write the **persona** (user with motor impairment / hard of hearing) and **task analysis** (change a setting) in `docs/hci/`.
+8. **HCI: study design and ethics.** Finish `study/consent-form.md`, `study/session-script.md`, `study/counterbalancing.md`; prepare object/label sets A and B; write the SUS form and 3 interview questions; define the study events logged by `studyLog.ts`; plan blindfold and spotter safety and privacy (no faces or documents); recruit 6 participants by Day 4.
 
-**Done when:** every setting works and is spoken, the tutorial teaches all gestures, and dark/blurry photos are caught before upload.
+**Done when:** every setting works and is spoken, the tutorial teaches all gestures, and the full study kit (consent, script, counterbalancing, materials, participants) is ready for the pilot.
 
 ---
 
 ### Phase 3: Quality and pilot (Day 5, together)
 
-1. **Morning: heuristic evaluation.** Each member evaluates the **whole app on their own** (45 min, partly blindfolded) against Nielsen's 10 heuristics → `docs/hci/heuristic-evaluation.md`. Merge, rate severity, fix the top issues.
+1. **Morning: heuristic evaluation (led by Member 2).** Each member evaluates the **whole app on their own** (45 min, partly blindfolded) against Nielsen's 10 heuristics → `docs/hci/heuristic-evaluation.md`. Member 2 merges, rates severity, and assigns the top fixes.
 2. **Swap testing:** each member tests **someone else's feature blindfolded** (1 → 2's, 2 → 3's, 3 → 1's) and files issues.
-3. **Afternoon: pilot** with 2 people using the real session script. Fix what breaks.
+3. **Afternoon: pilot (led by Member 3)** with 2 people using the real session script. Fix the protocol and the app where it breaks.
 4. **Feature freeze.** Only bug fixes after this.
 
 ### Phase 4: User study (Day 6, together)
 
 1. Each member runs **2 of the 6 sessions**, following `study/session-script.md` and `study/counterbalancing.md`.
-2. **Member 3** collects the exported JSON files into `study/data/` (never committed).
+2. **Member 1** collects the exported JSON files into `study/data/` (never committed) and runs the analysis script after each session to catch missing data early.
 3. **Member 2** watches Vercel logs and Sentry during sessions.
-4. **Member 1** keeps a backup API key ready in case of rate limits.
+4. **Member 3** is on call for protocol questions and keeps a backup API key ready in case of rate limits.
 
 ### Phase 5: Delivery (Day 7, together)
 
-1. **Member 3** runs the analysis: task time and success by condition, SUS scores, charts.
-2. Each member analyses **their own feature**:
+1. **Member 1** runs the full analysis: task time and success by condition, SUS scores, charts, and writes the results section.
+2. **Member 2** finishes `docs/hci/design-rationale.md` and the final heuristic-evaluation write-up, listing which issues were fixed.
+3. **Member 3** writes the study method and limitations sections (including blindfolded sighted participants vs blind users, small sample, indoor only).
+4. Each member analyses **their own feature**:
    - Member 1: describe tasks, response times
    - Member 2: read tasks, errors and recoveries
    - Member 3: settings used, gesture errors, comments on sounds/vibration/captions
-3. Each member makes slides for their feature; present architecture and results together.
-4. Record a **backup demo video** (in case the network fails during the live demo).
-5. Each member writes Q&A for their feature in `docs/VIVA_PREP.md`.
-6. **Practice viva:** each member answers questions on someone else's feature (1 → 3's, 2 → 1's, 3 → 2's).
+5. Each member makes slides for their feature; present architecture and results together.
+6. Record a **backup demo video** (in case the network fails during the live demo).
+7. Each member writes Q&A for their feature **and their HCI lead area** in `docs/VIVA_PREP.md`.
+8. **Practice viva:** each member answers questions on someone else's feature (1 → 3's, 2 → 1's, 3 → 2's).
 
 ---
 
