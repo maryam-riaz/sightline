@@ -1,6 +1,6 @@
 /**
  * Canned responses used when VITE_USE_MOCK_API=true (frontend) or MOCK_AI=true (server).
- * Lets Tracks A and C build and test without Gemini. Track B: add more realistic cases.
+ * Lets Members 1 and 3 build and test without Gemini. Member 2: add more realistic cases.
  */
 import type { DescribeResponse, Detail, Mode } from './schemas.js';
 

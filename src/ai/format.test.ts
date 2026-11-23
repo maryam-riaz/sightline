@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mockDescribeResponse } from '../../shared/mock';
-import { describeObject, formatError, formatResponse } from './format';
+import { describeObject, formatError, formatImageIssue, formatResponse } from './format';
 
 describe('formatResponse', () => {
   it('short describe: summary + up to 3 objects with clock directions', () => {
@@ -46,5 +46,13 @@ describe('formatResponse', () => {
   it('has a message for every error code', () => {
     expect(formatError('TIMEOUT')).toMatch(/longer than usual/);
     expect(formatError('NETWORK')).toMatch(/internet/);
+  });
+
+  it('image-issue advice is the same whether it came from the phone check or the AI', () => {
+    const res = {
+      ...mockDescribeResponse('r1', 'describe', 'short'),
+      imageIssue: 'blurry' as const,
+    };
+    expect(formatResponse(res, 'short')).toBe(formatImageIssue('blurry'));
   });
 });

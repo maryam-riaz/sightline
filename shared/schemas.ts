@@ -1,9 +1,9 @@
 /**
- * THE CONTRACT between the frontend (Tracks A & C) and the backend (Track B).
+ * THE CONTRACT between the frontend (Members 1 & 3) and the backend (Member 2).
  * Both sides validate against these schemas, so a mismatch fails loudly in dev,
  * not silently during the user study.
  *
- * Owner: Track B. Changes need a PR that the whole team reviews.
+ * Owner: Member 2. Changes need a PR that the whole team reviews.
  */
 import { z } from 'zod';
 

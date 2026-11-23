@@ -1,6 +1,6 @@
 /**
  * App shell: wires gestures → state → capture → API → speech/cues/captions.
- * Owner: Track A (integration point; Maryam reviews all changes here).
+ * Owner: Member 1 (integration point). Changes here are reviewed by all three.
  *
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.
@@ -8,7 +8,8 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import type { AppAction } from '../shared/events';
 import { describeImage, DescribeError } from './ai/client';
-import { formatError, formatResponse } from './ai/format';
+import { formatError, formatImageIssue, formatResponse } from './ai/format';
+import { checkFrame } from './ai/imageCheck';
 import { captureFrame, startCamera } from './input/camera';
 import { useAppGestures } from './input/gestures';
 import { initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
@@ -68,6 +69,22 @@ export default function App() {
     dispatch({ type: 'STATUS', status: 'capturing' });
 
     try {
+      // Error prevention: catch obviously bad photos on the phone, before any upload.
+      const pre = checkFrame(videoRef.current);
+      if (pre.issue) {
+        log.info('capture.done', {
+          requestId,
+          preCheck: pre.issue,
+          brightness: pre.brightness,
+          sharpness: pre.sharpness,
+        });
+        logStudy('error', { requestId, code: `precheck_${pre.issue}` });
+        playCue('error');
+        vibrate('error');
+        dispatch({ type: 'STATUS', status: 'error' });
+        await say(formatImageIssue(pre.issue));
+        return;
+      }
       const image = await captureFrame(videoRef.current);
       dispatch({ type: 'STATUS', status: 'thinking' });
       startThinking();

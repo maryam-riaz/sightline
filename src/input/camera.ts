@@ -1,10 +1,10 @@
 /**
- * Camera access and frame capture. Owner: Track A.
+ * Camera access and frame capture. Owner: Member 1.
  *
  * STATUS: STUB. startCamera() logs; captureFrame() returns a tiny placeholder JPEG
  * so the whole pipeline (capture → API → speech) can run before the camera works.
  *
- * TODO (Track A):
+ * TODO (Member 1):
  *  [ ] startCamera: navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
  *      attach the stream to the <video> element; log camera.start with the track settings (width/height)
  *  [ ] handle NotAllowedError (permission denied) / NotFoundError: log camera.error and SPEAK a

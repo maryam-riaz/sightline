@@ -14,7 +14,7 @@
  *  - exportLogs() downloads everything as JSON
  *
  * NEVER log: images / base64, API keys, full model prompts with user data.
- * Owner: Track C.
+ * Owner: Member 2.
  */
 import { CONFIG } from '../../shared/config';
 import type { LogEventName } from '../../shared/events';

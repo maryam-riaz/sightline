@@ -1,10 +1,10 @@
 /**
- * Vibration patterns. Owner: Track C.
+ * Vibration patterns. Owner: Member 3.
  * Works on Android Chrome. iOS Safari has no Vibration API, so calls must silently do nothing.
  *
  * STATUS: STUB.
  *
- * TODO (Track C):
+ * TODO (Member 3):
  *  [ ] if ('vibrate' in navigator) navigator.vibrate(PATTERNS[name])
  *  [ ] tune patterns so each is distinguishable by feel alone (deaf-blind users rely on this)
  *  [ ] respect settings.haptics

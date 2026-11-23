@@ -1,7 +1,7 @@
 /**
- * First-launch spoken tutorial. Owner: Track A (script) + Track C (speech).
+ * First-launch spoken tutorial. Owner: Member 1 (learnability: script + flow). Member 3 provides speak().
  *
- * TODO (Track A):
+ * TODO (Member 1):
  *  [ ] play on first launch (settings.onboarded === false), then set onboarded = true
  *  [ ] let the user try each gesture once ("Now double tap to try it")
  *  [ ] reachable again from settings ("replay tutorial")

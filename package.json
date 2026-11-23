@@ -3,6 +3,9 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
   "description": "Sightline: a self-voicing, mobile-first web app that describes scenes and reads text aloud for blind and low-vision users.",
   "scripts": {
     "dev": "vite",

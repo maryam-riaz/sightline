@@ -1,6 +1,6 @@
 /**
  * Crash reporting. Does nothing unless VITE_SENTRY_DSN is set, so local dev
- * works without an account. Owner: Track C.
+ * works without an account. Owner: Member 2.
  */
 import * as Sentry from '@sentry/react';
 import { setBreadcrumbHook } from './logger';

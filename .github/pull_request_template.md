@@ -2,7 +2,7 @@
 
 <!-- one or two lines -->
 
-**Track:** A / B / C · **Milestone:** M1 / M2
+**Member:** 1 / 2 / 3 · **Milestone:** M1 / M2
 
 ## How I tested
 

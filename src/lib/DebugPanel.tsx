@@ -1,7 +1,7 @@
 /**
  * On-screen debug overlay. Open the app with ?debug=1 (it remembers; ?debug=0 turns it off).
  * Shows the latest log events so you can debug on a phone without dev tools.
- * Owner: Track C.
+ * Owner: Member 2.
  */
 import { useEffect, useState } from 'react';
 import { exportLogs, getLogs, subscribe, clearLogs, type LogEntry } from './logger';

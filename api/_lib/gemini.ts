@@ -1,9 +1,9 @@
 /**
- * Gemini call. Owner: Track B.
+ * Gemini call. Owner: Member 2.
  *
  * STATUS: NOT IMPLEMENTED. /api/describe falls back to the mock until this works.
  *
- * TODO (Track B):
+ * TODO (Member 2):
  *  [ ] call Gemini with the image + buildPrompt(mode, detail), asking for JSON output
  *  [ ] parse the JSON and validate it with ModelOutputSchema below; on failure throw ModelError('MODEL_ERROR')
  *  [ ] map Gemini 429 / quota errors to ModelError('RATE_LIMITED')

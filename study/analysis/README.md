@@ -1,4 +1,4 @@
-# Analysis (Track C)
+# Analysis (Member 1)
 
 TODO: a script (Python/pandas or Node) that reads `study/data/*.json` and outputs:
 

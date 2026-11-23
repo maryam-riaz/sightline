@@ -1,9 +1,9 @@
 /**
- * Spoken, gesture-driven settings screen. Owner: Track A.
+ * Spoken, gesture-driven settings screen. Owner: Member 3.
  *
  * STATUS: STUB. Visual list only.
  *
- * TODO (Track A):
+ * TODO (Member 3):
  *  [ ] gesture-driven: swipe left/right moves between options, double-tap changes the
  *      current option, swipe up/down leaves settings. Every change is SPOKEN.
  *  [ ] options: speech rate, default detail, single-tap mode, long-press time,

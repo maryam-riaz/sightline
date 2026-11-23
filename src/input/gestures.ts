@@ -1,9 +1,9 @@
 /**
- * Gesture → AppAction mapping. Owner: Track A.
+ * Gesture → AppAction mapping. Owner: Member 1.
  *
  * STATUS: STUB. A single tap anywhere = CAPTURE, so the skeleton is usable.
  *
- * TODO (Track A): implement the agreed gesture map with @use-gesture/react (useGesture):
+ * TODO (Member 1): implement the agreed gesture map with @use-gesture/react (useGesture):
  *   double-tap anywhere     → CAPTURE        (single tap instead if settings.singleTapMode)
  *   swipe left / right      → NEXT_MODE / PREV_MODE
  *   long-press (≥ settings.longPressMs) → REPEAT_LAST

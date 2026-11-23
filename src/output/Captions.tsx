@@ -1,9 +1,9 @@
 /**
  * Large, high-contrast captions of everything the app says.
  * For low-vision and hard-of-hearing users, and for observers during the study/demo.
- * Owner: Track C.
+ * Owner: Member 3.
  *
- * TODO (Track C):
+ * TODO (Member 3):
  *  [ ] font size from settings.captionSize
  *  [ ] keep it aria-hidden (the app speaks for itself; see DECISIONS.md, self-voicing)
  */

@@ -1,13 +1,19 @@
 /**
  * Turns the structured API response into the sentence the app speaks.
  * Doing this in code (not in the prompt) keeps wording consistent and testable.
- * Owner: Track B. Tests: format.test.ts.
+ * Owner: Member 2. Tests: format.test.ts.
  *
- * TODO (Track B):
+ * TODO (Member 2):
  *  [ ] tune wording with real users at the pilot (Day 5)
  *  [ ] keep "short" to roughly one breath (~20 words)
  */
-import type { DescribeResponse, Detail, ErrorCode, SceneObject } from '../../shared/schemas';
+import type {
+  DescribeResponse,
+  Detail,
+  ErrorCode,
+  ImageIssue,
+  SceneObject,
+} from '../../shared/schemas';
 
 const DISTANCE_WORDS: Record<SceneObject['distance'], string> = {
   near: 'close',
@@ -28,15 +34,10 @@ function article(word: string): string {
 }
 
 export function formatResponse(res: DescribeResponse, detail: Detail): string {
-  if (res.imageIssue === 'too_dark') return "It's too dark to see. Try turning on a light.";
-  if (res.imageIssue === 'blurry')
-    return 'The picture is blurry. Hold the phone still and try again.';
-  if (res.imageIssue === 'nothing_visible')
-    return "I can't see anything clearly. Try moving the phone.";
+  if (res.imageIssue && res.imageIssue !== 'no_text_found') return formatImageIssue(res.imageIssue);
 
   if (res.mode === 'read') {
-    if (!res.text || res.imageIssue === 'no_text_found')
-      return "I don't see any text. Try moving closer.";
+    if (!res.text || res.imageIssue === 'no_text_found') return formatImageIssue('no_text_found');
     return res.confidence === 'low' ? `I think it says: ${res.text}` : res.text;
   }
 
@@ -46,6 +47,20 @@ export function formatResponse(res: DescribeResponse, detail: Detail): string {
   const objects = res.objects.slice(0, limit).map(describeObject);
   if (objects.length === 0) return summary;
   return `${summary} ${objects.map(capitalize).join('. ')}.`;
+}
+
+/** Actionable advice for a bad photo (used by the on-device check AND the AI response). */
+export function formatImageIssue(issue: NonNullable<ImageIssue>): string {
+  switch (issue) {
+    case 'too_dark':
+      return "It's too dark to see. Try turning on a light.";
+    case 'blurry':
+      return 'The picture is blurry. Hold the phone still and try again.';
+    case 'nothing_visible':
+      return "I can't see anything clearly. Try moving the phone.";
+    case 'no_text_found':
+      return "I don't see any text. Try moving closer.";
+  }
 }
 
 /** What the app says when something goes wrong. */

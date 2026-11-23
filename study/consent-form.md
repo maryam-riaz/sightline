@@ -1,4 +1,4 @@
-# Consent form (TODO: Track C, finalise by M2)
+# Consent form (TODO: Member 1, finalise by M2)
 
 **Project:** Sightline, an audio scene-description app (HCI course project)
 

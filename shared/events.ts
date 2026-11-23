@@ -4,7 +4,7 @@
  * means a typo is a compile error, not a silent bug.
  */
 
-/** Everything a gesture can ask the app to do. Track A maps gestures → these. */
+/** Everything a gesture can ask the app to do. Member 1 maps gestures → these. */
 export type AppAction =
   | { type: 'CAPTURE' }
   | { type: 'NEXT_MODE' }
@@ -16,10 +16,10 @@ export type AppAction =
   | { type: 'CLOSE_SETTINGS' }
   | { type: 'EXPORT_LOGS' };
 
-/** Sound cues. Track C implements them; everyone else just calls playCue(name). */
+/** Sound cues. Member 3 implements them; everyone else just calls playCue(name). */
 export type CueName = 'capture' | 'thinking' | 'success' | 'error' | 'modeChange' | 'settings';
 
-/** Vibration patterns. Track C implements; Android only (iOS ignores silently). */
+/** Vibration patterns. Member 3 implements; Android only (iOS ignores silently). */
 export type HapticName = 'capture' | 'success' | 'error' | 'modeChange' | 'tick';
 
 /**
@@ -47,7 +47,7 @@ export type LogEventName =
   | 'logs.export'
   | 'dev';
 
-/** Study events (Track C). Kept separate from debug logs; exported per participant. */
+/** Study events (Member 1 coordinates the study). Kept separate from debug logs; exported per participant. */
 export type StudyEventName =
   | 'session.start'
   | 'session.end'

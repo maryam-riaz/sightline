@@ -2,6 +2,11 @@
 
 Settled decisions. To change one, open a PR that edits this file and explains why.
 
+## Team
+
+- Split by **HCI feature**: each member owns 2 HCI core features end to end + an equal share of shared HCI work (see WORK_SPLIT.md), so everyone can defend the whole project in the viva.
+- Node.js **22.12+** required (`engines` in package.json, enforced by `.npmrc`).
+
 ## Product
 
 | Decision       | Choice                                                                                                                                                                                                                                      | Why                                                                                |
@@ -33,6 +38,7 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 - Speech rate default 1.1, adjustable.
 - Directions as **clock positions** relative to the camera (12 = ahead).
 - Low confidence → "I think…". Bad images → actionable advice ("too dark, turn on a light").
+- **On-device image check** (brightness + blur) runs before upload; obviously bad photos get instant advice with no API call (error prevention).
 
 ## AI
 
@@ -87,4 +93,5 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 
 - [ ] Exact `GEMINI_MODEL` and its free-tier limits
 - [ ] Backup key / fallback provider
-- [ ] Team names per track (`WORK_SPLIT.md`)
+- [ ] Team names per member (`WORK_SPLIT.md`)
+- [ ] Image-check thresholds (brightness, sharpness)

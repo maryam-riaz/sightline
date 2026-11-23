@@ -1,6 +1,6 @@
 /**
- * User settings (accessibility options), saved in localStorage. Owner: Track A.
- * Track C reads speechRate/soundCues/haptics/captionSize from here.
+ * User settings (accessibility options), saved in localStorage. Owner: Member 3.
+ * Member 3 reads speechRate/soundCues/haptics/captionSize from here.
  */
 import { log } from '../lib/logger';
 

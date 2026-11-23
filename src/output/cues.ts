@@ -1,9 +1,9 @@
 /**
- * Short non-speech sounds ("earcons"). Owner: Track C.
+ * Short non-speech sounds ("earcons"). Owner: Member 3.
  *
  * STATUS: STUB (logs only).
  *
- * TODO (Track C):
+ * TODO (Member 3):
  *  [ ] one shared AudioContext, created/resumed on first user gesture
  *  [ ] synthesize each cue with an OscillatorNode + GainNode (no audio files needed):
  *        capture    short high click
@@ -33,5 +33,5 @@ export function stopThinking(): void {
 
 /** Call from the first user tap; browsers block audio until a gesture. */
 export function unlockAudio(): void {
-  // TODO (Track C): create/resume the AudioContext here.
+  // TODO (Member 3): create/resume the AudioContext here.
 }
