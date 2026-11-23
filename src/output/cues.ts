@@ -1,9 +1,10 @@
 /**
- * Short non-speech sounds ("earcons"). Owner: Member 3.
+ * Short non-speech sounds ("earcons"). Sound engine: Member 2 (core). Cue design: Member 1 (capture/thinking/success),
+ * Member 2 (modeChange/error), Member 3 (settings).
  *
  * STATUS: STUB (logs only).
  *
- * TODO (Member 3):
+ * TODO (Member 2 engine; each owner tunes their own cues):
  *  [ ] one shared AudioContext, created/resumed on first user gesture
  *  [ ] synthesize each cue with an OscillatorNode + GainNode (no audio files needed):
  *        capture    short high click
@@ -33,5 +34,5 @@ export function stopThinking(): void {
 
 /** Call from the first user tap; browsers block audio until a gesture. */
 export function unlockAudio(): void {
-  // TODO (Member 3): create/resume the AudioContext here.
+  // TODO (Member 2): create/resume the AudioContext here.
 }

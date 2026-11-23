@@ -1,6 +1,6 @@
 # Personas & scenarios
 
-One persona + one scenario per member (see WORK_SPLIT.md). Keep each to about half a page.
+One persona + one scenario per member, written on Day 4 (see WORK_SPLIT.md). Keep each to about half a page.
 
 ## Template
 
@@ -15,8 +15,8 @@ One persona + one scenario per member (see WORK_SPLIT.md). Keep each to about ha
 
 ---
 
-## Persona 1: Fully blind adult (Member 2)
+## Persona 1: Fully blind adult (Member 1, Describe mode)
 
-## Persona 2: Elderly first-time smartphone user (Member 1)
+## Persona 2: Low-vision older adult reading labels (Member 2, Read mode)
 
-## Persona 3: Low-vision / hard-of-hearing user (Member 3)
+## Persona 3: User with a motor impairment or hearing loss (Member 3, Accessibility)

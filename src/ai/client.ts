@@ -1,8 +1,8 @@
 /**
- * Frontend client for POST /api/describe. Owner: Member 2.
+ * Frontend client for POST /api/describe. Owner: Member 1 (Gemini backend). Error handling: Member 2.
  * Already handles: timeout, requestId header, response validation, logging, mock mode.
  *
- * TODO (Member 2):
+ * TODO (Member 2, error handling):
  *  [ ] decide retry policy (suggested: 1 retry on NETWORK / 5xx, never on TIMEOUT)
  *  [ ] surface RATE_LIMITED distinctly so the app can say "Service busy, try again in a minute"
  */

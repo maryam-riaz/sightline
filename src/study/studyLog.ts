@@ -1,12 +1,12 @@
 /**
  * User-study logging. SEPARATE from debug logs. This is the data for the report.
- * Owner: Member 1.
+ * Owner: Member 3 (study coordination).
  *
  * Flow during a session (operator uses the dev page or ?study=P03&cond=short):
  *   startStudySession('P03', 'short') → task.start/task.end around each task →
  *   endStudySession() → exportStudyData() downloads P03.json into study/data/
  *
- * TODO (Member 1):
+ * TODO (Member 3):
  *  [ ] operator controls to start/end sessions and tasks (dev page or hidden URL params)
  *  [ ] App.tsx already calls logStudy('capture' | 'response.spoken' | 'repeat' | 'error')
  *  [ ] analysis script reads these JSON files (study/analysis/)

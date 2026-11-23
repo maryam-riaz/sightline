@@ -1,6 +1,7 @@
 /**
  * App shell: wires gestures → state → capture → API → speech/cues/captions.
- * Owner: Member 1 (integration point). Changes here are reviewed by all three.
+ * Shared integration point (built together in Phase 1). Each member wires their own feature's actions;
+ * changes here are reviewed by all three.
  *
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.

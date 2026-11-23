@@ -3,7 +3,7 @@
  * Both sides validate against these schemas, so a mismatch fails loudly in dev,
  * not silently during the user study.
  *
- * Owner: Member 2. Changes need a PR that the whole team reviews.
+ * Owner: Member 1 (Gemini backend). Changes need a PR that the whole team reviews.
  */
 import { z } from 'zod';
 

@@ -4,7 +4,7 @@
  * means a typo is a compile error, not a silent bug.
  */
 
-/** Everything a gesture can ask the app to do. Member 1 maps gestures → these. */
+/** Everything a gesture can ask the app to do. Member 3 owns the gesture engine; each member maps their feature's gestures. */
 export type AppAction =
   | { type: 'CAPTURE' }
   | { type: 'NEXT_MODE' }
@@ -16,7 +16,7 @@ export type AppAction =
   | { type: 'CLOSE_SETTINGS' }
   | { type: 'EXPORT_LOGS' };
 
-/** Sound cues. Member 3 implements them; everyone else just calls playCue(name). */
+/** Sound cues. Member 2 implements the engine; everyone just calls playCue(name). */
 export type CueName = 'capture' | 'thinking' | 'success' | 'error' | 'modeChange' | 'settings';
 
 /** Vibration patterns. Member 3 implements; Android only (iOS ignores silently). */
@@ -47,7 +47,7 @@ export type LogEventName =
   | 'logs.export'
   | 'dev';
 
-/** Study events (Member 1 coordinates the study). Kept separate from debug logs; exported per participant. */
+/** Study events (Member 3 coordinates the study). Kept separate from debug logs; exported per participant. */
 export type StudyEventName =
   | 'session.start'
   | 'session.end'

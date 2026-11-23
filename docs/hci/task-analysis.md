@@ -12,7 +12,7 @@ Hierarchical task analysis (HTA): goal → subtasks → steps, with the **feedba
 
 ---
 
-## Task 1: Describe a scene, first use (Member 1)
+## Task 1: Describe a scene (Member 1)
 
 ## Task 2: Read a product label (Member 2)
 

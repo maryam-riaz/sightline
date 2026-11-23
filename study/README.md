@@ -1,4 +1,4 @@
-# Study (Member 1, everyone runs sessions)
+# Study (Member 3 coordinates, everyone runs sessions)
 
 | File                  | Status                 | Purpose                                                        |
 | --------------------- | ---------------------- | -------------------------------------------------------------- |
@@ -7,5 +7,5 @@
 | `counterbalancing.md` | done                   | Which condition each participant gets first                    |
 | `sus.md`              | done                   | System Usability Scale sheet + scoring                         |
 | `analysis/`           | TODO                   | Script: exported JSON → task times, errors, SUS, charts        |
-| `prompt-harness/`     | Member 2               | Sample photos + prompt comparison results                      |
+| `prompt-harness/`     | Member 1               | Sample photos + prompt comparison results                      |
 | `data/`               | git-ignored            | Exported participant JSON (`P01.json` …). **Never commit.**    |

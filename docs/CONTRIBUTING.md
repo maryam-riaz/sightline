@@ -3,10 +3,10 @@
 ## Git workflow
 
 1. `git pull origin main`
-2. Branch: `m1/gestures-double-tap`, `m2/gemini-call`, `m3/speech-interrupt` (`fix/...` for bugs)
+2. Branch: `m1/describe-prompt`, `m2/read-chunking`, `m3/settings-screen` (`fix/...` for bugs)
 3. Small commits with clear messages: `feat(speech): interrupt current utterance`
 4. Before pushing: `npm run typecheck && npm run lint && npm test`
-5. Open a PR → CI must pass → **the owner of any area you touched reviews** (otherwise any teammate) → squash-merge
+5. Open a PR → CI must pass → **the member who looks after the area reviews** (backend → M1, speech/sounds/logging → M2, camera/gestures/settings → M3; otherwise any teammate) → squash-merge
 6. Vercel posts a **preview URL** on every PR. Open it on your phone before merging.
 
 Rules:

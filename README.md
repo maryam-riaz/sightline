@@ -2,7 +2,7 @@
 
 A self-voicing, mobile-first web app that **describes scenes and reads text aloud** for blind and low-vision users. Point the phone, double-tap anywhere, listen.
 
-HCI course project · Team of 3 · See **[docs/WORK_SPLIT.md](docs/WORK_SPLIT.md)** for who does what and the step-by-step plan.
+HCI course project · Team of 3: **M1** Describe mode · **M2** Read mode · **M3** Accessibility & personalisation. See **[docs/WORK_SPLIT.md](docs/WORK_SPLIT.md)** for who does what and the step-by-step phases.
 
 ## Quick start
 
@@ -40,20 +40,20 @@ shared/          Contracts used by BOTH frontend and backend (all three review c
   events.ts        App actions, sound/haptic names, log event names
   config.ts        Timeouts, image size, limits
   mock.ts          Canned API responses for development
-api/             Vercel serverless functions                        [Member 2]
+api/             Vercel serverless functions                              [M1]
   describe.ts      POST /api/describe: validate → Gemini → JSON
   health.ts        GET /api/health: deployed version, key present?
-  _lib/            gemini.ts, prompts.ts, log.ts (underscore = not a route)
+  _lib/            gemini.ts [M1], prompts.ts [M1 describe · M2 read], log.ts
 src/
-  App.tsx          Wires gestures → state → capture → API → speech     [Member 1]
-  input/           camera.ts, gestures.ts, modes.ts (state machine)    [Member 1]
-  settings/        settings.ts, SettingsScreen.tsx [M3], onboarding.ts [M1]
-  ai/              client.ts, format.ts, imageCheck.ts                 [Member 2]
-  output/          speech.ts, cues.ts, haptics.ts, Captions.tsx        [Member 3]
-  lib/             logger.ts, DebugPanel.tsx, sentry.ts, ids.ts        [Member 2]
-  study/           studyLog.ts (user-study event logging)              [Member 1]
+  App.tsx          Wires gestures → state → capture → API → speech       [all]
+  input/           camera.ts, gestures.ts [M3] · modes.ts [M2]
+  ai/              client.ts [M1] · format.ts [M1 describe · M2 read] · imageCheck.ts [M3]
+  output/          speech.ts, cues.ts [M2] · haptics.ts, Captions.tsx [M3]
+  settings/        settings.ts, SettingsScreen.tsx, onboarding.ts        [M3]
+  lib/             logger.ts, DebugPanel.tsx, sentry.ts, ids.ts          [M2]
+  study/           studyLog.ts (user-study event logging)                [M3]
   dev/             /dev.html test bench (everyone adds buttons)
-study/           Study materials [M1], prompt harness [M2], analysis [all]
+study/           Study materials, analysis [M3] · prompt-harness [M1]
 docs/            WORK_SPLIT.md · DECISIONS.md · CONTRIBUTING.md · VIVA_PREP.md
   hci/             personas, task analysis, heuristic evaluation, design rationale
 ```

@@ -1,21 +1,27 @@
 # Design rationale
 
-For each HCI feature: **Problem → Decision → Alternatives considered → HCI principle → Evidence** (pilot/study data, added on Day 7).
+For each feature: **Problem → Decision → Alternatives considered → HCI principle → Evidence** (pilot/study data, added on Day 7).
 
-## Member 1
+## Shared core (all three)
 
-### Gesture interaction
+### One tap, one answer: photo on demand instead of live video
 
-### Learnability & onboarding
+### Self-voicing app instead of screen-reader integration
 
-## Member 2
+## Member 1: Describe mode
 
-### Spoken information design
+### Clock directions and distances
 
-### Error prevention & recovery
+### Short vs detailed descriptions
 
-## Member 3
+## Member 2: Read mode
 
-### Multimodal feedback
+### Reading long text in chunks
 
-### Accessibility & personalisation
+### Errors, uncertainty and recovery
+
+## Member 3: Accessibility & personalisation
+
+### Whole-screen gestures and settings for different abilities
+
+### On-device image check

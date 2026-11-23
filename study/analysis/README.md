@@ -1,4 +1,4 @@
-# Analysis (Member 1)
+# Analysis (Member 3 runs it; each member analyses their own feature)
 
 TODO: a script (Python/pandas or Node) that reads `study/data/*.json` and outputs:
 

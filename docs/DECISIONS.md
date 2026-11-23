@@ -4,7 +4,8 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 
 ## Team
 
-- Split by **HCI feature**: each member owns 2 HCI core features end to end + an equal share of shared HCI work (see WORK_SPLIT.md), so everyone can defend the whole project in the viva.
+- **Split by feature, with the core built together:** Phase 1 (Days 1–2) pair-programs the core loop (camera → Gemini → speech); then Member 1 owns Describe mode, Member 2 Read mode, Member 3 Accessibility & personalisation. Each also looks after one core piece and one project-wide area (see WORK_SPLIT.md).
+- Why: everyone understands the whole pipeline (viva), everyone has a feature to demo (CV), beginners learn by pairing, and the riskiest part is done by Day 2.
 - Node.js **22.12+** required (`engines` in package.json, enforced by `.npmrc`).
 
 ## Product

@@ -1,5 +1,5 @@
 /**
- * App state machine. Owner: Member 1. Tests: modes.test.ts.
+ * App state machine. Owner: Member 2 (mode switching is part of Read mode). Tests: modes.test.ts.
  * Pure reducer, no side effects, so it's easy to test and reason about.
  * Side effects (speaking, sounds, API calls) live in App.tsx.
  */

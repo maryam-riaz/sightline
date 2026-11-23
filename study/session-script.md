@@ -1,4 +1,4 @@
-# Session script (TODO: Member 1, finalise by M2)
+# Session script (TODO: Member 3, finalise by M2)
 
 **Setup (before participant arrives):** phone charged, app open on `/dev.html` (operator) and app tab, volume up, room arranged with object set A/B, label set A/B, spotter ready.
 

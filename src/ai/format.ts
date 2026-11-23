@@ -1,9 +1,10 @@
 /**
  * Turns the structured API response into the sentence the app speaks.
  * Doing this in code (not in the prompt) keeps wording consistent and testable.
- * Owner: Member 2. Tests: format.test.ts.
+ * Owners: Member 1 (describe wording) · Member 2 (read wording, "I think…", error messages).
+ * Tests: format.test.ts.
  *
- * TODO (Member 2):
+ * TODO (Member 1 for describe, Member 2 for read):
  *  [ ] tune wording with real users at the pilot (Day 5)
  *  [ ] keep "short" to roughly one breath (~20 words)
  */

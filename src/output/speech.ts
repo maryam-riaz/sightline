@@ -1,10 +1,10 @@
 /**
- * Text-to-speech. Owner: Member 3.
+ * Text-to-speech. Owner: Member 2 (looks after the speech core piece).
  *
  * STATUS: STUB. It only logs, so the rest of the app can be built today.
  * Replace the bodies; keep the signatures (others already call them).
  *
- * TODO (Member 3):
+ * TODO (Member 2):
  *  [ ] speak() with window.speechSynthesis + SpeechSynthesisUtterance
  *  [ ] opts.interrupt (default true): cancel current speech before speaking
  *  [ ] rate from settings (default 1.1), pick an English voice if available
@@ -47,5 +47,5 @@ export function getLastSpoken(): string {
 
 /** Call from the very first user tap (iOS requires speech to start in a gesture). */
 export function unlockSpeech(): void {
-  // TODO (Member 3): speak an empty utterance here.
+  // TODO (Member 2): speak an empty utterance here.
 }

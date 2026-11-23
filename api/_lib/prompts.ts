@@ -1,8 +1,8 @@
 /**
- * Prompts sent to Gemini. Owner: Member 2.
+ * Prompts sent to Gemini. Owners: Member 1 (describe prompt) · Member 2 (read prompt).
  * Version them (PROMPT_VERSION) so logs and test-harness results say which prompt produced what.
  *
- * TODO (Member 2):
+ * TODO (Member 1 describe, Member 2 read):
  *  [ ] iterate using the photo test harness (study/prompt-harness/README.md)
  *  [ ] make sure the model returns clock directions relative to the CAMERA (12 = straight ahead)
  *  [ ] keep objects relevant to navigation/finding things; skip trivia (wall colour etc.)

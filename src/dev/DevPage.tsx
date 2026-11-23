@@ -60,7 +60,7 @@ export function DevPage() {
       <h1>Sightline dev bench</h1>
 
       <section>
-        <h2>Member 3: speech, cues, haptics</h2>
+        <h2>Speech &amp; cues (Member 2) · haptics (Member 3)</h2>
         <button onClick={() => run('speak', () => speak("Chair at 2 o'clock, close."))}>
           speak sample
         </button>
@@ -85,7 +85,7 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>Member 1: camera</h2>
+        <h2>Camera (Member 3)</h2>
         <video
           ref={videoRef}
           playsInline
@@ -110,7 +110,7 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>Member 2: API, formatting, image check</h2>
+        <h2>API (Member 1) · formatting (Members 1 &amp; 2) · image check (Member 3)</h2>
         <button onClick={() => run('image check', () => checkFrame(videoRef.current!))}>
           on-device image check
         </button>
@@ -122,7 +122,7 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>Member 1: study session (operator)</h2>
+        <h2>Study session, operator (Member 3)</h2>
         <input value={pid} onChange={(e) => setPid(e.target.value)} size={6} />
         <button onClick={() => run('session short', () => startStudySession(pid, 'short'))}>
           start (short)

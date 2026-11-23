@@ -1,5 +1,5 @@
 /**
- * POST /api/describe: the only backend endpoint. Owner: Member 2.
+ * POST /api/describe: the only backend endpoint. Owner: Member 1.
  * Already handles: validation, size limit, mock fallback, error shape, structured logs.
  */
 import type { VercelRequest, VercelResponse } from '@vercel/node';
