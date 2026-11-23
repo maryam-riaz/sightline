@@ -1,0 +1,173 @@
+/**
+ * App shell: wires gestures → state → capture → API → speech/cues/captions.
+ * Owner: Track A (integration point; Maryam reviews all changes here).
+ *
+ * Everything this file calls is behind an interface owned by one track, so each
+ * track can replace its stub without touching this file.
+ */
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import type { AppAction } from '../shared/events';
+import { describeImage, DescribeError } from './ai/client';
+import { formatError, formatResponse } from './ai/format';
+import { captureFrame, startCamera } from './input/camera';
+import { useAppGestures } from './input/gestures';
+import { initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
+import { DebugPanel } from './lib/DebugPanel';
+import { newId } from './lib/ids';
+import { exportLogs, isDebugMode, log } from './lib/logger';
+import { Captions } from './output/Captions';
+import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
+import { vibrate } from './output/haptics';
+import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
+import { loadSettings } from './settings/settings';
+import { SettingsScreen } from './settings/SettingsScreen';
+import { logStudy } from './study/studyLog';
+
+export default function App() {
+  const [settings] = useState(loadSettings);
+  const [state, dispatch] = useReducer(reducer, {
+    ...initialState,
+    detail: settings.defaultDetail,
+  });
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const unlocked = useRef(false);
+  const stateRef = useRef(state);
+  useEffect(() => {
+    stateRef.current = state;
+  }, [state]);
+
+  useEffect(() => {
+    if (videoRef.current)
+      startCamera(videoRef.current).catch((e) =>
+        log.error('camera.error', { message: (e as Error).message }),
+      );
+  }, []);
+
+  const say = useCallback(
+    (message: string) => {
+      dispatch({ type: 'MESSAGE', message });
+      dispatch({ type: 'STATUS', status: 'speaking' });
+      return speak(message, { rate: settings.speechRate }).finally(() =>
+        dispatch({ type: 'STATUS', status: 'idle' }),
+      );
+    },
+    [settings.speechRate],
+  );
+
+  const capture = useCallback(async () => {
+    const s = stateRef.current;
+    if (isBusy(s) || !videoRef.current) return;
+    const requestId = newId('r');
+    const t0 = performance.now();
+    log.info('capture.start', { requestId, mode: s.mode, detail: s.detail });
+    logStudy('capture', { requestId, mode: s.mode, detail: s.detail });
+
+    stopSpeaking();
+    playCue('capture');
+    vibrate('capture');
+    dispatch({ type: 'STATUS', status: 'capturing' });
+
+    try {
+      const image = await captureFrame(videoRef.current);
+      dispatch({ type: 'STATUS', status: 'thinking' });
+      startThinking();
+      const res = await describeImage({ image, mode: s.mode, detail: s.detail, requestId });
+      stopThinking();
+      playCue('success');
+      vibrate('success');
+      const text = formatResponse(res, s.detail);
+      logStudy('response.spoken', {
+        requestId,
+        ms: Math.round(performance.now() - t0),
+        words: text.split(' ').length,
+      });
+      await say(text);
+    } catch (err) {
+      stopThinking();
+      playCue('error');
+      vibrate('error');
+      const code = err instanceof DescribeError ? err.code : 'INTERNAL';
+      log.error('app.error', { requestId, code, message: (err as Error).message });
+      logStudy('error', { requestId, code });
+      dispatch({ type: 'STATUS', status: 'error' });
+      await say(formatError(code));
+    }
+  }, [say]);
+
+  const onAction = useCallback(
+    (a: AppAction) => {
+      // Browsers only allow audio/speech after a user gesture: unlock on the first one.
+      if (!unlocked.current) {
+        unlockSpeech();
+        unlockAudio();
+        unlocked.current = true;
+      }
+      log.info('action', { type: a.type });
+      const s = stateRef.current;
+
+      switch (a.type) {
+        case 'CAPTURE':
+          void capture();
+          break;
+        case 'NEXT_MODE':
+        case 'PREV_MODE': {
+          dispatch({ type: a.type });
+          playCue('modeChange');
+          vibrate('modeChange');
+          const next = stepMode(s.mode, a.type === 'NEXT_MODE' ? 1 : -1);
+          log.info('mode.change', { from: s.mode, to: next });
+          void say(MODE_LABELS[next]);
+          break;
+        }
+        case 'TOGGLE_DETAIL': {
+          dispatch({ type: 'TOGGLE_DETAIL' });
+          void say(s.detail === 'short' ? 'Detailed descriptions' : 'Short descriptions');
+          break;
+        }
+        case 'REPEAT_LAST':
+          logStudy('repeat');
+          void say(getLastSpoken() || s.lastMessage);
+          break;
+        case 'STOP_SPEAKING':
+          stopSpeaking();
+          break;
+        case 'OPEN_SETTINGS':
+          dispatch({ type: 'SCREEN', screen: 'settings' });
+          playCue('settings');
+          void say('Settings');
+          break;
+        case 'CLOSE_SETTINGS':
+          dispatch({ type: 'SCREEN', screen: 'main' });
+          void say(MODE_LABELS[s.mode]);
+          break;
+        case 'EXPORT_LOGS':
+          exportLogs();
+          break;
+      }
+    },
+    [capture, say],
+  );
+
+  const bind = useAppGestures(onAction);
+  const debug = isDebugMode();
+
+  return (
+    <div className={`app ${settings.highContrast ? 'theme-contrast' : ''}`}>
+      <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
+      <div className="surface" {...bind()} data-testid="surface">
+        {state.screen === 'settings' ? (
+          <SettingsScreen settings={settings} />
+        ) : (
+          settings.captions && (
+            <Captions
+              text={state.lastMessage}
+              status={`${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`}
+            />
+          )
+        )}
+      </div>
+      {debug && <DebugPanel />}
+      <noscript>Sightline needs JavaScript.</noscript>
+    </div>
+  );
+}

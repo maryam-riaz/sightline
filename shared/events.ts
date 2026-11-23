@@ -1,0 +1,59 @@
+/**
+ * Names shared across tracks: what a gesture can trigger, which sounds exist,
+ * and which log events exist. Using these unions (instead of free strings)
+ * means a typo is a compile error, not a silent bug.
+ */
+
+/** Everything a gesture can ask the app to do. Track A maps gestures → these. */
+export type AppAction =
+  | { type: 'CAPTURE' }
+  | { type: 'NEXT_MODE' }
+  | { type: 'PREV_MODE' }
+  | { type: 'REPEAT_LAST' }
+  | { type: 'TOGGLE_DETAIL' }
+  | { type: 'STOP_SPEAKING' }
+  | { type: 'OPEN_SETTINGS' }
+  | { type: 'CLOSE_SETTINGS' }
+  | { type: 'EXPORT_LOGS' };
+
+/** Sound cues. Track C implements them; everyone else just calls playCue(name). */
+export type CueName = 'capture' | 'thinking' | 'success' | 'error' | 'modeChange' | 'settings';
+
+/** Vibration patterns. Track C implements; Android only (iOS ignores silently). */
+export type HapticName = 'capture' | 'success' | 'error' | 'modeChange' | 'tick';
+
+/**
+ * Debug/diagnostic log event names. Add new ones here so the debug panel
+ * and anyone grepping logs can find them.
+ */
+export type LogEventName =
+  | 'app.start'
+  | 'app.error'
+  | 'camera.start'
+  | 'camera.error'
+  | 'gesture'
+  | 'action'
+  | 'capture.start'
+  | 'capture.done'
+  | 'api.request'
+  | 'api.response'
+  | 'api.error'
+  | 'speech.start'
+  | 'speech.end'
+  | 'speech.error'
+  | 'cue.play'
+  | 'settings.change'
+  | 'mode.change'
+  | 'logs.export'
+  | 'dev';
+
+/** Study events (Track C). Kept separate from debug logs; exported per participant. */
+export type StudyEventName =
+  | 'session.start'
+  | 'session.end'
+  | 'task.start'
+  | 'task.end'
+  | 'capture'
+  | 'response.spoken'
+  | 'repeat'
+  | 'error';

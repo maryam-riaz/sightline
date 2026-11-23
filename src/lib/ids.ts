@@ -1,0 +1,8 @@
+/** Short random id, e.g. "k3f9x2ab". Good enough for request/session ids. */
+export function newId(prefix = ''): string {
+  const rand =
+    typeof crypto !== 'undefined' && 'randomUUID' in crypto
+      ? crypto.randomUUID().replace(/-/g, '').slice(0, 10)
+      : Math.random().toString(36).slice(2, 12);
+  return prefix ? `${prefix}_${rand}` : rand;
+}

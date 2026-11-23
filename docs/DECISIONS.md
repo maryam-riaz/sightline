@@ -1,0 +1,90 @@
+# Sightline: Decisions Log
+
+Settled decisions. To change one, open a PR that edits this file and explains why.
+
+## Product
+
+| Decision       | Choice                                                                                                                                                                                                                                      | Why                                                                                |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Project        | #12: Real-time scene understanding & audio description for visually impaired users                                                                                                                                                          | Completable, strong demo, CV value                                                 |
+| Platform       | Mobile-first **web app** (PWA manifest)                                                                                                                                                                                                     | One codebase for Android + iOS + laptop, shareable link, no app-store setup        |
+| Primary user   | **Fully blind** adults                                                                                                                                                                                                                      | Forces audio-first design                                                          |
+| Also supported | Low vision (captions, high contrast), hard of hearing / deaf-blind (haptics, captions), motor impairments (single-tap mode, long-press timing, whole-screen target), cognitive / elderly (speech rate, short consistent phrasing, tutorial) | Inclusive design beyond the primary user                                           |
+| Environment    | **Indoor**                                                                                                                                                                                                                                  | Safer to test; outdoor = future work                                               |
+| Language       | **English**                                                                                                                                                                                                                                 | Other languages = future work                                                      |
+| Screen readers | **Self-voicing app, screen reader OFF**                                                                                                                                                                                                     | TalkBack/VoiceOver capture custom gestures. Known limitation; documented in report |
+| Modes          | Describe, Read                                                                                                                                                                                                                              | Ask (voice questions) and Auto-describe are stretch goals                          |
+| Input          | Single photo on demand (not a video stream)                                                                                                                                                                                                 | Latency, cost and battery; blind users prefer on-demand info + alerts              |
+
+## Interaction
+
+| Gesture                                             | Action                  |
+| --------------------------------------------------- | ----------------------- |
+| Double-tap anywhere (single tap in single-tap mode) | Capture & describe/read |
+| Swipe left / right                                  | Previous / next mode    |
+| Long-press                                          | Repeat last             |
+| Two-finger tap                                      | Short ↔ detailed        |
+| Swipe down                                          | Stop speaking           |
+| Swipe up                                            | Settings                |
+| Three-finger long-press                             | Export logs (team only) |
+
+- A new tap **interrupts** current speech.
+- Sounds: capture, thinking loop, success, error, mode change, settings. Mode name is spoken on switch.
+- Speech rate default 1.1, adjustable.
+- Directions as **clock positions** relative to the camera (12 = ahead).
+- Low confidence → "I think…". Bad images → actionable advice ("too dark, turn on a light").
+
+## AI
+
+- **Gemini Flash** (exact model in `GEMINI_MODEL` env var) via `@google/genai`, JSON output.
+- The model returns structured JSON (`shared/schemas.ts`); **our code** builds the spoken sentence (`src/ai/format.ts`).
+- Short = 1 sentence + max 3 objects. Detailed = up to 25-word summary + max 6 objects.
+- Images resized to 768 px wide, JPEG 0.7, before upload.
+- Client timeout 6 s → "taking longer than usual".
+- Prompts versioned with `PROMPT_VERSION`.
+
+## Tech stack
+
+| Layer     | Choice                                                            | Why                                                                                                                                                                     |
+| --------- | ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend  | Vite + React + TypeScript                                         | Largest ecosystem/help for a first-time team, top CV value, path to React Native later. Flutter rejected for web: canvas rendering, slow load, weaker web accessibility |
+| Gestures  | `@use-gesture/react`                                              | Reliable multi-touch gestures                                                                                                                                           |
+| Camera    | `getUserMedia` + canvas                                           | Built-in; canvas does the resize                                                                                                                                        |
+| Speech    | Web Speech API                                                    | Free, instant, interruptible                                                                                                                                            |
+| Sounds    | Web Audio API (synthesised)                                       | No audio files; spatial audio possible later                                                                                                                            |
+| Haptics   | Vibration API                                                     | Android only; iOS falls back to sounds                                                                                                                                  |
+| Backend   | Vercel serverless function (Node + TS)                            | Hides the API key, same repo, free HTTPS, no server to run                                                                                                              |
+| Contracts | `zod` in `shared/`                                                | Same validation on both sides of the API                                                                                                                                |
+| Errors    | Sentry (frontend) + structured JSON logs (backend)                | See Logging                                                                                                                                                             |
+| Tests     | Vitest                                                            | Pure logic: formatter, state machine, contracts, API handler                                                                                                            |
+| PWA       | Static `manifest.webmanifest` (no service worker / offline cache) | Full-screen "Add to Home Screen" without caching bugs                                                                                                                   |
+| CI        | GitHub Actions: typecheck, lint, test, build                      | Catches breakage before merge                                                                                                                                           |
+| Hosting   | Vercel (preview deploy per PR)                                    | Test any branch on a phone via its preview URL                                                                                                                          |
+
+## Logging & debugging
+
+- **Client logger** (`src/lib/logger.ts`): structured JSON, levels, sessionId, version; last 500 events kept in localStorage; `?debug=1` on-screen panel; export to JSON.
+- **Request IDs**: every capture gets a `requestId`, sent as `x-request-id` and logged on both sides. Search Vercel logs for it to trace one tap end to end.
+- **Server logs**: one JSON line per event (`describe.start`, `describe.done`, `describe.error`) with timings.
+- **Sentry**: crashes and `log.error` calls, with log entries as breadcrumbs. Release = git commit. No screenshots or replay.
+- **Study logs** (`src/study/studyLog.ts`): separate from debug logs; exported per participant.
+- **Never logged**: images or base64, API keys, full prompts with user data.
+
+## Privacy
+
+- Images go to Google (Gemini) and are **not stored** by us.
+- Consent form mentions this; participants avoid filming faces/documents.
+- `.env.local` is git-ignored; the Gemini key lives only in Vercel env vars.
+
+## Evaluation
+
+- 6 blindfolded sighted participants (spotter present), ~15 min each.
+- Within-subjects: **short vs detailed** descriptions, order counterbalanced.
+- Tasks: find a specific object; read a product label.
+- Measures: task time, errors (from logs), SUS, 3 interview questions.
+
+## Open items (fill in as they are decided)
+
+- [ ] Exact `GEMINI_MODEL` and its free-tier limits
+- [ ] Backup key / fallback provider
+- [ ] Team names per track (`WORK_SPLIT.md`)

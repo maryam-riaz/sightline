@@ -1,0 +1,73 @@
+/**
+ * App state machine. Owner: Track A. Tests: modes.test.ts.
+ * Pure reducer, no side effects, so it's easy to test and reason about.
+ * Side effects (speaking, sounds, API calls) live in App.tsx.
+ */
+import type { Detail, Mode } from '../../shared/schemas';
+
+export type Status = 'idle' | 'capturing' | 'thinking' | 'speaking' | 'error';
+export type Screen = 'main' | 'settings';
+
+export interface AppState {
+  mode: Mode;
+  detail: Detail;
+  status: Status;
+  screen: Screen;
+  /** What is shown in captions and repeated on long-press. */
+  lastMessage: string;
+}
+
+export const MODES: Mode[] = ['describe', 'read'];
+
+/** The mode after `mode` when swiping (step = +1 next, -1 previous). */
+export function stepMode(mode: Mode, step: 1 | -1): Mode {
+  const i = MODES.indexOf(mode);
+  return MODES[(i + step + MODES.length) % MODES.length];
+}
+
+export const MODE_LABELS: Record<Mode, string> = {
+  describe: 'Describe mode',
+  read: 'Read mode',
+};
+
+export const initialState: AppState = {
+  mode: 'describe',
+  detail: 'short',
+  status: 'idle',
+  screen: 'main',
+  lastMessage: 'Double tap anywhere to describe what is in front of you.',
+};
+
+export type StateEvent =
+  | { type: 'NEXT_MODE' }
+  | { type: 'PREV_MODE' }
+  | { type: 'SET_DETAIL'; detail: Detail }
+  | { type: 'TOGGLE_DETAIL' }
+  | { type: 'STATUS'; status: Status }
+  | { type: 'MESSAGE'; message: string }
+  | { type: 'SCREEN'; screen: Screen };
+
+export function reducer(state: AppState, ev: StateEvent): AppState {
+  switch (ev.type) {
+    case 'NEXT_MODE':
+    case 'PREV_MODE': {
+      const mode = stepMode(state.mode, ev.type === 'NEXT_MODE' ? 1 : -1);
+      return { ...state, mode, lastMessage: MODE_LABELS[mode] };
+    }
+    case 'TOGGLE_DETAIL':
+      return { ...state, detail: state.detail === 'short' ? 'detailed' : 'short' };
+    case 'SET_DETAIL':
+      return { ...state, detail: ev.detail };
+    case 'STATUS':
+      return { ...state, status: ev.status };
+    case 'MESSAGE':
+      return { ...state, lastMessage: ev.message };
+    case 'SCREEN':
+      return { ...state, screen: ev.screen };
+  }
+}
+
+/** Ignore new captures while one is in flight. */
+export function isBusy(s: AppState): boolean {
+  return s.status === 'capturing' || s.status === 'thinking';
+}
