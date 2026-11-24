@@ -9,7 +9,7 @@ import type { Detail, Mode } from '../../shared/schemas';
 import { describeImage } from '../ai/client';
 import { formatResponse } from '../ai/format';
 import { checkFrame } from '../ai/imageCheck';
-import { captureFrame, startCamera } from '../input/camera';
+import { CameraError, captureFrame, ensureCamera, startCamera, stopCamera } from '../input/camera';
 import { DebugPanel } from '../lib/DebugPanel';
 import { newId } from '../lib/ids';
 import { exportLogs, log } from '../lib/logger';
@@ -37,6 +37,7 @@ export function DevPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [out, setOut] = useState('');
   const [pid, setPid] = useState('P01');
+  const [shot, setShot] = useState('');
 
   const run = async (label: string, fn: () => unknown | Promise<unknown>) => {
     log.info('dev', { button: label });
@@ -44,13 +45,16 @@ export function DevPage() {
       const r = await fn();
       setOut(`${label}: ${r === undefined ? 'ok' : JSON.stringify(r, null, 2)}`);
     } catch (e) {
-      setOut(`${label} FAILED: ${(e as Error).message}`);
+      const spoken = e instanceof CameraError ? `\nApp would say: "${e.spoken}"` : '';
+      setOut(`${label} FAILED: ${(e as Error).message}${spoken}`);
     }
   };
 
   const testApi = (mode: Mode, detail: Detail) =>
     run(`api ${mode}/${detail}`, async () => {
+      await ensureCamera(videoRef.current!);
       const image = await captureFrame(videoRef.current!);
+      setShot(image);
       const res = await describeImage({ image, mode, detail, requestId: newId('r') });
       return { spoken: formatResponse(res, detail), res };
     });
@@ -97,16 +101,29 @@ export function DevPage() {
         <button onClick={() => run('camera', () => startCamera(videoRef.current!))}>
           start camera
         </button>
+        <button onClick={() => run('camera stop', () => stopCamera())}>stop camera</button>
         <button
           onClick={() =>
-            run(
-              'capture',
-              async () => `${(await captureFrame(videoRef.current!)).length} base64 chars`,
-            )
+            run('capture', async () => {
+              await ensureCamera(videoRef.current!);
+              const image = await captureFrame(videoRef.current!);
+              setShot(image);
+              return `${image.length} base64 chars (~${Math.round((image.length * 3) / 4 / 1024)} KB)`;
+            })
           }
         >
           capture frame
         </button>
+        {shot && (
+          <div>
+            <p>Last captured frame (what is sent to the API):</p>
+            <img
+              src={`data:image/jpeg;base64,${shot}`}
+              alt="Last captured frame"
+              style={{ maxWidth: 240, border: '1px solid #888' }}
+            />
+          </div>
+        )}
       </section>
 
       <section>
