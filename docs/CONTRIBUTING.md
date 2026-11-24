@@ -3,18 +3,32 @@
 ## Git workflow
 
 1. `git pull origin main`
-2. Branch: `m1/describe-prompt`, `m2/read-chunking`, `m3/settings-screen` (`fix/...` for bugs)
+2. Branch: `m1/describe-prompt`, `m2/read-chunking`, `m3/settings-screen` (`fix/...` for bugs). HCI work uses the same pattern: `m2/heuristic-eval`, `m3/study-script`, `m1/analysis-script`.
 3. Small commits with clear messages: `feat(speech): interrupt current utterance`
 4. Before pushing: `npm run typecheck && npm run lint && npm test`
-5. Open a PR → CI must pass → **the member who looks after the area reviews** (backend → M1, speech/sounds/logging → M2, camera/gestures/settings → M3; otherwise any teammate) → squash-merge
+5. Open a PR → CI must pass → **the member who looks after the area reviews** (backend and image check → M1, speech/sounds/haptics/logging → M2, camera/gestures/settings → M3; otherwise any teammate) → squash-merge. `imageCheck.ts` belongs to M1 but sits in the capture path, so **M3 also reviews it**.
 6. Vercel posts a **preview URL** on every PR. Open it on your phone before merging.
 
 Rules:
 
 - Never push directly to `main`.
 - Merge at least once a day; don't sit on a branch for days.
-- Changing anything in `shared/` = PR reviewed by **all three**.
+- Changing anything in `shared/` or `src/App.tsx` = PR reviewed by **all three**.
 - Never commit `.env.local` or API keys.
+- Never commit study data or participant details (`study/data/` stays out of Git).
+- The gesture engine (`gestures.ts`) only **detects** gestures and dispatches the actions in `shared/events.ts`. Write the handler for your own actions in your own files, so nobody edits someone else's feature.
+- Prompts and formatters are split per mode (`prompts.describe.ts` / `prompts.read.ts`, `format.describe.ts` / `format.read.ts`). M1 edits the describe files, M2 the read files.
+
+## HCI documents
+
+Everything in `docs/hci/` and `study/` goes through a PR and one reviewer, like code. Put the owner at the top of each file.
+
+| Document | Owner |
+| --- | --- |
+| Own persona + task analysis (`docs/hci/`) | each member, their own |
+| `heuristic-evaluation.md`, `design-rationale.md` | M2 (everyone contributes) |
+| `consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets | M3 |
+| `study/analysis/`, analysis results | M1 |
 
 ## Logging rules
 
@@ -43,3 +57,8 @@ console.log('got response', res); // ✘ lint warning, not in exported logs
 - **Real backend locally:** `npm run dev:full` (Vercel CLI; needs `vercel link` once and `.env.local`).
 - **Any branch:** open the PR's Vercel preview URL.
 - iPhone: no vibration (expected); speech starts only after the first tap (expected).
+
+## Windows tips
+
+- Keep the project in a path **without `&`** (for example `C:\dev\sightline`). An `&` in the path breaks `npm run dev`.
+- If PowerShell says scripts are disabled: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.

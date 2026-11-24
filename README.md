@@ -2,12 +2,13 @@
 
 A self-voicing, mobile-first web app that **describes scenes and reads text aloud** for blind and low-vision users. Point the phone, double-tap anywhere, listen.
 
-HCI course project · Team of 3: **M1** Describe mode · **M2** Read mode · **M3** Accessibility & personalisation. See **[docs/WORK_SPLIT.md](docs/WORK_SPLIT.md)** for who does what and the step-by-step phases.
+HCI course project · Team of 3: **M1** Describe mode · **M2** Read mode · **M3** Accessibility & personalisation. See **[docs/WORK_SPLIT.md](docs/WORK_SPLIT.md)** for who does what and the step-by-step phases. Each member also leads one HCI area: **M1** user-study execution and analysis · **M2** heuristic evaluation and design rationale · **M3** user-study design and ethics.
 
 ## Quick start
 
 Needs **Node.js 22.12+** (`node -v`). On Windows, if PowerShell says _running scripts is disabled_, run once:
 `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`
+Keep the project in a folder path **without `&`** (e.g. `C:\dev\sightline`); an `&` in the path breaks `npm run dev` on Windows.
 
 ```bash
 npm install
@@ -43,19 +44,19 @@ shared/          Contracts used by BOTH frontend and backend (all three review c
 api/             Vercel serverless functions                              [M1]
   describe.ts      POST /api/describe: validate → Gemini → JSON
   health.ts        GET /api/health: deployed version, key present?
-  _lib/            gemini.ts [M1], prompts.ts [M1 describe · M2 read], log.ts
+  _lib/            gemini.ts [M1], prompts.describe.ts [M1], prompts.read.ts [M2], log.ts
 src/
   App.tsx          Wires gestures → state → capture → API → speech       [all]
   input/           camera.ts, gestures.ts [M3] · modes.ts [M2]
-  ai/              client.ts [M1] · format.ts [M1 describe · M2 read] · imageCheck.ts [M3]
-  output/          speech.ts, cues.ts [M2] · haptics.ts, Captions.tsx [M3]
+  ai/              client.ts [M1] · format.describe.ts [M1] · format.read.ts [M2] · imageCheck.ts [M1]
+  output/          speech.ts, cues.ts, haptics.ts [M2] · Captions.tsx [M3]
   settings/        settings.ts, SettingsScreen.tsx, onboarding.ts        [M3]
   lib/             logger.ts, DebugPanel.tsx, sentry.ts, ids.ts          [M2]
   study/           studyLog.ts (user-study event logging)                [M3]
   dev/             /dev.html test bench (everyone adds buttons)
-study/           Study materials, analysis [M3] · prompt-harness [M1]
+study/           Study materials [M3] · analysis, prompt-harness [M1]
 docs/            WORK_SPLIT.md · DECISIONS.md · CONTRIBUTING.md · VIVA_PREP.md
-  hci/             personas, task analysis, heuristic evaluation, design rationale
+  hci/             personas + task analyses [each member, own] · heuristic evaluation, design rationale [M2]
 ```
 
 ## Deploying (once, by one person)

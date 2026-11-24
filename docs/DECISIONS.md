@@ -4,8 +4,9 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 
 ## Team
 
-- **Split by feature, with the core built together:** Phase 1 (Days 1–2) pair-programs the core loop (camera → Gemini → speech); then Member 1 owns Describe mode, Member 2 Read mode, Member 3 Accessibility & personalisation. Each also looks after one core piece and one project-wide area (see WORK_SPLIT.md).
-- Why: everyone understands the whole pipeline (viva), everyone has a feature to demo (CV), beginners learn by pairing, and the riskiest part is done by Day 2.
+- **Split by feature, with the core built together:** Phase 1 (Days 1–2) pair-programs the core loop (camera → Gemini → speech); then Member 1 owns Describe mode, Member 2 Read mode, Member 3 Accessibility & personalisation. Each also looks after one core piece, one engineering area and one HCI lead area: user-study analysis (M1), heuristic evaluation and design rationale (M2), user-study design (M3). See WORK_SPLIT.md.
+- Why: everyone understands the whole pipeline (viva), everyone has a feature to demo (CV), beginners learn by pairing, and the riskiest part is done by Day 2. HCI work (study, evaluation, rationale) is shared out so the workload is equal and nobody is code-only.
+- **Rebalance (2026-11-23):** image check moved from M3 to M1 (thresholds come from M1's test photos), haptics from M3 to M2, study coordination split (design M3, execution and analysis M1). `prompts.ts` and `format.ts` are split per mode so M1 and M2 never edit the same file. The gesture engine only detects gestures; each member writes the handler for their own actions.
 - Node.js **22.12+** required (`engines` in package.json, enforced by `.npmrc`).
 
 ## Product
@@ -89,6 +90,7 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 - Within-subjects: **short vs detailed** descriptions, order counterbalanced.
 - Tasks: find a specific object; read a product label.
 - Measures: task time, errors (from logs), SUS, 3 interview questions.
+- M3 designs the protocol and materials; M1 collects the data and runs the analysis. Limitation to report: blindfolded sighted participants are not blind users.
 
 ## Open items (fill in as they are decided)
 
@@ -96,3 +98,5 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 - [ ] Backup key / fallback provider
 - [ ] Team names per member (`WORK_SPLIT.md`)
 - [ ] Image-check thresholds (brightness, sharpness)
+- [ ] Split `prompts.ts` / `format.ts` per mode (first PR)
+- [ ] Agree the study-log JSON format (M3 + M1, by Day 3)
