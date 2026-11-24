@@ -44,7 +44,12 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 
 ## AI
 
-- **Gemini Flash** (exact model in `GEMINI_MODEL` env var) via `@google/genai`, JSON output.
+- **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, set in the `GEMINI_MODEL` env var; stable, July 2026) via `@google/genai`, JSON output validated with zod.
+  - Why: the fastest Gemini tier, and latency matters most (target median < 3 s). Indoor scene description does not need deep reasoning. The free tier costs nothing. First real test: about 1.2 s model time on a 612 px photo.
+  - Switching models is an env-var change plus a redeploy, no code change.
+  - Limits: free tier is free of charge; paid tier is $0.30 input / $2.50 output per 1M tokens. Rate limits (RPM / TPM / RPD): 15 / 250,000 / 500
+Limits apply per Google Cloud project, not per API key, and the daily quota resets at midnight Pacific time (about 13:00 in Pakistan).
+  - `gemini-3.7-flash` was deprecated and silently rerouted by Google, so use a stable model name and check Google's deprecations page before the study.
 - The model returns structured JSON (`shared/schemas.ts`); **our code** builds the spoken sentence (`src/ai/format.ts`).
 - Short = 1 sentence + max 3 objects. Detailed = up to 25-word summary + max 6 objects.
 - Images resized to 768 px wide, JPEG 0.7, before upload.
@@ -81,6 +86,7 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 ## Privacy
 
 - Images go to Google (Gemini) and are **not stored** by us.
+- On the Gemini **free tier**, Google may use submitted data to improve its products (the paid tier does not). Participants avoid faces and documents, and the consent form must say that photos go to Google.
 - Consent form mentions this; participants avoid filming faces/documents.
 - `.env.local` is git-ignored; the Gemini key lives only in Vercel env vars.
 
@@ -94,8 +100,9 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 
 ## Open items (fill in as they are decided)
 
-- [ ] Exact `GEMINI_MODEL` and its free-tier limits
-- [ ] Backup key / fallback provider
+- [x] Exact `GEMINI_MODEL`: `gemini-3.5-flash-lite`
+- [x] Free-tier rate limits (RPM / TPM / RPD): read from AI Studio and fill in under AI
+- [ ] Backup key / fallback provider (a backup key must come from a different Google Cloud project, because limits are per project)
 - [ ] Team names per member (`WORK_SPLIT.md`)
 - [ ] Image-check thresholds (brightness, sharpness)
 - [ ] Split `prompts.ts` / `format.ts` per mode (first PR)
