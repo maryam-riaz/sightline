@@ -2,7 +2,7 @@
 
 **Approach:** build the shared core loop **together** (pair programming), then each member owns **one complete feature** from gesture to AI to speech, **one core piece**, and **one HCI responsibility**. Nobody is code-only: every member also writes a persona and a task analysis, evaluates the whole app, runs study sessions, and leads one part of the HCI work.
 
-> Fill in names in the first PR: Member 1 = ______ · Member 2 = ______ · Member 3 = ______
+> **Member 1** = Rudaina Aamir "Daina" (`rudaina6`) · **Member 2** = Aiman Ahmad (`aiman-ahmad9`) · **Member 3** = Maryam Riaz (`Maryam-Riaz`)
 
 ---
 
@@ -37,9 +37,9 @@
 | `src/ai/imageCheck.ts`                        | `src/lib/*` (logger, Sentry, debug panel)                         | `study/consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets |          |
 | `study/prompt-harness/`, `study/analysis/`    | `docs/hci/heuristic-evaluation.md`, `docs/hci/design-rationale.md` | `docs/hci/` own persona + task analysis (all members do this)     |                       |
 
-**Note (first PR):** split `prompts.ts` and `format.ts` into per-mode files (`prompts.describe.ts` / `prompts.read.ts`, `format.describe.ts` / `format.read.ts`) so M1 and M2 never edit the same file.
+**Done (first PR):** `prompts.ts` and `format.ts` are split into per-mode files (`prompts.describe.ts` / `prompts.read.ts`, `format.describe.ts` / `format.read.ts`) so M1 and M2 never edit the same file. `prompts.ts` and `format.ts` are now thin routers (same exports, so imports elsewhere did not change); shared text lives in `prompts.common.ts` / `format.common.ts`, which M1 and M2 both review.
 
-Search the code for `TODO (Member N)` with your number to find your tasks. After this change, move the `TODO (Member 3)` comments in `imageCheck.ts` to Member 1 and in `haptics.ts` to Member 2.
+Search the code for `TODO (Member N)` with your number to find your tasks. The `imageCheck.ts` TODOs now belong to Member 1 and the `haptics.ts` TODOs to Member 2.
 
 ---
 
