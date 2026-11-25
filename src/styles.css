@@ -16,8 +16,13 @@ body,
     Roboto,
     sans-serif;
 }
+/* No pull-to-refresh / overscroll bounce: a swipe down must reach our gesture engine.
+   Chrome looks at the root scroller (html), so set it there as well as on body. */
+html,
 body {
   overscroll-behavior: none;
+}
+body {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -69,6 +74,9 @@ body {
   height: 100%;
   padding: 24px;
   overflow: auto;
+  /* A scroll container resets touch-action, so the surface's "none" doesn't reach in here.
+     Without this, swipe down in settings scrolls → Chrome pull-to-refresh reloads the page. */
+  touch-action: none;
   background: #000;
   font-size: 22px;
 }
