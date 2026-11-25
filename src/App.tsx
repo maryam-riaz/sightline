@@ -11,7 +11,13 @@ import type { AppAction } from '../shared/events';
 import { describeImage, DescribeError } from './ai/client';
 import { formatError, formatImageIssue, formatResponse } from './ai/format';
 import { checkFrame } from './ai/imageCheck';
-import { captureFrame, startCamera } from './input/camera';
+import {
+  CameraError,
+  captureFrame,
+  ensureCamera,
+  startCamera,
+  toCameraError,
+} from './input/camera';
 import { useAppGestures } from './input/gestures';
 import { initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
 import { DebugPanel } from './lib/DebugPanel';
@@ -39,9 +45,11 @@ export default function App() {
   }, [state]);
 
   useEffect(() => {
+    // Speech isn't allowed before the first tap, so a camera problem is captioned now
+    // and spoken on the first double-tap (capture() retries the camera and speaks the error).
     if (videoRef.current)
       startCamera(videoRef.current).catch((e) =>
-        log.error('camera.error', { message: (e as Error).message }),
+        dispatch({ type: 'MESSAGE', message: toCameraError(e).spoken }),
       );
   }, []);
 
@@ -70,6 +78,8 @@ export default function App() {
     dispatch({ type: 'STATUS', status: 'capturing' });
 
     try {
+      // Starts the camera if it isn't running yet (e.g. permission granted after the first prompt).
+      await ensureCamera(videoRef.current);
       // Error prevention: catch obviously bad photos on the phone, before any upload.
       const pre = checkFrame(videoRef.current);
       if (pre.issue) {
@@ -104,6 +114,13 @@ export default function App() {
       stopThinking();
       playCue('error');
       vibrate('error');
+      if (err instanceof CameraError) {
+        log.error('camera.error', { requestId, code: err.code });
+        logStudy('error', { requestId, code: `camera_${err.code}` });
+        dispatch({ type: 'STATUS', status: 'error' });
+        await say(err.spoken);
+        return;
+      }
       const code = err instanceof DescribeError ? err.code : 'INTERNAL';
       log.error('app.error', { requestId, code, message: (err as Error).message });
       logStudy('error', { requestId, code });
