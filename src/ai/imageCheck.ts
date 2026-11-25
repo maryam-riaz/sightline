@@ -1,5 +1,5 @@
 /**
- * On-device image check BEFORE uploading. Owner: Member 3.
+ * On-device image check BEFORE uploading. Owner: Member 1 (reviewed by Member 3: it sits in the capture path).
  *
  * HCI point (Nielsen #5, error prevention): if the photo is obviously too dark or blurry,
  * tell the user instantly instead of waiting ~2 s for the AI to say the same thing.
@@ -7,7 +7,7 @@
  *
  * STATUS: STUB. Always says the frame is fine.
  *
- * TODO (Member 3):
+ * TODO (Member 1):
  *  [ ] draw the video frame into a small canvas (e.g. 64×64) and read pixels with getImageData
  *  [ ] brightness: mean luminance (0.299R + 0.587G + 0.114B). Below a threshold → 'too_dark'
  *  [ ] blur: variance of a simple Laplacian (edge strength) on the grey image. Low → 'blurry'
