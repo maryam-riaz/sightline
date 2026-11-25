@@ -68,6 +68,9 @@ body {
 .theme-contrast .captions__text {
   color: #ffd400;
 }
+.captions--xlarge .captions__text {
+  font-size: 42px;
+}
 
 .settings {
   width: 100%;
@@ -79,6 +82,57 @@ body {
   touch-action: none;
   background: #000;
   font-size: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Settings: one big current option for low vision, full list below for helpers/observers. */
+.settings__header {
+  font-size: 18px;
+  opacity: 0.8;
+}
+.settings__current {
+  padding: 20px;
+  border: 3px solid #fff;
+  border-radius: 12px;
+}
+.settings__label {
+  font-size: 30px;
+  font-weight: 600;
+}
+.settings__value {
+  font-size: 40px;
+  font-weight: 700;
+  margin-top: 6px;
+}
+.settings__hint {
+  font-size: 18px;
+  opacity: 0.8;
+}
+.settings__list {
+  margin: 0;
+  padding-left: 28px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+.settings__list li {
+  padding: 0 6px;
+}
+.settings__list li span::after {
+  content: ': ';
+}
+.settings__list li.is-current {
+  outline: 2px solid #fff;
+  border-radius: 4px;
+}
+.theme-contrast .settings__current,
+.theme-contrast .settings__list li.is-current {
+  border-color: #ffd400;
+  outline-color: #ffd400;
+}
+.theme-contrast .settings__value {
+  color: #ffd400;
 }
 
 .debug-panel {

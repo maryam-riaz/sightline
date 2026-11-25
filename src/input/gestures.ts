@@ -12,7 +12,11 @@
  *   swipe down                     → STOP_SPEAKING   [M2]
  *   swipe up                       → OPEN_SETTINGS   [M3]
  *   three-finger long-press        → EXPORT_LOGS     (hidden; for the team, not users)
- * On the settings screen: swipe down → CLOSE_SETTINGS (the settings screen PR adds the rest).
+ * On the settings screen (src/settings/settingsMenu.ts):
+ *   swipe right / left → SETTINGS_NEXT / SETTINGS_PREV
+ *   double-tap (single tap in single-tap mode) → SETTINGS_CHANGE
+ *   long-press → REPEAT_LAST (hear the current option again)
+ *   swipe down or up → CLOSE_SETTINGS
  *
  * Every gesture, recognised or not, is logged: log.debug('gesture', { kind, fingers, ms, ... }).
  */
@@ -33,8 +37,23 @@ export function gestureToAction(g: Gesture, ctx: GestureContext): AppAction | nu
   if (g.kind === 'threeFingerLongPress') return { type: 'EXPORT_LOGS' };
 
   if (ctx.screen === 'settings') {
-    if (g.kind === 'swipeDown') return { type: 'CLOSE_SETTINGS' };
-    return null;
+    switch (g.kind) {
+      case 'swipeRight':
+        return { type: 'SETTINGS_NEXT' };
+      case 'swipeLeft':
+        return { type: 'SETTINGS_PREV' };
+      case 'doubleTap':
+        return { type: 'SETTINGS_CHANGE' };
+      case 'tap':
+        return ctx.singleTapMode ? { type: 'SETTINGS_CHANGE' } : null;
+      case 'longPress':
+        return { type: 'REPEAT_LAST' };
+      case 'swipeDown':
+      case 'swipeUp':
+        return { type: 'CLOSE_SETTINGS' };
+      default:
+        return null;
+    }
   }
 
   switch (g.kind) {

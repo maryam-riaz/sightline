@@ -13,7 +13,7 @@ Rules:
 
 - Never push directly to `main`.
 - Merge at least once a day; don't sit on a branch for days.
-- Changing anything in `shared/` or `src/App.tsx` = PR reviewed by **all three**.
+- Changing anything in `shared/` or `src/App.tsx` = PR reviewed by **all three**, and add a row to **`DECISIONS.md` → ⚠️ Shared contract changes** so everyone sees it after pulling.
 - Never commit `.env.local` or API keys.
 - Never commit study data or participant details (`study/data/` stays out of Git).
 - The gesture engine (`gestures.ts`) only **detects** gestures and dispatches the actions in `shared/events.ts`. Write the handler for your own actions in your own files, so nobody edits someone else's feature.

@@ -204,9 +204,18 @@ describe('gestureToAction', () => {
     });
   });
 
-  it('on the settings screen, swipe down closes settings and capture is disabled', () => {
+  it('on the settings screen, gestures move through and change options', () => {
     const settings = { screen: 'settings' as const, singleTapMode: false };
+    expect(gestureToAction(g('swipeRight'), settings)).toEqual({ type: 'SETTINGS_NEXT' });
+    expect(gestureToAction(g('swipeLeft'), settings)).toEqual({ type: 'SETTINGS_PREV' });
+    expect(gestureToAction(g('doubleTap'), settings)).toEqual({ type: 'SETTINGS_CHANGE' });
+    expect(gestureToAction(g('longPress'), settings)).toEqual({ type: 'REPEAT_LAST' });
     expect(gestureToAction(g('swipeDown'), settings)).toEqual({ type: 'CLOSE_SETTINGS' });
-    expect(gestureToAction(g('doubleTap'), settings)).toBeNull();
+    expect(gestureToAction(g('swipeUp'), settings)).toEqual({ type: 'CLOSE_SETTINGS' });
+    expect(gestureToAction(g('twoFingerTap'), settings)).toBeNull();
+    expect(gestureToAction(g('tap'), settings)).toBeNull();
+    expect(gestureToAction(g('tap'), { ...settings, singleTapMode: true })).toEqual({
+      type: 'SETTINGS_CHANGE',
+    });
   });
 });

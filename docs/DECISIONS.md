@@ -9,6 +9,16 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 - **Rebalance (2026-11-23):** image check moved from M3 to M1 (thresholds come from M1's test photos), haptics from M3 to M2, study coordination split (design M3, execution and analysis M1). `prompts.ts` and `format.ts` are split per mode so M1 and M2 never edit the same file. The gesture engine only detects gestures; each member writes the handler for their own actions.
 - Node.js **22.12+** required (`engines` in package.json, enforced by `.npmrc`).
 
+## ⚠️ Shared contract changes
+
+> **Read this after every pull.** Anything that changes `shared/` (the contract every member codes against) or the shared wiring in `src/App.tsx` is logged here, newest first. Each change needs all three members to know about it (`CONTRIBUTING.md`).
+
+| Date       | File               | Change                                                                                                                                              | By  | Impact on others                                                                                                                                     |
+| ---------- | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | --- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-11-25 | `shared/events.ts` | **`AppAction` gained `SETTINGS_NEXT`, `SETTINGS_PREV`, `SETTINGS_CHANGE`** for settings-screen navigation                                           | M3  | Additive, nothing breaks. The gesture engine sends them only on the settings screen. If you `switch` over `AppAction`, add the cases or a `default`. |
+| 2026-11-25 | `src/App.tsx`      | **Settings are live** (`useSettingsMenu()` instead of reading `loadSettings()` once). `say()` uses the current speech rate; `Captions` takes `size` | M3  | Read settings via `settings` (re-renders) or `currentSettings()` (inside callbacks). Don't call `loadSettings()` yourself in the app.                |
+| 2026-11-25 | `src/App.tsx`      | `useAppGestures(onAction, { screen, singleTapMode, longPressMs })`: the gesture engine now gets the screen and tap settings                         | M3  | None. Gestures map to actions in `src/input/gestures.ts` → `gestureToAction()`.                                                                      |
+
 ## Product
 
 | Decision       | Choice                                                                                                                                                                                                                                      | Why                                                                                |
@@ -35,6 +45,17 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 | Swipe up                                            | Settings                |
 | Three-finger long-press                             | Export logs (team only) |
 
+**Settings screen** (swipe up to open). One option at a time, always spoken as "name: value, position":
+
+| Gesture (in settings)                      | Action                         |
+| ------------------------------------------ | ------------------------------ |
+| Swipe right / left                         | Next / previous option (wraps) |
+| Double-tap (single tap in single-tap mode) | Change the current option      |
+| Long-press                                 | Repeat the current option      |
+| Swipe down or up                           | Close settings                 |
+
+- Options: speech rate, description length, single-tap mode, hold time to repeat, captions, caption size, high contrast, sound cues, vibration, replay tutorial (`src/settings/settingsMenu.ts`).
+- Every change is spoken, saved to `localStorage` and **applied immediately** (a new speech rate is heard in the very next sentence).
 - A new tap **interrupts** current speech.
 - Sounds: capture, thinking loop, success, error, mode change, settings. Mode name is spoken on switch.
 - Speech rate default 1.1, adjustable.
