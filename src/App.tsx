@@ -183,7 +183,11 @@ export default function App() {
     [capture, say],
   );
 
-  const bind = useAppGestures(onAction);
+  const bind = useAppGestures(onAction, {
+    screen: state.screen,
+    singleTapMode: settings.singleTapMode,
+    longPressMs: settings.longPressMs,
+  });
   const debug = isDebugMode();
 
   return (
