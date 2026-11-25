@@ -139,9 +139,9 @@ One person types, the other two review and suggest; swap at each session. Everyo
 
 #### Member 3: Accessibility & personalisation + study design
 
-1. **Gesture engine:** full map with `@use-gesture/react`; generous thresholds; log every gesture (`log.debug('gesture', …)`); dispatch only the actions in `shared/events.ts`.
-2. **Settings screen** (swipe up): gesture-driven and spoken: speech rate, default detail, single-tap mode, long-press time, captions + size, high contrast, sound cues, haptics, replay tutorial. Saved with `saveSettings()`.
-3. **Single-tap mode** and **long-press → repeat last** working from settings.
+1. ✅ **Gesture engine:** full map with our own pointer-event recognizer (`gestureRecognizer.ts`, not `@use-gesture/react`; see `DECISIONS.md`); generous thresholds; log every gesture (`log.debug('gesture', …)`); dispatch only the actions in `shared/events.ts`.
+2. ✅ **Settings screen** (swipe up): gesture-driven and spoken: speech rate, default detail, single-tap mode, long-press time, captions + size, high contrast, sound cues, haptics, replay tutorial. Saved with `saveSettings()`.
+3. ✅ **Single-tap mode** and **long-press → repeat last** working from settings.
 4. **Captions** large, high-contrast, always matching speech; **high-contrast** theme.
 5. **Spoken tutorial** on first launch: the user tries each gesture once.
 6. **Camera polish:** orientation, permission-denied and no-camera cases, all spoken.

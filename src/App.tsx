@@ -6,7 +6,7 @@
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { AppAction } from '../shared/events';
 import { describeImage, DescribeError } from './ai/client';
 import { formatError, formatImageIssue, formatResponse } from './ai/format';
@@ -27,12 +27,15 @@ import { Captions } from './output/Captions';
 import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
 import { vibrate } from './output/haptics';
 import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
-import { loadSettings } from './settings/settings';
+import { TUTORIAL_SCRIPT } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
+import { useSettingsMenu } from './settings/useSettingsMenu';
 import { logStudy } from './study/studyLog';
 
 export default function App() {
-  const [settings] = useState(loadSettings);
+  // Live settings: a change in the settings screen applies immediately (Member 3).
+  const settingsMenu = useSettingsMenu();
+  const { settings, currentSettings } = settingsMenu;
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     detail: settings.defaultDetail,
@@ -57,11 +60,12 @@ export default function App() {
     (message: string) => {
       dispatch({ type: 'MESSAGE', message });
       dispatch({ type: 'STATUS', status: 'speaking' });
-      return speak(message, { rate: settings.speechRate }).finally(() =>
+      // currentSettings(): a rate just changed in settings is used for this very sentence.
+      return speak(message, { rate: currentSettings().speechRate }).finally(() =>
         dispatch({ type: 'STATUS', status: 'idle' }),
       );
     },
-    [settings.speechRate],
+    [currentSettings],
   );
 
   const capture = useCallback(async () => {
@@ -169,18 +173,38 @@ export default function App() {
         case 'OPEN_SETTINGS':
           dispatch({ type: 'SCREEN', screen: 'settings' });
           playCue('settings');
-          void say('Settings');
+          void say(settingsMenu.open());
           break;
         case 'CLOSE_SETTINGS':
           dispatch({ type: 'SCREEN', screen: 'main' });
-          void say(MODE_LABELS[s.mode]);
+          playCue('settings');
+          void say(`Settings closed. ${MODE_LABELS[s.mode]}`);
           break;
+        case 'SETTINGS_NEXT':
+        case 'SETTINGS_PREV':
+          vibrate('tick');
+          void say(settingsMenu.move(a.type === 'SETTINGS_NEXT' ? 1 : -1));
+          break;
+        case 'SETTINGS_CHANGE': {
+          const r = settingsMenu.change();
+          if (r.kind === 'action') {
+            // Replay tutorial. The interactive tutorial (onboarding.ts) will replace this.
+            void say([r.message, ...TUTORIAL_SCRIPT].join(' '));
+            break;
+          }
+          // A new default length also applies to the current detail level.
+          if (r.settings.defaultDetail !== r.previous.defaultDetail)
+            dispatch({ type: 'SET_DETAIL', detail: r.settings.defaultDetail });
+          vibrate('tick');
+          void say(r.message);
+          break;
+        }
         case 'EXPORT_LOGS':
           exportLogs();
           break;
       }
     },
-    [capture, say],
+    [capture, say, settingsMenu],
   );
 
   const bind = useAppGestures(onAction, {
@@ -195,10 +219,11 @@ export default function App() {
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
       <div className="surface" {...bind()} data-testid="surface">
         {state.screen === 'settings' ? (
-          <SettingsScreen settings={settings} />
+          <SettingsScreen settings={settings} index={settingsMenu.index} />
         ) : (
           settings.captions && (
             <Captions
+              size={settings.captionSize}
               text={state.lastMessage}
               status={`${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`}
             />
