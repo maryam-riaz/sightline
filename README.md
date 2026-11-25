@@ -16,7 +16,7 @@ cp .env.example .env.local   # VITE_USE_MOCK_API=true is enough to start
 npm run dev                  # http://localhost:5173
 ```
 
-- **Tap anywhere** → the mock pipeline runs (capture → API → spoken text in captions).
+- **Double-tap anywhere** → the pipeline runs (camera → API → spoken text in captions). Swipe up for settings; see the gesture table in [DECISIONS.md](docs/DECISIONS.md#interaction).
 - **`http://localhost:5173/?debug=1`** → on-screen log panel (`?debug=0` to hide).
 - **`http://localhost:5173/dev.html`** → test bench with buttons for every track's functions.
 
@@ -24,14 +24,14 @@ Most of the app starts as **stubs that log instead of acting**. Each member repl
 
 ## Scripts
 
-| Command                                 | What it does                                                                               |
-| --------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `npm run dev`                           | Frontend dev server (use with `VITE_USE_MOCK_API=true`)                                    |
-| `npm run dev:phone`                     | Same, over HTTPS on your LAN so a phone can use the camera                                 |
-| `npm run dev:full`                      | Frontend + `/api` functions locally via Vercel CLI (`npm i -g vercel`, `vercel link` once) |
-| `npm test`                              | Unit tests (Vitest)                                                                        |
-| `npm run typecheck` / `lint` / `format` | TypeScript, ESLint, Prettier                                                               |
-| `npm run build`                         | Production build (also typechecks)                                                         |
+| Command                                 | What it does                                                                                                               |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                           | Frontend dev server (use with `VITE_USE_MOCK_API=true`)                                                                    |
+| `npm run dev:phone`                     | Same, over HTTPS on your LAN so a phone can use the camera. Set `API_PROXY_TARGET` in `.env.local` to use the real backend |
+| `npm run dev:full`                      | Frontend + `/api` functions locally via Vercel CLI (`npm i -g vercel`, `vercel link` once)                                 |
+| `npm test`                              | Unit tests (Vitest)                                                                                                        |
+| `npm run typecheck` / `lint` / `format` | TypeScript, ESLint, Prettier                                                                                               |
+| `npm run build`                         | Production build (also typechecks)                                                                                         |
 
 ## Project structure
 
@@ -47,10 +47,11 @@ api/             Vercel serverless functions                              [M1]
   _lib/            gemini.ts [M1], prompts.describe.ts [M1], prompts.read.ts [M2], log.ts
 src/
   App.tsx          Wires gestures → state → capture → API → speech       [all]
-  input/           camera.ts, gestures.ts [M3] · modes.ts [M2]
+  input/           camera.ts, gestureRecognizer.ts, gestures.ts [M3] · modes.ts [M2]
   ai/              client.ts [M1] · format.describe.ts [M1] · format.read.ts [M2] · imageCheck.ts [M1]
   output/          speech.ts, cues.ts, haptics.ts [M2] · Captions.tsx [M3]
-  settings/        settings.ts, SettingsScreen.tsx, onboarding.ts        [M3]
+  settings/        settings.ts, settingsMenu.ts, useSettingsMenu.ts,
+                   SettingsScreen.tsx, onboarding.ts                     [M3]
   lib/             logger.ts, DebugPanel.tsx, sentry.ts, ids.ts          [M2]
   study/           studyLog.ts (user-study event logging)                [M3]
   dev/             /dev.html test bench (everyone adds buttons)
@@ -69,7 +70,7 @@ docs/            WORK_SPLIT.md · DECISIONS.md · CONTRIBUTING.md · VIVA_PREP.m
 ## Docs
 
 - [Work split & milestones](docs/WORK_SPLIT.md)
-- [Decisions log](docs/DECISIONS.md): what we decided and why
+- [Decisions log](docs/DECISIONS.md): what we decided and why. **Check "⚠️ Shared contract changes" after every pull.**
 - [Contributing & debugging](docs/CONTRIBUTING.md)
 - [Viva prep](docs/VIVA_PREP.md)
 - HCI work: [personas](docs/hci/personas.md) · [task analysis](docs/hci/task-analysis.md) · [design rationale](docs/hci/design-rationale.md) · [heuristic evaluation](docs/hci/heuristic-evaluation.md)

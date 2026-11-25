@@ -23,12 +23,12 @@ Rules:
 
 Everything in `docs/hci/` and `study/` goes through a PR and one reviewer, like code. Put the owner at the top of each file.
 
-| Document | Owner |
-| --- | --- |
-| Own persona + task analysis (`docs/hci/`) | each member, their own |
-| `heuristic-evaluation.md`, `design-rationale.md` | M2 (everyone contributes) |
-| `consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets | M3 |
-| `study/analysis/`, analysis results | M1 |
+| Document                                                                         | Owner                     |
+| -------------------------------------------------------------------------------- | ------------------------- |
+| Own persona + task analysis (`docs/hci/`)                                        | each member, their own    |
+| `heuristic-evaluation.md`, `design-rationale.md`                                 | M2 (everyone contributes) |
+| `consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets | M3                        |
+| `study/analysis/`, analysis results                                              | M1                        |
 
 ## Logging rules
 
@@ -54,11 +54,13 @@ console.log('got response', res); // ✘ lint warning, not in exported logs
 ## Testing on a phone
 
 - **Same Wi-Fi, local code:** `npm run dev:phone` → open the `https://<your-ip>:5173` URL it prints on the phone → accept the certificate warning (self-signed).
+- **Real backend from `dev` / `dev:phone` (easiest):** in `.env.local` set `VITE_USE_MOCK_API=false` and `API_PROXY_TARGET=https://sightline-steel-eight.vercel.app`, then restart the dev server. `/api/*` is forwarded to the deployed backend (whatever is on `main`). The first request after a pause can time out (Vercel cold start); try again.
 - **Real backend locally:** `npm run dev:full` (Vercel CLI; needs `vercel link` once and `.env.local`).
 - **Any branch:** open the PR's Vercel preview URL.
 - iPhone: no vibration (expected); speech starts only after the first tap (expected).
 
 ## Windows tips
 
+- Run `git config --global core.autocrlf true` once, so Windows line endings never show up as changes.
 - Keep the project in a path **without `&`** (for example `C:\dev\sightline`). An `&` in the path breaks `npm run dev`.
 - If PowerShell says scripts are disabled: `Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned`.

@@ -54,9 +54,16 @@ Format: **Q** → short answer (2–4 sentences) → **evidence** (study data, l
 ## Member 3: Accessibility & personalisation
 
 - **Q: Why whole-screen gestures instead of buttons?** (Fitts's Law, no targets to find)
+  → A blind user can't find a button, so the whole screen is one target: by Fitts's Law, an infinitely large target takes no aiming at all. Gestures are relative (direction, number of fingers), not positional, so they work wherever the hand lands. **Evidence:** gesture logs from the pilot (recognised vs `unrecognised`).
+- **Q: Why did you write your own gesture recognizer?** → `@use-gesture/react` has no double-tap, two-finger tap or three-finger long-press. Our recognizer is pure logic, unit-tested gesture by gesture (22 tests), and logs every touch with duration and movement, including **unrecognised** ones with a reason (e.g. "diagonal swipe"), so we can count gesture errors in the study and tune thresholds.
+- **Q: How did you make gestures forgiving?** → Generous thresholds: up to 30 px of movement still counts as a tap (tremor), 0.5 s between the two taps of a double-tap, 60 px swipes, crooked swipes accepted. Ambiguous input (diagonal swipe) does nothing rather than guessing: a wrong action is worse than no action (Nielsen #5, error prevention).
 - **Q: Which other disabilities did you design for, and how?** (low vision, motor, hard of hearing, elderly)
+  → Low vision: large captions (2 sizes) and a yellow-on-black high-contrast theme. Motor: single-tap mode, adjustable hold time, forgiving thresholds. Hard of hearing / deaf-blind: captions of everything spoken, vibration patterns. Elderly / cognitive: adjustable speech rate, short consistent phrasing, spoken tutorial.
+- **Q: How does a blind user change a setting?** → Swipe up opens settings and tells them how to use it. One option at a time, always "name: value, 3 of 10"; swipe right/left to move, double-tap to change, and the new value is spoken at once (a new speech rate is heard in the very next sentence). Low memory load (no list to remember) and immediate feedback (Norman).
 - **Q: How does a new user learn the gestures?** (tutorial)
 - **Q: Why a single-tap mode and an adjustable long-press time?** (motor impairment, reduces the chance of missing a gesture)
+  → Some users can't do two taps fast enough or hold still long enough; others trigger a hold by accident. Making both adjustable lets each user fit the app to their own motor ability instead of failing.
+- **Q: What happens if the camera is blocked or permission is denied?** → Every camera failure has a spoken sentence saying what happened and what to do. Speech is blocked until the first tap, so the error is captioned at once and spoken on the first double-tap, which also retries the camera.
 - _add more…_
 
 ### Member 3: HCI lead area (study design and ethics)

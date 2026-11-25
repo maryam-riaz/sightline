@@ -4,38 +4,47 @@
 
 > **Member 1** = Rudaina Aamir "Daina" (`rudaina6`) · **Member 2** = Aiman Ahmad (`aiman-ahmad9`) · **Member 3** = Maryam Riaz (`Maryam-Riaz`)
 
+## Status (updated 2026-11-25)
+
+| Area                 | Done                                                                                    | Next                                                                                                        |
+| -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| **M1 Describe**      | Deployed to Vercel; `callGemini()` on branch `m1/call-gemini` (PR not opened yet)       | Merge `m1/call-gemini` (update it from `main` first); describe prompt in `prompts.describe.ts`; image check |
+| **M2 Read**          | Nothing merged yet                                                                      | Speech + sounds (`speech.ts`, `cues.ts`) are still stubs: nothing is actually spoken yet                    |
+| **M3 Accessibility** | Camera, gesture engine, spoken settings screen, caption size, high contrast (PRs #2–#4) | Spoken tutorial (`onboarding.ts`); study kit; persona + task analysis                                       |
+| **Repo**             | CI, PR template, shared-changes log in `DECISIONS.md`                                   | Protect `main` (PR + 1 review + CI)                                                                         |
+
 ---
 
 ## 1. Who owns what
 
-|                                  | **Member 1: Describe mode**                                                                                         | **Member 2: Read mode**                                                                                                                       | **Member 3: Accessibility & personalisation**                                                                                  |
-| -------------------------------- | ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| **Feature, end to end**          | Double-tap capture handler, two-finger tap (short/detailed), describe prompt, clock directions, short vs detailed wording | Swipe left/right mode handlers, swipe down to stop, read prompt, long text in chunks, "no text found", spoken error messages               | Spoken settings menu, single-tap mode, long-press repeat and timing, speech rate, captions, high contrast, spoken tutorial     |
-| **Extra technical task**         | Prompt test set of 20 photos + response-time measurements; **on-device image check** (too dark / blurry → instant advice) | Haptic patterns matched to the sound cues; "I think…" wording for low confidence; capture/thinking/success/error/mode-change cues (with M1) | Camera capture + resize (spoken camera errors); gesture engine thresholds tuned from pilot results                              |
-| **Core piece they look after**   | Gemini backend (`api/`)                                                                                             | Speech + sound engine (`src/output/speech.ts`, `cues.ts`)                                                                                     | Camera (`src/input/camera.ts`) + gesture engine (detects gestures only)                                                        |
-| **Engineering project-wide**     | Deployment, API key, Vercel                                                                                         | Logging, error handling, Sentry                                                                                                               | GitHub repo hygiene: protected `main`, CI green, PR template                                                                   |
-| **HCI lead area**                | **User study execution and analysis:** data collection, analysis script, task time/success, SUS, charts, results section | **Heuristic evaluation and design rationale:** merge the 3 evaluations, severity ratings, fix list; compile the design-rationale document | **User study design and ethics:** protocol, consent form, session script, counterbalancing, object/label sets, SUS + interview questions, recruitment |
-| **Own HCI documents (each)**     | Persona: fully blind adult · Task analysis: describe a scene                                                        | Persona: low-vision older adult · Task analysis: read a product label                                                                         | Persona: motor impairment / hard of hearing · Task analysis: change a setting                                                  |
-| **CV line**                      | "Built the AI scene-description pipeline and analysed the user study (task time, SUS)"                              | "Built the OCR reading mode and audio/haptic feedback system; led the heuristic evaluation"                                                   | "Built the gesture engine and accessibility personalisation; designed the user study"                                          |
+|                                | **Member 1: Describe mode**                                                                                               | **Member 2: Read mode**                                                                                                                     | **Member 3: Accessibility & personalisation**                                                                                                         |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Feature, end to end**        | Double-tap capture handler, two-finger tap (short/detailed), describe prompt, clock directions, short vs detailed wording | Swipe left/right mode handlers, swipe down to stop, read prompt, long text in chunks, "no text found", spoken error messages                | Spoken settings menu, single-tap mode, long-press repeat and timing, speech rate, captions, high contrast, spoken tutorial                            |
+| **Extra technical task**       | Prompt test set of 20 photos + response-time measurements; **on-device image check** (too dark / blurry → instant advice) | Haptic patterns matched to the sound cues; "I think…" wording for low confidence; capture/thinking/success/error/mode-change cues (with M1) | Camera capture + resize (spoken camera errors); gesture engine thresholds tuned from pilot results                                                    |
+| **Core piece they look after** | Gemini backend (`api/`)                                                                                                   | Speech + sound engine (`src/output/speech.ts`, `cues.ts`)                                                                                   | Camera (`src/input/camera.ts`) + gesture engine (detects gestures only)                                                                               |
+| **Engineering project-wide**   | Deployment, API key, Vercel                                                                                               | Logging, error handling, Sentry                                                                                                             | GitHub repo hygiene: protected `main`, CI green, PR template                                                                                          |
+| **HCI lead area**              | **User study execution and analysis:** data collection, analysis script, task time/success, SUS, charts, results section  | **Heuristic evaluation and design rationale:** merge the 3 evaluations, severity ratings, fix list; compile the design-rationale document   | **User study design and ethics:** protocol, consent form, session script, counterbalancing, object/label sets, SUS + interview questions, recruitment |
+| **Own HCI documents (each)**   | Persona: fully blind adult · Task analysis: describe a scene                                                              | Persona: low-vision older adult · Task analysis: read a product label                                                                       | Persona: motor impairment / hard of hearing · Task analysis: change a setting                                                                         |
+| **CV line**                    | "Built the AI scene-description pipeline and analysed the user study (task time, SUS)"                                    | "Built the OCR reading mode and audio/haptic feedback system; led the heuristic evaluation"                                                 | "Built the gesture engine and accessibility personalisation; designed the user study"                                                                 |
 
 ### Balance check (rough days of effort, 7-day plan)
 
-| Member | Feature + core code | HCI lead work | Individual HCI items (persona, task analysis, own-feature analysis, 2 study sessions, viva Q&A) |
-| ------ | ------------------- | ------------- | ------------------------------------------------------------------------------------------------- |
-| M1     | ~7                  | ~2.5          | same for all three                                                                                |
-| M2     | ~7                  | ~2            | same for all three                                                                                |
-| M3     | ~7                  | ~1.5 + study log events | same for all three                                                                      |
+| Member | Feature + core code | HCI lead work           | Individual HCI items (persona, task analysis, own-feature analysis, 2 study sessions, viva Q&A) |
+| ------ | ------------------- | ----------------------- | ----------------------------------------------------------------------------------------------- |
+| M1     | ~7                  | ~2.5                    | same for all three                                                                              |
+| M2     | ~7                  | ~2                      | same for all three                                                                              |
+| M3     | ~7                  | ~1.5 + study log events | same for all three                                                                              |
 
 ### Files by owner
 
-| Member 1                                      | Member 2                                                          | Member 3                                                          | Shared (all review)   |
-| --------------------------------------------- | ----------------------------------------------------------------- | ----------------------------------------------------------------- | --------------------- |
-| `api/describe.ts`, `api/_lib/gemini.ts`       | `src/output/speech.ts`, `cues.ts`, `haptics.ts`                   | `src/input/camera.ts`, `gestures.ts` (engine)                     | `shared/*`            |
-| `api/_lib/prompts.describe.ts` (see note)     | `api/_lib/prompts.read.ts` (see note)                             | `src/settings/*` (settings, screen, tutorial)                     | `src/App.tsx`         |
-| `src/ai/client.ts`                            | `src/ai/format.read.ts` (read, "I think", errors) (see note)      | `src/output/Captions.tsx`, `src/styles.css`                       | `src/dev/DevPage.tsx` |
-| `src/ai/format.describe.ts` (see note)        | `src/input/modes.ts`                                              | `src/study/*` (study event logging)                               |                       |
-| `src/ai/imageCheck.ts`                        | `src/lib/*` (logger, Sentry, debug panel)                         | `study/consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets |          |
-| `study/prompt-harness/`, `study/analysis/`    | `docs/hci/heuristic-evaluation.md`, `docs/hci/design-rationale.md` | `docs/hci/` own persona + task analysis (all members do this)     |                       |
+| Member 1                                   | Member 2                                                           | Member 3                                                                               | Shared (all review)   |
+| ------------------------------------------ | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- | --------------------- |
+| `api/describe.ts`, `api/_lib/gemini.ts`    | `src/output/speech.ts`, `cues.ts`, `haptics.ts`                    | `src/input/camera.ts`, `gestures.ts` (engine)                                          | `shared/*`            |
+| `api/_lib/prompts.describe.ts` (see note)  | `api/_lib/prompts.read.ts` (see note)                              | `src/settings/*` (settings, screen, tutorial)                                          | `src/App.tsx`         |
+| `src/ai/client.ts`                         | `src/ai/format.read.ts` (read, "I think", errors) (see note)       | `src/output/Captions.tsx`, `src/styles.css`                                            | `src/dev/DevPage.tsx` |
+| `src/ai/format.describe.ts` (see note)     | `src/input/modes.ts`                                               | `src/study/*` (study event logging)                                                    |                       |
+| `src/ai/imageCheck.ts`                     | `src/lib/*` (logger, Sentry, debug panel)                          | `study/consent-form.md`, `session-script.md`, `counterbalancing.md`, object/label sets |                       |
+| `study/prompt-harness/`, `study/analysis/` | `docs/hci/heuristic-evaluation.md`, `docs/hci/design-rationale.md` | `docs/hci/` own persona + task analysis (all members do this)                          |                       |
 
 **Done (first PR):** `prompts.ts` and `format.ts` are split into per-mode files (`prompts.describe.ts` / `prompts.read.ts`, `format.describe.ts` / `format.read.ts`) so M1 and M2 never edit the same file. `prompts.ts` and `format.ts` are now thin routers (same exports, so imports elsewhere did not change); shared text lives in `prompts.common.ts` / `format.common.ts`, which M1 and M2 both review.
 
@@ -58,13 +67,13 @@ Search the code for `TODO (Member N)` with your number to find your tasks. The `
 
 ## 3. Milestones
 
-| Milestone              | End of | Result                                                                                      | Check                                              |
-| ---------------------- | ------ | ------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| **M0: Setup**          | Day 0  | Everyone runs the app; Vercel, Sentry, GitHub ready                                         | Deployed URL works with mocks; CI green            |
-| **M1: Core loop**      | Day 2  | Real camera → real Gemini → real speech on a phone                                          | 10 captures in a row, no errors in `?debug=1`      |
-| **M2: Feature freeze** | Day 5  | All three features done; personas and task analyses merged; heuristic evaluation merged; pilot with 2 people | Bug fixes only after this          |
-| **M3: Study**          | Day 6  | 6 sessions done, data exported                                                              | 6 JSON files in `study/data/` (not committed)      |
-| **M4: Delivery**       | Day 7  | Analysis, design rationale, slides, backup demo video, practice viva                        | Everyone answers questions on a teammate's feature |
+| Milestone              | End of | Result                                                                                                       | Check                                              |
+| ---------------------- | ------ | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| **M0: Setup**          | Day 0  | Everyone runs the app; Vercel, Sentry, GitHub ready                                                          | Deployed URL works with mocks; CI green            |
+| **M1: Core loop**      | Day 2  | Real camera → real Gemini → real speech on a phone                                                           | 10 captures in a row, no errors in `?debug=1`      |
+| **M2: Feature freeze** | Day 5  | All three features done; personas and task analyses merged; heuristic evaluation merged; pilot with 2 people | Bug fixes only after this                          |
+| **M3: Study**          | Day 6  | 6 sessions done, data exported                                                                               | 6 JSON files in `study/data/` (not committed)      |
+| **M4: Delivery**       | Day 7  | Analysis, design rationale, slides, backup demo video, practice viva                                         | Everyone answers questions on a teammate's feature |
 
 ---
 
@@ -80,10 +89,10 @@ Search the code for `TODO (Member N)` with your number to find your tasks. The `
 4. Read `README.md`, this file, `DECISIONS.md`, `CONTRIBUTING.md` and the `shared/` folder.
 5. Learn: React "Quick Start" (react.dev), "TypeScript for JavaScript Programmers" (typescriptlang.org), Git branches + PRs.
 
-| Member 1                                                                               | Member 2                                                           | Member 3                                                                 |
-| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------ |
-| Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Protect `main` (PR + 1 review + CI); add collaborators                   |
-| Choose the Gemini Flash model; note free-tier limits in `DECISIONS.md`                 | Read `src/lib/logger.ts` and `CONTRIBUTING.md` debugging checklist | Fill in team names in this file (first PR); split `prompts.ts`/`format.ts` per mode |
+| Member 1                                                                               | Member 2                                                           | Member 3                                                                               |
+| -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Protect `main` (PR + 1 review + CI); add collaborators                                 |
+| Choose the Gemini Flash model; note free-tier limits in `DECISIONS.md`                 | Read `src/lib/logger.ts` and `CONTRIBUTING.md` debugging checklist | ✅ Fill in team names in this file (first PR); split `prompts.ts`/`format.ts` per mode |
 
 ---
 
@@ -93,16 +102,16 @@ One person types, the other two review and suggest; swap at each session. Everyo
 
 | Session                        | Typing       | Reviewing    | Done when                                                                                   |
 | ------------------------------ | ------------ | ------------ | ------------------------------------------------------------------------------------------- |
-| 1. Camera capture + resize     | **Member 3** | Members 1, 2 | `/dev.html` → _capture frame_ returns a real ~768 px JPEG on a phone                        |
+| 1. ✅ Camera capture + resize  | **Member 3** | Members 1, 2 | `/dev.html` → _capture frame_ returns a real ~768 px JPEG on a phone                        |
 | 2. Gemini call + JSON response | **Member 1** | Members 2, 3 | `/dev.html` → _describe / short_ returns a real description on the deployed URL             |
 | 3. Speech + basic sounds       | **Member 2** | Members 1, 3 | Double-tap on a phone → photo → Gemini → spoken answer with capture/thinking/success sounds |
 
 **Steps inside the sessions**
 
-1. **Camera (Member 3 types):** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize to 768 px → JPEG 0.7 → base64 without prefix. Camera errors are logged **and spoken**. Test with `npm run dev:phone`.
+1. ✅ **Camera (Member 3 types):** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize to 768 px → JPEG 0.7 → base64 without prefix. Camera errors are logged **and spoken**. Test with `npm run dev:phone`.
 2. **Gemini (Member 1 types):** fill `callGemini()` in `api/_lib/gemini.ts` (image + `buildPrompt`, JSON output, validate with `ModelOutputSchema`, return `modelMs`). Map quota → `RATE_LIMITED`, bad JSON → `MODEL_ERROR`. Test with `npm run dev:full` or a Vercel preview URL.
 3. **Speech (Member 2 types):** `speak()` with `speechSynthesis`, interrupt by default, rate from settings, sentence chunking, `unlockSpeech()` for iOS. Basic Web Audio cues: capture, thinking loop, success, error.
-4. **Double-tap → CAPTURE** detected in `gestures.ts` (replace the single-tap stub); Member 1 writes the capture handler.
+4. ✅ **Double-tap → CAPTURE** detected in `gestures.ts` (replace the single-tap stub); Member 1 writes the capture handler.
 5. **M1 check, together:** 10 captures in a row on a real Android phone with `?debug=1`, no errors. Trace one `requestId` from the debug panel into Vercel logs.
 
 ---
@@ -142,9 +151,9 @@ One person types, the other two review and suggest; swap at each session. Everyo
 1. ✅ **Gesture engine:** full map with our own pointer-event recognizer (`gestureRecognizer.ts`, not `@use-gesture/react`; see `DECISIONS.md`); generous thresholds; log every gesture (`log.debug('gesture', …)`); dispatch only the actions in `shared/events.ts`.
 2. ✅ **Settings screen** (swipe up): gesture-driven and spoken: speech rate, default detail, single-tap mode, long-press time, captions + size, high contrast, sound cues, haptics, replay tutorial. Saved with `saveSettings()`.
 3. ✅ **Single-tap mode** and **long-press → repeat last** working from settings.
-4. **Captions** large, high-contrast, always matching speech; **high-contrast** theme.
+4. ✅ **Captions** large, high-contrast, always matching speech; **high-contrast** theme (size and contrast set from settings).
 5. **Spoken tutorial** on first launch: the user tries each gesture once.
-6. **Camera polish:** orientation, permission-denied and no-camera cases, all spoken.
+6. ✅ **Camera polish:** orientation, permission-denied and no-camera cases, all spoken.
 7. **HCI:** Day 4: write the **persona** (user with motor impairment / hard of hearing) and **task analysis** (change a setting) in `docs/hci/`.
 8. **HCI: study design and ethics.** Finish `study/consent-form.md`, `study/session-script.md`, `study/counterbalancing.md`; prepare object/label sets A and B; write the SUS form and 3 interview questions; define the study events logged by `studyLog.ts`; plan blindfold and spotter safety and privacy (no faces or documents); recruit 6 participants by Day 4.
 
