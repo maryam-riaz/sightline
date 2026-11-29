@@ -218,4 +218,11 @@ describe('gestureToAction', () => {
       type: 'SETTINGS_CHANGE',
     });
   });
+
+  it('on the tutorial screen, every gesture goes to the tutorial (except export logs)', () => {
+    const tutorial = { screen: 'tutorial' as const, singleTapMode: false };
+    for (const kind of ['tap', 'doubleTap', 'swipeDown', 'longPress', 'unrecognised'] as const)
+      expect(gestureToAction(g(kind), tutorial)).toEqual({ type: 'TUTORIAL_INPUT', gesture: kind });
+    expect(gestureToAction(g('threeFingerLongPress'), tutorial)).toEqual({ type: 'EXPORT_LOGS' });
+  });
 });

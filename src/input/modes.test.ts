@@ -22,4 +22,13 @@ describe('mode state machine', () => {
     expect(isBusy({ ...initialState, status: 'thinking' })).toBe(true);
     expect(isBusy({ ...initialState, status: 'speaking' })).toBe(false);
   });
+
+  it('SPEECH_DONE goes back to idle only if still speaking', () => {
+    const done = { type: 'SPEECH_DONE' } as const;
+    expect(reducer({ ...initialState, status: 'speaking' }, done).status).toBe('idle');
+    // A capture started while the last sentence was being said: it must stay busy.
+    expect(reducer({ ...initialState, status: 'capturing' }, done).status).toBe('capturing');
+    expect(reducer({ ...initialState, status: 'thinking' }, done).status).toBe('thinking');
+    expect(reducer({ ...initialState, status: 'error' }, done).status).toBe('error');
+  });
 });
