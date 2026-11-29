@@ -3,8 +3,9 @@
  *
  * Plays on first launch (settings.onboarded === false) and from settings → "Replay tutorial".
  * Each step explains one gesture, then asks the user to try it. The tutorial only moves on when
- * the right gesture is detected; a wrong one is named ("That was a swipe left") and the step is
- * repeated. Practice gestures never trigger the real action (no photo, no API call).
+ * the right gesture is detected; a wrong one is named ("That was a swipe left, not a double tap.
+ * Try again: double tap anywhere on the screen."). Practice gestures never trigger the real
+ * action (no photo, no API call).
  * Swipe down skips the whole tutorial; it is also the gesture of the last step, so it can't clash.
  * The wording follows the settings ("tap" in single-tap mode, the real hold time).
  *
@@ -22,6 +23,8 @@ export interface TutorialStep {
   expect: (s: Settings) => readonly GestureName[];
   /** What the gesture does, then "try it now". */
   say: (s: Settings) => string;
+  /** Just the gesture, for a retry: "Try again: <tryIt>." */
+  tryIt: (s: Settings) => string;
   /** Spoken when the step is done. */
   done: string;
   /** Extra advice for a common mistake on this step. */
@@ -38,6 +41,7 @@ export const STEPS: readonly TutorialStep[] = [
     say: (s) =>
       `To describe what is in front of you, ${captureWord(s)} anywhere on the screen. ` +
       `Try it now: ${captureWord(s)}.`,
+    tryIt: (s) => `${captureWord(s)} anywhere on the screen`,
     done: 'Well done. That takes a photo and describes it.',
     hint: { tap: 'Tap twice, quickly.' },
   },
@@ -47,6 +51,7 @@ export const STEPS: readonly TutorialStep[] = [
     say: () =>
       'To switch between Describe mode and Read mode, swipe right or left with one finger. ' +
       'Try it now: swipe right.',
+    tryIt: () => 'swipe right with one finger',
     done: 'Good. The app then says the new mode.',
   },
   {
@@ -55,6 +60,7 @@ export const STEPS: readonly TutorialStep[] = [
     say: (s) =>
       `To hear the last thing again, press and hold one finger for ${s.longPressMs / 1000} seconds. ` +
       'Try it now: press and hold.',
+    tryIt: () => 'press and hold one finger',
     done: 'Good. That repeats the last description.',
     hint: { tap: 'Keep your finger down a little longer.', doubleTap: 'Keep your finger down.' },
   },
@@ -64,6 +70,7 @@ export const STEPS: readonly TutorialStep[] = [
     say: () =>
       'To switch between short and detailed descriptions, tap once with two fingers. ' +
       'Try it now: two finger tap.',
+    tryIt: () => 'tap once with two fingers',
     done: 'Good. That changes how much you hear.',
     hint: {
       tap: 'Use two fingers at the same time.',
@@ -76,6 +83,7 @@ export const STEPS: readonly TutorialStep[] = [
     say: () =>
       'To open settings, swipe up. There you can change the speech rate, tap mode and more. ' +
       'Try it now: swipe up.',
+    tryIt: () => 'swipe up',
     done: 'Good. That opens settings.',
   },
   {
@@ -83,6 +91,7 @@ export const STEPS: readonly TutorialStep[] = [
     expect: () => ['swipeDown'],
     say: () =>
       'Last one. Swipe down at any time to stop speaking. Swipe down now to finish the tutorial.',
+    tryIt: () => 'swipe down',
     done: '',
   },
 ];
@@ -162,11 +171,15 @@ export function handleTutorialGesture(
 
   if (gesture === SKIP_GESTURE) return finish(true, s);
 
+  // Short on purpose: name what they did and what was wanted, then only the gesture again.
+  // Repeating the whole explanation right after "That was a two finger tap" made it sound as if
+  // the two finger tap was the gesture being explained (pilot, 2026-11-29).
+  const wanted = GESTURE_NAMES[step.expect(s)[0]];
   const what =
     gesture === 'unrecognised'
       ? "I didn't catch that."
-      : `That was ${GESTURE_NAMES[gesture]}. ${step.hint?.[gesture] ?? ''}`.trim();
-  return { state, event: 'retry', message: `${what} ${step.say(s)}` };
+      : `That was ${GESTURE_NAMES[gesture]}, not ${wanted}. ${step.hint?.[gesture] ?? ''}`.trim();
+  return { state, event: 'retry', message: `${what} Try again: ${step.tryIt(s)}.` };
 }
 
 function finish(skipped: boolean, s: Settings): TutorialResult {

@@ -8,6 +8,7 @@
  */
 import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { AppAction } from '../shared/events';
+import type { Detail } from '../shared/schemas';
 import { describeImage, DescribeError } from './ai/client';
 import { formatError, formatImageIssue, formatResponse } from './ai/format';
 import { checkFrame } from './ai/imageCheck';
@@ -31,7 +32,8 @@ import { TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { useSettingsMenu } from './settings/useSettingsMenu';
 import { useTutorial } from './settings/useTutorial';
-import { logStudy } from './study/studyLog';
+import { StudyBar } from './study/StudyBar';
+import { getStudySession, isStudyActive, logStudy } from './study/studyLog';
 
 export default function App() {
   // Live settings: a change in the settings screen applies immediately (Member 3).
@@ -41,7 +43,8 @@ export default function App() {
   // First launch: the tutorial screen. Speech needs a touch first, so the caption asks for one.
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
-    detail: settings.defaultDetail,
+    // In a user study the condition (short/detailed) decides, not the setting (Member 3, studyLog.ts).
+    detail: (isStudyActive() && getStudySession()?.condition) || settings.defaultDetail,
     ...(settings.onboarded ? {} : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
   });
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -165,12 +168,18 @@ export default function App() {
           break;
         }
         case 'TOGGLE_DETAIL': {
+          // User study: the condition is set by the operator only (StudyBar), never by the participant.
+          if (isStudyActive()) {
+            void say('Description length is fixed for this session.');
+            break;
+          }
           dispatch({ type: 'TOGGLE_DETAIL' });
           void say(s.detail === 'short' ? 'Detailed descriptions' : 'Short descriptions');
           break;
         }
         case 'REPEAT_LAST':
-          logStudy('repeat');
+          // screen: on the settings screen long-press repeats the option, not a description.
+          logStudy('repeat', { screen: s.screen });
           void say(getLastSpoken() || s.lastMessage);
           break;
         case 'STOP_SPEAKING':
@@ -200,8 +209,8 @@ export default function App() {
             void say(`${r.message} ${tutorial.start(currentSettings()).message}`);
             break;
           }
-          // A new default length also applies to the current detail level.
-          if (r.settings.defaultDetail !== r.previous.defaultDetail)
+          // A new default length also applies to the current detail level (not during a study).
+          if (r.settings.defaultDetail !== r.previous.defaultDetail && !isStudyActive())
             dispatch({ type: 'SET_DETAIL', detail: r.settings.defaultDetail });
           vibrate('tick');
           void say(r.message);
@@ -238,6 +247,15 @@ export default function App() {
   });
   const debug = isDebugMode();
 
+  // Operator switched the study condition: the app's description length follows it.
+  const onStudyCondition = useCallback(
+    (detail: Detail) => {
+      dispatch({ type: 'SET_DETAIL', detail });
+      void say(detail === 'short' ? 'Short descriptions' : 'Detailed descriptions');
+    },
+    [say],
+  );
+
   return (
     <div className={`app ${settings.highContrast ? 'theme-contrast' : ''}`}>
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
@@ -258,6 +276,7 @@ export default function App() {
           )
         )}
       </div>
+      <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>
     </div>

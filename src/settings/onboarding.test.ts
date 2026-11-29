@@ -71,16 +71,29 @@ describe('tutorial: moving through the steps', () => {
 });
 
 describe('tutorial: wrong gestures', () => {
-  it('names the wrong gesture and repeats the step', () => {
+  it('names the wrong gesture and the wanted one, then only the gesture again', () => {
     const r = handleTutorialGesture(at('repeat'), 'swipeLeft', s);
     expect(r.event).toBe('retry');
     expect(r.state).toEqual(at('repeat'));
-    expect(r.message).toBe(`That was a swipe left. ${STEPS[2].say(s)}`);
+    expect(r.message).toBe(
+      'That was a swipe left, not a press and hold. Try again: press and hold one finger.',
+    );
+  });
+
+  it('a retry never repeats the explanation (it made the wrong gesture sound right)', () => {
+    // Pilot 2026-11-29: "That was a two finger tap. To describe what is in front of you…"
+    // was heard as "two finger tap describes". The explanation is only said once per step.
+    const r = handleTutorialGesture(at('capture'), 'twoFingerTap', s);
+    expect(r.message).toBe(
+      'That was a two finger tap, not a double tap. Try again: double tap anywhere on the screen.',
+    );
+    expect(r.message).not.toContain('To describe');
   });
 
   it('gives a hint for a common mistake', () => {
-    expect(handleTutorialGesture(at('capture'), 'tap', s).message).toMatch(
-      /^That was a single tap\. Tap twice, quickly\./,
+    expect(handleTutorialGesture(at('capture'), 'tap', s).message).toBe(
+      'That was a single tap, not a double tap. Tap twice, quickly. ' +
+        'Try again: double tap anywhere on the screen.',
     );
     expect(handleTutorialGesture(at('repeat'), 'tap', s).message).toContain('a little longer');
   });
