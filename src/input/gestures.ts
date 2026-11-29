@@ -17,6 +17,9 @@
  *   double-tap (single tap in single-tap mode) → SETTINGS_CHANGE
  *   long-press → REPEAT_LAST (hear the current option again)
  *   swipe down or up → CLOSE_SETTINGS
+ * On the tutorial screen (src/settings/onboarding.ts):
+ *   every gesture → TUTORIAL_INPUT { gesture } (the tutorial checks it; nothing real happens)
+ *   three-finger long-press still → EXPORT_LOGS
  *
  * Every gesture, recognised or not, is logged: log.debug('gesture', { kind, fingers, ms, ... }).
  */
@@ -35,6 +38,9 @@ export interface GestureContext {
 /** Which action a gesture triggers on the current screen (null = none). Pure, unit-tested. */
 export function gestureToAction(g: Gesture, ctx: GestureContext): AppAction | null {
   if (g.kind === 'threeFingerLongPress') return { type: 'EXPORT_LOGS' };
+
+  // Tutorial: every gesture (even unrecognised ones) goes to the tutorial, which checks it.
+  if (ctx.screen === 'tutorial') return { type: 'TUTORIAL_INPUT', gesture: g.kind };
 
   if (ctx.screen === 'settings') {
     switch (g.kind) {

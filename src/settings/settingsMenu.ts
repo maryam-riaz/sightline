@@ -12,7 +12,7 @@
  * HCI: one option at a time, always "name: value", so a blind user never has to remember a list
  * (low memory load), and every action gets immediate spoken feedback (Norman: feedback).
  */
-import type { Settings } from './settings';
+import { tapWord, type Settings } from './settings';
 
 type ValueKey = Exclude<keyof Settings, 'onboarded'>;
 
@@ -72,23 +72,18 @@ export function wrapIndex(i: number): number {
   return ((i % MENU.length) + MENU.length) % MENU.length;
 }
 
-/** The word for the change gesture in the current tap mode. */
-function changeWord(s: Settings): string {
-  return s.singleTapMode ? 'Tap' : 'Double tap';
-}
-
 /** "Speech rate: 1.1 times. 1 of 10." */
 export function describeItem(index: number, s: Settings): string {
   const it = MENU[wrapIndex(index)];
   const pos = `${wrapIndex(index) + 1} of ${MENU.length}.`;
-  if (it.kind === 'action') return `${it.label}. ${changeWord(s)} to start. ${pos}`;
+  if (it.kind === 'action') return `${it.label}. ${tapWord(s)} to start. ${pos}`;
   return `${it.label}: ${it.say(s[it.key] as never)}. ${pos}`;
 }
 
 /** Spoken when settings open: how to use the screen, then the current option. */
 export function openMessage(index: number, s: Settings): string {
   return (
-    `Settings. Swipe right or left to move, ${changeWord(s).toLowerCase()} to change, ` +
+    `Settings. Swipe right or left to move, ${tapWord(s).toLowerCase()} to change, ` +
     `swipe down to close. ${describeItem(index, s)}`
   );
 }

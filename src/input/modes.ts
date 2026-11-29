@@ -6,7 +6,8 @@
 import type { Detail, Mode } from '../../shared/schemas';
 
 export type Status = 'idle' | 'capturing' | 'thinking' | 'speaking' | 'error';
-export type Screen = 'main' | 'settings';
+/** 'tutorial': gestures are practised, never acted on (Member 3, src/settings/onboarding.ts). */
+export type Screen = 'main' | 'settings' | 'tutorial';
 
 export interface AppState {
   mode: Mode;
@@ -44,6 +45,8 @@ export type StateEvent =
   | { type: 'SET_DETAIL'; detail: Detail }
   | { type: 'TOGGLE_DETAIL' }
   | { type: 'STATUS'; status: Status }
+  /** Speech finished: back to 'idle' ONLY if still 'speaking' (a capture may have started meanwhile). */
+  | { type: 'SPEECH_DONE' }
   | { type: 'MESSAGE'; message: string }
   | { type: 'SCREEN'; screen: Screen };
 
@@ -60,6 +63,8 @@ export function reducer(state: AppState, ev: StateEvent): AppState {
       return { ...state, detail: ev.detail };
     case 'STATUS':
       return { ...state, status: ev.status };
+    case 'SPEECH_DONE':
+      return state.status === 'speaking' ? { ...state, status: 'idle' } : state;
     case 'MESSAGE':
       return { ...state, lastMessage: ev.message };
     case 'SCREEN':

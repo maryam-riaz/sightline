@@ -8,3 +8,6 @@ dist
 .DS_Store
 study/data/*
 !study/data/.gitkeep
+
+# Personal Claude Code context (local only)
+CLAUDE.md

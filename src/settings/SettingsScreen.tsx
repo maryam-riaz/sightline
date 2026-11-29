@@ -6,7 +6,7 @@
  * observers during the study: the current option in very large text, and the full list
  * underneath with the current one highlighted. aria-hidden: the app speaks for itself.
  */
-import type { Settings } from './settings';
+import { tapWord, type Settings } from './settings';
 import { MENU, wrapIndex } from './settingsMenu';
 
 function valueText(item: (typeof MENU)[number], settings: Settings): string {
@@ -15,7 +15,7 @@ function valueText(item: (typeof MENU)[number], settings: Settings): string {
 
 export function SettingsScreen({ settings, index }: { settings: Settings; index: number }) {
   const current = MENU[wrapIndex(index)];
-  const change = settings.singleTapMode ? 'Tap' : 'Double tap';
+  const change = tapWord(settings);
   return (
     <div className="settings" aria-hidden="true">
       <div className="settings__header">

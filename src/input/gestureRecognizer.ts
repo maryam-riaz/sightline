@@ -13,18 +13,10 @@
  * with its duration and movement.
  */
 
-export type GestureKind =
-  | 'tap'
-  | 'doubleTap'
-  | 'longPress'
-  | 'twoFingerTap'
-  | 'threeFingerLongPress'
-  | 'swipeLeft'
-  | 'swipeRight'
-  | 'swipeUp'
-  | 'swipeDown'
-  /** Touched the screen but it matched nothing (useful for counting gesture errors). */
-  | 'unrecognised';
+import type { GestureName } from '../../shared/events';
+
+/** Defined in shared/events.ts, because the tutorial action (TUTORIAL_INPUT) carries it. */
+export type GestureKind = GestureName;
 
 export interface Gesture {
   kind: GestureKind;

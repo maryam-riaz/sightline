@@ -27,18 +27,22 @@ import { Captions } from './output/Captions';
 import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
 import { vibrate } from './output/haptics';
 import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
-import { TUTORIAL_SCRIPT } from './settings/onboarding';
+import { TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { useSettingsMenu } from './settings/useSettingsMenu';
+import { useTutorial } from './settings/useTutorial';
 import { logStudy } from './study/studyLog';
 
 export default function App() {
   // Live settings: a change in the settings screen applies immediately (Member 3).
   const settingsMenu = useSettingsMenu();
   const { settings, currentSettings } = settingsMenu;
+  const tutorial = useTutorial();
+  // First launch: the tutorial screen. Speech needs a touch first, so the caption asks for one.
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     detail: settings.defaultDetail,
+    ...(settings.onboarded ? {} : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
   });
   const videoRef = useRef<HTMLVideoElement>(null);
   const unlocked = useRef(false);
@@ -61,8 +65,10 @@ export default function App() {
       dispatch({ type: 'MESSAGE', message });
       dispatch({ type: 'STATUS', status: 'speaking' });
       // currentSettings(): a rate just changed in settings is used for this very sentence.
+      // SPEECH_DONE (not STATUS idle): if a capture started while this was being said,
+      // its 'capturing'/'thinking' status must survive, or isBusy() would allow a second capture.
       return speak(message, { rate: currentSettings().speechRate }).finally(() =>
-        dispatch({ type: 'STATUS', status: 'idle' }),
+        dispatch({ type: 'SPEECH_DONE' }),
       );
     },
     [currentSettings],
@@ -188,8 +194,10 @@ export default function App() {
         case 'SETTINGS_CHANGE': {
           const r = settingsMenu.change();
           if (r.kind === 'action') {
-            // Replay tutorial. The interactive tutorial (onboarding.ts) will replace this.
-            void say([r.message, ...TUTORIAL_SCRIPT].join(' '));
+            // Replay tutorial (Member 3, onboarding.ts).
+            dispatch({ type: 'SCREEN', screen: 'tutorial' });
+            playCue('settings');
+            void say(`${r.message} ${tutorial.start(currentSettings()).message}`);
             break;
           }
           // A new default length also applies to the current detail level.
@@ -199,12 +207,28 @@ export default function App() {
           void say(r.message);
           break;
         }
+        case 'TUTORIAL_INPUT': {
+          // Practice only: the tutorial checks the gesture; nothing real happens (Member 3).
+          const r = tutorial.input(a.gesture, currentSettings());
+          if (r.event === 'next') {
+            playCue('success');
+            vibrate('success');
+          } else if (r.event === 'retry') {
+            playCue('error');
+            vibrate('error');
+          } else if (r.event === 'finish' || r.event === 'skip') {
+            settingsMenu.setOnboarded(true);
+            dispatch({ type: 'SCREEN', screen: 'main' });
+          }
+          void say(r.message);
+          break;
+        }
         case 'EXPORT_LOGS':
           exportLogs();
           break;
       }
     },
-    [capture, say, settingsMenu],
+    [capture, currentSettings, say, settingsMenu, tutorial],
   );
 
   const bind = useAppGestures(onAction, {
@@ -225,7 +249,11 @@ export default function App() {
             <Captions
               size={settings.captionSize}
               text={state.lastMessage}
-              status={`${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`}
+              status={
+                state.screen === 'tutorial'
+                  ? tutorialStatus(tutorial.state)
+                  : `${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`
+              }
             />
           )
         )}

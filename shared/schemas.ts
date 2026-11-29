@@ -1,5 +1,5 @@
 /**
- * THE CONTRACT between the frontend (Members 1 & 3) and the backend (Member 2).
+ * THE CONTRACT between the frontend (src/, all members) and the backend (api/, Member 1).
  * Both sides validate against these schemas, so a mismatch fails loudly in dev,
  * not silently during the user study.
  *

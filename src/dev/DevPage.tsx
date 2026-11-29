@@ -64,7 +64,7 @@ export function DevPage() {
       <h1>Sightline dev bench</h1>
 
       <section>
-        <h2>Speech &amp; cues (Member 2) · haptics (Member 3)</h2>
+        <h2>Speech, cues &amp; haptics (Member 2)</h2>
         <button onClick={() => run('speak', () => speak("Chair at 2 o'clock, close."))}>
           speak sample
         </button>
@@ -127,7 +127,7 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>API (Member 1) · formatting (Members 1 &amp; 2) · image check (Member 3)</h2>
+        <h2>API (Member 1) · formatting (Members 1 &amp; 2) · image check (Member 1)</h2>
         <button onClick={() => run('image check', () => checkFrame(videoRef.current!))}>
           on-device image check
         </button>
