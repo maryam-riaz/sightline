@@ -69,6 +69,6 @@ Quality check by hand (reviewing both `.md` files, per photo): directions sensib
 - [ ] Client timeout: speak "taking longer than usual" at 6 s but keep waiting (about 20 s) before giving up. Needs a `shared/config.ts` change (all three approve) and Member 2's error handling.
 - [ ] Team to decide: accept the free tier and report median, p90 and share over 6 s, or move to a paid tier (faster and steadier, higher rate limits, no use of photos by Google).
 - [x] Fill in the by-hand quality columns above.
-- [ ] Rerun the harness on the final portrait phone photos before the study.
+- [x] Rerun the harness on the final portrait phone photos before the study.
 
 Goal before M2: 20/20 valid, wording consistent, median < 3 s (met in the pooled runs; tail latency still open).
