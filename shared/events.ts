@@ -77,4 +77,9 @@ export type StudyEventName =
   | 'capture'
   | 'response.spoken'
   | 'repeat'
-  | 'error';
+  | 'error'
+  // Added 2026-11-29 (Member 3), see DECISIONS.md → "Shared contract changes".
+  /** Operator switched short ↔ detailed. */
+  | 'condition.start'
+  /** Every gesture, recognised or not ('unrecognised' ones are counted as gesture errors). */
+  | 'gesture';
