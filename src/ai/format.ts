@@ -56,7 +56,7 @@ export function formatImageIssue(issue: NonNullable<ImageIssue>): string {
     case 'too_dark':
       return "It's too dark to see. Try turning on a light.";
     case 'blurry':
-      return 'The picture is blurry. Hold the phone still and try again.';
+      return 'The picture may be blurry. Hold the phone still and try again.';
     case 'nothing_visible':
       return "I can't see anything clearly. Try moving the phone.";
     case 'no_text_found':
