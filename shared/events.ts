@@ -14,6 +14,10 @@ export type AppAction =
   | { type: 'STOP_SPEAKING' }
   | { type: 'OPEN_SETTINGS' }
   | { type: 'CLOSE_SETTINGS' }
+  // Settings screen navigation (Member 3). Added 2026-11-25, see DECISIONS.md → "Shared contract changes".
+  | { type: 'SETTINGS_NEXT' }
+  | { type: 'SETTINGS_PREV' }
+  | { type: 'SETTINGS_CHANGE' }
   | { type: 'EXPORT_LOGS' };
 
 /** Sound cues. Member 2 implements the engine; everyone just calls playCue(name). */

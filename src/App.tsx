@@ -6,12 +6,18 @@
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.
  */
-import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef } from 'react';
 import type { AppAction } from '../shared/events';
 import { describeImage, DescribeError } from './ai/client';
 import { formatError, formatImageIssue, formatResponse } from './ai/format';
 import { checkFrame } from './ai/imageCheck';
-import { captureFrame, startCamera } from './input/camera';
+import {
+  CameraError,
+  captureFrame,
+  ensureCamera,
+  startCamera,
+  toCameraError,
+} from './input/camera';
 import { useAppGestures } from './input/gestures';
 import { initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
 import { DebugPanel } from './lib/DebugPanel';
@@ -21,12 +27,15 @@ import { Captions } from './output/Captions';
 import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
 import { vibrate } from './output/haptics';
 import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
-import { loadSettings } from './settings/settings';
+import { TUTORIAL_SCRIPT } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
+import { useSettingsMenu } from './settings/useSettingsMenu';
 import { logStudy } from './study/studyLog';
 
 export default function App() {
-  const [settings] = useState(loadSettings);
+  // Live settings: a change in the settings screen applies immediately (Member 3).
+  const settingsMenu = useSettingsMenu();
+  const { settings, currentSettings } = settingsMenu;
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     detail: settings.defaultDetail,
@@ -39,9 +48,11 @@ export default function App() {
   }, [state]);
 
   useEffect(() => {
+    // Speech isn't allowed before the first tap, so a camera problem is captioned now
+    // and spoken on the first double-tap (capture() retries the camera and speaks the error).
     if (videoRef.current)
       startCamera(videoRef.current).catch((e) =>
-        log.error('camera.error', { message: (e as Error).message }),
+        dispatch({ type: 'MESSAGE', message: toCameraError(e).spoken }),
       );
   }, []);
 
@@ -49,11 +60,12 @@ export default function App() {
     (message: string) => {
       dispatch({ type: 'MESSAGE', message });
       dispatch({ type: 'STATUS', status: 'speaking' });
-      return speak(message, { rate: settings.speechRate }).finally(() =>
+      // currentSettings(): a rate just changed in settings is used for this very sentence.
+      return speak(message, { rate: currentSettings().speechRate }).finally(() =>
         dispatch({ type: 'STATUS', status: 'idle' }),
       );
     },
-    [settings.speechRate],
+    [currentSettings],
   );
 
   const capture = useCallback(async () => {
@@ -70,6 +82,8 @@ export default function App() {
     dispatch({ type: 'STATUS', status: 'capturing' });
 
     try {
+      // Starts the camera if it isn't running yet (e.g. permission granted after the first prompt).
+      await ensureCamera(videoRef.current);
       // Error prevention: catch obviously bad photos on the phone, before any upload.
       const pre = checkFrame(videoRef.current);
       if (pre.issue) {
@@ -104,6 +118,13 @@ export default function App() {
       stopThinking();
       playCue('error');
       vibrate('error');
+      if (err instanceof CameraError) {
+        log.error('camera.error', { requestId, code: err.code });
+        logStudy('error', { requestId, code: `camera_${err.code}` });
+        dispatch({ type: 'STATUS', status: 'error' });
+        await say(err.spoken);
+        return;
+      }
       const code = err instanceof DescribeError ? err.code : 'INTERNAL';
       log.error('app.error', { requestId, code, message: (err as Error).message });
       logStudy('error', { requestId, code });
@@ -152,21 +173,45 @@ export default function App() {
         case 'OPEN_SETTINGS':
           dispatch({ type: 'SCREEN', screen: 'settings' });
           playCue('settings');
-          void say('Settings');
+          void say(settingsMenu.open());
           break;
         case 'CLOSE_SETTINGS':
           dispatch({ type: 'SCREEN', screen: 'main' });
-          void say(MODE_LABELS[s.mode]);
+          playCue('settings');
+          void say(`Settings closed. ${MODE_LABELS[s.mode]}`);
           break;
+        case 'SETTINGS_NEXT':
+        case 'SETTINGS_PREV':
+          vibrate('tick');
+          void say(settingsMenu.move(a.type === 'SETTINGS_NEXT' ? 1 : -1));
+          break;
+        case 'SETTINGS_CHANGE': {
+          const r = settingsMenu.change();
+          if (r.kind === 'action') {
+            // Replay tutorial. The interactive tutorial (onboarding.ts) will replace this.
+            void say([r.message, ...TUTORIAL_SCRIPT].join(' '));
+            break;
+          }
+          // A new default length also applies to the current detail level.
+          if (r.settings.defaultDetail !== r.previous.defaultDetail)
+            dispatch({ type: 'SET_DETAIL', detail: r.settings.defaultDetail });
+          vibrate('tick');
+          void say(r.message);
+          break;
+        }
         case 'EXPORT_LOGS':
           exportLogs();
           break;
       }
     },
-    [capture, say],
+    [capture, say, settingsMenu],
   );
 
-  const bind = useAppGestures(onAction);
+  const bind = useAppGestures(onAction, {
+    screen: state.screen,
+    singleTapMode: settings.singleTapMode,
+    longPressMs: settings.longPressMs,
+  });
   const debug = isDebugMode();
 
   return (
@@ -174,10 +219,11 @@ export default function App() {
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
       <div className="surface" {...bind()} data-testid="surface">
         {state.screen === 'settings' ? (
-          <SettingsScreen settings={settings} />
+          <SettingsScreen settings={settings} index={settingsMenu.index} />
         ) : (
           settings.captions && (
             <Captions
+              size={settings.captionSize}
               text={state.lastMessage}
               status={`${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`}
             />
