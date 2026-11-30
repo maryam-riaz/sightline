@@ -84,6 +84,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       imageIssue: body.imageIssue,
       mock: body.mock,
     });
+    res.setHeader('x-prompt-version', PROMPT_VERSION);
     return res.status(200).json(body);
   } catch (err) {
     const code: ErrorCode = err instanceof ModelError ? err.code : 'INTERNAL';

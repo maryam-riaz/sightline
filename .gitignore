@@ -1,3 +1,4 @@
+@'
 node_modules
 dist
 .vercel
@@ -8,6 +9,9 @@ dist
 .DS_Store
 study/data/*
 !study/data/.gitkeep
+.env*
+study/prompt-harness/photos/internet photos/
 
 # Personal Claude Code context (local only)
 CLAUDE.md
+'@ | Set-Content -Path .gitignore -Encoding utf8

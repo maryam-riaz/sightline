@@ -6,12 +6,17 @@ function call(body: unknown, method = 'POST') {
   const res = {
     statusCode: 0,
     body: undefined as unknown,
+    headers: {} as Record<string, string>,
     status(c: number) {
       this.statusCode = c;
       return this;
     },
     json(b: unknown) {
       this.body = b;
+      return this;
+    },
+    setHeader(name: string, value: string) {
+      this.headers[name.toLowerCase()] = value;
       return this;
     },
   };
@@ -28,6 +33,12 @@ describe('POST /api/describe', () => {
     const res = await call({ image: 'abc', mode: 'describe', detail: 'short', requestId: 'r1' });
     expect(res.statusCode).toBe(200);
     expect(DescribeResponseSchema.parse(res.body).mock).toBe(true);
+  });
+
+  it('sends the prompt version in the x-prompt-version header', async () => {
+    delete process.env.GEMINI_API_KEY;
+    const res = await call({ image: 'abc', mode: 'describe', detail: 'short', requestId: 'r3' });
+    expect(res.headers['x-prompt-version']).toMatch(/^describe-v\d+\.\d+\+read-v\d+\.\d+$/);
   });
 
   it('rejects an invalid body with BAD_REQUEST', async () => {

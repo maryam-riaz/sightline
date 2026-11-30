@@ -10,11 +10,24 @@ export function formatImageIssue(issue: NonNullable<ImageIssue>): string {
     case 'too_dark':
       return "It's too dark to see. Try turning on a light.";
     case 'blurry':
-      return 'The picture is blurry. Hold the phone still and try again.';
+      return 'The picture may be blurry. Hold the phone still and try again.';
     case 'nothing_visible':
       return "I can't see anything clearly. Try moving the phone.";
     case 'no_text_found':
       return "I don't see any text. Try moving closer.";
+  }
+}
+
+/**
+ * A short warning to say AFTER a description that was still useful (Gemini flags dark or blurry photos
+ * but often describes them well). Only for the issues that leave a usable description.
+ */
+export function formatImageCaution(issue: 'too_dark' | 'blurry'): string {
+  switch (issue) {
+    case 'too_dark':
+      return "It's a bit too dark, so this may be incomplete. Try turning on a light.";
+    case 'blurry':
+      return 'The picture may be blurry, so this may not be exact. Hold the phone still and try again.';
   }
 }
 

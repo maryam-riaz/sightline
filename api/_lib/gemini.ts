@@ -1,29 +1,17 @@
 /**
  * Gemini call. Owner: Member 1.
  *
- * STATUS: NOT IMPLEMENTED. /api/describe falls back to the mock until this works.
+ * Sends the photo + prompt to Gemini, asks for JSON that matches ModelOutputSchema,
+ * validates it, and returns it with the time the model took (modelMs).
  *
- * TODO (Member 1):
- *  [ ] call Gemini with the image + buildPrompt(mode, detail), asking for JSON output
- *  [ ] parse the JSON and validate it with ModelOutputSchema below; on failure throw ModelError('MODEL_ERROR')
- *  [ ] map Gemini 429 / quota errors to ModelError('RATE_LIMITED')
- *  [ ] measure and return modelMs
- *  [ ] model name comes from process.env.GEMINI_MODEL (check the current Flash model + free-tier limits)
+ * Errors the rest of the app understands (ModelError):
+ *  - RATE_LIMITED: Gemini quota / 429
+ *  - MODEL_ERROR:  any other Gemini failure, empty reply, bad JSON, or JSON that fails the schema
+ *  - INTERNAL:     our own setup is wrong (missing GEMINI_API_KEY or GEMINI_MODEL)
  *
- * Starting point (check against the current @google/genai docs):
- *
- *   import { GoogleGenAI } from '@google/genai';
- *   const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
- *   const res = await ai.models.generateContent({
- *     model: process.env.GEMINI_MODEL,
- *     contents: [{ role: 'user', parts: [
- *       { inlineData: { mimeType: 'image/jpeg', data: imageBase64 } },
- *       { text: buildPrompt(mode, detail) },
- *     ]}],
- *     config: { responseMimeType: 'application/json' },
- *   });
- *   const json = JSON.parse(res.text ?? '');
+ * Never put the image, the key or the model's text into an error message or a log.
  */
+import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
 import {
   ConfidenceSchema,
@@ -33,6 +21,7 @@ import {
   type ErrorCode,
   type Mode,
 } from '../../shared/schemas.js';
+import { buildPrompt } from './prompts.js';
 
 /** What we expect the model itself to return (the server adds requestId, timing, etc.). */
 export const ModelOutputSchema = z.object({
@@ -53,10 +42,85 @@ export class ModelError extends Error {
   }
 }
 
+/**
+ * The same schema as JSON Schema, so Gemini is told the exact field names and allowed values
+ * (the prompt only says "match the schema"). Built once, from ModelOutputSchema, so the two
+ * can never drift apart. Gemini does not want the "$schema" key.
+ */
+const MODEL_JSON_SCHEMA = z.toJSONSchema(ModelOutputSchema) as Record<string, unknown>;
+delete MODEL_JSON_SCHEMA.$schema;
+
+function httpStatus(err: unknown): number | undefined {
+  if (typeof err === 'object' && err !== null && 'status' in err) {
+    const { status } = err;
+    if (typeof status === 'number') return status;
+  }
+  return undefined;
+}
+
+function isQuotaError(err: unknown): boolean {
+  if (httpStatus(err) === 429) return true;
+  const message = err instanceof Error ? err.message : '';
+  return /RESOURCE_EXHAUSTED|quota|rate limit/i.test(message);
+}
+
 export async function callGemini(
-  _imageBase64: string,
-  _mode: Mode,
-  _detail: Detail,
+  imageBase64: string,
+  mode: Mode,
+  detail: Detail,
 ): Promise<{ output: ModelOutput; modelMs: number }> {
-  throw new ModelError('NOT_IMPLEMENTED', 'Gemini integration not implemented yet');
+  const apiKey = process.env.GEMINI_API_KEY;
+  const model = process.env.GEMINI_MODEL;
+  if (!apiKey || !model) {
+    throw new ModelError('INTERNAL', 'GEMINI_API_KEY or GEMINI_MODEL is not set');
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
+
+  // 1. Ask Gemini. Time only the model call.
+  const started = performance.now();
+  let replyText: string | undefined;
+  try {
+    const res = await ai.models.generateContent({
+      model,
+      contents: [
+        {
+          role: 'user',
+          parts: [
+            { inlineData: { mimeType: 'image/jpeg', data: imageBase64 } },
+            { text: buildPrompt(mode, detail) },
+          ],
+        },
+      ],
+      config: {
+        responseMimeType: 'application/json',
+        responseJsonSchema: MODEL_JSON_SCHEMA,
+      },
+    });
+    replyText = res.text;
+  } catch (err) {
+    if (isQuotaError(err)) {
+      throw new ModelError('RATE_LIMITED', 'Gemini quota reached');
+    }
+    const status = httpStatus(err);
+    throw new ModelError('MODEL_ERROR', `Gemini request failed (status ${status ?? 'unknown'})`);
+  }
+  const modelMs = Math.round(performance.now() - started);
+
+  // 2. Turn the reply into data we trust.
+  if (!replyText) {
+    throw new ModelError('MODEL_ERROR', 'Gemini returned no text');
+  }
+  let raw: unknown;
+  try {
+    raw = JSON.parse(replyText);
+  } catch {
+    throw new ModelError('MODEL_ERROR', 'Gemini returned invalid JSON');
+  }
+  const parsed = ModelOutputSchema.safeParse(raw);
+  if (!parsed.success) {
+    throw new ModelError('MODEL_ERROR', 'Gemini output did not match the schema');
+  }
+
+  return { output: parsed.data, modelMs };
 }
