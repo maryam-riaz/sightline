@@ -17,13 +17,18 @@
  *   double-tap (single tap in single-tap mode) → SETTINGS_CHANGE
  *   long-press → REPEAT_LAST (hear the current option again)
  *   swipe down or up → CLOSE_SETTINGS
+ * On the tutorial screen (src/settings/onboarding.ts):
+ *   every gesture → TUTORIAL_INPUT { gesture } (the tutorial checks it; nothing real happens)
+ *   three-finger long-press still → EXPORT_LOGS
  *
- * Every gesture, recognised or not, is logged: log.debug('gesture', { kind, fingers, ms, ... }).
+ * Every gesture, recognised or not, is logged: log.debug('gesture', { kind, fingers, ms, ... }),
+ * and during a user study also logStudy('gesture', ...) (src/study/studyLog.ts).
  */
 import { useCallback, useEffect, useRef } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import type { AppAction } from '../../shared/events';
 import { log } from '../lib/logger';
+import { logStudy } from '../study/studyLog';
 import { GestureRecognizer, type Gesture, type GestureOptions } from './gestureRecognizer';
 import type { Screen } from './modes';
 
@@ -35,6 +40,9 @@ export interface GestureContext {
 /** Which action a gesture triggers on the current screen (null = none). Pure, unit-tested. */
 export function gestureToAction(g: Gesture, ctx: GestureContext): AppAction | null {
   if (g.kind === 'threeFingerLongPress') return { type: 'EXPORT_LOGS' };
+
+  // Tutorial: every gesture (even unrecognised ones) goes to the tutorial, which checks it.
+  if (ctx.screen === 'tutorial') return { type: 'TUTORIAL_INPUT', gesture: g.kind };
 
   if (ctx.screen === 'settings') {
     switch (g.kind) {
@@ -102,6 +110,15 @@ export function useAppGestures(onAction: (a: AppAction) => void, options: AppGes
         const ctx = optionsRef.current;
         const action = gestureToAction(g, ctx);
         log.debug('gesture', { ...g, screen: ctx.screen, action: action?.type ?? null });
+        // Study data: gesture errors = 'unrecognised' + gestures that did nothing (action null).
+        logStudy('gesture', {
+          kind: g.kind,
+          fingers: g.fingers,
+          ms: g.ms,
+          screen: ctx.screen,
+          action: action?.type ?? null,
+          ...(g.reason ? { reason: g.reason } : {}),
+        });
         if (action) onActionRef.current(action);
       },
       (): GestureOptions => ({

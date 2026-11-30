@@ -18,12 +18,28 @@ export type AppAction =
   | { type: 'SETTINGS_NEXT' }
   | { type: 'SETTINGS_PREV' }
   | { type: 'SETTINGS_CHANGE' }
+  // Tutorial (Member 3): every gesture goes to the tutorial, which checks it. Added 2026-11-26.
+  | { type: 'TUTORIAL_INPUT'; gesture: GestureName }
   | { type: 'EXPORT_LOGS' };
+
+/** Gestures the gesture engine recognises (src/input/gestureRecognizer.ts). Member 3. */
+export type GestureName =
+  | 'tap'
+  | 'doubleTap'
+  | 'longPress'
+  | 'twoFingerTap'
+  | 'threeFingerLongPress'
+  | 'swipeLeft'
+  | 'swipeRight'
+  | 'swipeUp'
+  | 'swipeDown'
+  /** Touched the screen but it matched nothing (useful for counting gesture errors). */
+  | 'unrecognised';
 
 /** Sound cues. Member 2 implements the engine; everyone just calls playCue(name). */
 export type CueName = 'capture' | 'thinking' | 'success' | 'error' | 'modeChange' | 'settings';
 
-/** Vibration patterns. Member 3 implements; Android only (iOS ignores silently). */
+/** Vibration patterns. Member 2 implements; Android only (iOS ignores silently). */
 export type HapticName = 'capture' | 'success' | 'error' | 'modeChange' | 'tick';
 
 /**
@@ -47,6 +63,7 @@ export type LogEventName =
   | 'speech.error'
   | 'cue.play'
   | 'settings.change'
+  | 'tutorial.step'
   | 'mode.change'
   | 'logs.export'
   | 'dev';
@@ -60,4 +77,9 @@ export type StudyEventName =
   | 'capture'
   | 'response.spoken'
   | 'repeat'
-  | 'error';
+  | 'error'
+  // Added 2026-11-29 (Member 3), see DECISIONS.md → "Shared contract changes".
+  /** Operator switched short ↔ detailed. */
+  | 'condition.start'
+  /** Every gesture, recognised or not ('unrecognised' ones are counted as gesture errors). */
+  | 'gesture';

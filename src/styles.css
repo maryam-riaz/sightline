@@ -177,6 +177,55 @@ body {
   color: #8a8;
 }
 
+/* User-study operator bar (src/study/StudyBar.tsx). Above the gesture surface; for the operator only. */
+.study-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 11;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  align-items: center;
+  padding: calc(6px + env(safe-area-inset-top)) 8px 6px;
+  background: #111;
+  color: #fff;
+  font:
+    13px/1.3 system-ui,
+    sans-serif;
+  touch-action: manipulation;
+}
+.study-bar__group {
+  display: inline-flex;
+  gap: 4px;
+}
+.study-bar button {
+  font: inherit;
+  min-height: 36px;
+  padding: 4px 10px;
+  border: 1px solid #666;
+  border-radius: 6px;
+  background: #222;
+  color: #fff;
+}
+.study-bar button.is-on {
+  background: #ffd400;
+  color: #000;
+  border-color: #ffd400;
+}
+.study-bar button:disabled {
+  opacity: 0.4;
+}
+
+.dev__link {
+  display: inline-block;
+  margin: 3px;
+  padding: 8px 10px;
+  border: 1px solid #888;
+  color: inherit;
+}
+
 .dev {
   padding: 16px;
   padding-top: 48vh;

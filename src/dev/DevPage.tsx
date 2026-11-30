@@ -17,13 +17,6 @@ import { playCue, startThinking, stopThinking } from '../output/cues';
 import { vibrate } from '../output/haptics';
 import { speak, stopSpeaking } from '../output/speech';
 import { TUTORIAL_SCRIPT } from '../settings/onboarding';
-import {
-  endStudySession,
-  endTask,
-  exportStudyData,
-  startStudySession,
-  startTask,
-} from '../study/studyLog';
 
 const CUES: CueName[] = ['capture', 'thinking', 'success', 'error', 'modeChange', 'settings'];
 const API_CASES: [Mode, Detail][] = [
@@ -64,7 +57,7 @@ export function DevPage() {
       <h1>Sightline dev bench</h1>
 
       <section>
-        <h2>Speech &amp; cues (Member 2) · haptics (Member 3)</h2>
+        <h2>Speech, cues &amp; haptics (Member 2)</h2>
         <button onClick={() => run('speak', () => speak("Chair at 2 o'clock, close."))}>
           speak sample
         </button>
@@ -127,7 +120,7 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>API (Member 1) · formatting (Members 1 &amp; 2) · image check (Member 3)</h2>
+        <h2>API (Member 1) · formatting (Members 1 &amp; 2) · image check (Member 1)</h2>
         <button onClick={() => run('image check', () => checkFrame(videoRef.current!))}>
           on-device image check
         </button>
@@ -140,23 +133,25 @@ export function DevPage() {
 
       <section>
         <h2>Study session, operator (Member 3)</h2>
-        <input value={pid} onChange={(e) => setPid(e.target.value)} size={6} />
-        <button onClick={() => run('session short', () => startStudySession(pid, 'short'))}>
-          start (short)
-        </button>
-        <button onClick={() => run('session detailed', () => startStudySession(pid, 'detailed'))}>
-          start (detailed)
-        </button>
-        <button onClick={() => run('task find', () => startTask('find-object'))}>
-          task: find object
-        </button>
-        <button onClick={() => run('task read', () => startTask('read-label'))}>
-          task: read label
-        </button>
-        <button onClick={() => run('task ok', () => endTask(true))}>task ✓</button>
-        <button onClick={() => run('task fail', () => endTask(false))}>task ✗</button>
-        <button onClick={() => run('end', endStudySession)}>end session</button>
-        <button onClick={() => run('export study', exportStudyData)}>export study JSON</button>
+        <p>
+          Sessions run in the app itself (this page can't record the app tab). Open this link on the
+          participant&apos;s phone; the operator bar appears at the top:
+        </p>
+        <input value={pid} onChange={(e) => setPid(e.target.value.toUpperCase())} size={6} />
+        {(['short', 'detailed'] as const).map((cond) => (
+          <a
+            key={cond}
+            className="dev__link"
+            href={`/?study=${encodeURIComponent(pid)}&cond=${cond}`}
+          >
+            open app: {pid}, {cond} first
+          </a>
+        ))}
+        <p>
+          <small>
+            Participant ids are P01–P99; first condition from study/counterbalancing.md.
+          </small>
+        </p>
       </section>
 
       <section>
