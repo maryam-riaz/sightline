@@ -48,11 +48,12 @@ describe('formatResponse', () => {
     expect(formatError('NETWORK')).toMatch(/internet/);
   });
 
-  it('image-issue advice is the same whether it came from the phone check or the AI', () => {
+  it('read mode gives the same image-issue advice whether it came from the phone check or the AI', () => {
     const res = {
-      ...mockDescribeResponse('r1', 'describe', 'short'),
+      ...mockDescribeResponse('r1', 'read', 'short'),
       imageIssue: 'blurry' as const,
     };
     expect(formatResponse(res, 'short')).toBe(formatImageIssue('blurry'));
   });
+  
 });

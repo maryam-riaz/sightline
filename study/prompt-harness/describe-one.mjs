@@ -1,3 +1,4 @@
+/* global process, console, fetch, URL, performance */
 // Send ONE photo to a running Sightline backend and print the result.
 // Usage:
 //   node study/prompt-harness/describe-one.mjs <base-url> <photo.jpg> [describe|read] [short|detailed]

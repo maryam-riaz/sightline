@@ -61,7 +61,10 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
 - Speech rate default 1.1, adjustable.
 - Directions as **clock positions** relative to the camera (12 = ahead).
 - Low confidence → "I think…". Bad images → actionable advice ("too dark, turn on a light").
-- **On-device image check** (brightness + blur) runs before upload; obviously bad photos get instant advice with no API call (error prevention).
+- **On-device image check** (brightness + blur) runs before upload; obviously bad photos get instant advice with no API call (error prevention):
+  - **Too dark:** mean luma < 10 and p95 < 24.
+  - **Blurry:** mean luma ≥ 30 and Laplacian variance < 27.
+  - *Status:* Provisional (based on 24 test photos, including one example each of lights-off, covered lens, and blurry). Mild hand shake is not detected on-device, so Gemini's `imageIssue` acts as the backstop.
 
 ## AI
 
@@ -70,7 +73,7 @@ Settled decisions. To change one, open a PR that edits this file and explains wh
   - Switching models is an env-var change plus a redeploy, no code change.
   - Limits: free tier is free of charge; paid tier is $0.30 input / $2.50 output per 1M tokens. Rate limits (RPM / TPM / RPD): 15 / 250,000 / 500
 Limits apply per Google Cloud project, not per API key, and the daily quota resets at midnight Pacific time (about 13:00 in Pakistan).
-  - `gemini-3.7-flash` was deprecated and silently rerouted by Google, so use a stable model name and check Google's deprecations page before the study.
+- `gemini-3.7-flash` was deprecated and silently rerouted by Google, so use a stable model name and check Google's deprecations page before the study.
 - The model returns structured JSON (`shared/schemas.ts`); **our code** builds the spoken sentence (`src/ai/format.ts`).
 - Short = 1 sentence + max 3 objects. Detailed = up to 25-word summary + max 6 objects.
 - Images resized to 768 px wide, JPEG 0.7, before upload.
@@ -123,8 +126,8 @@ Limits apply per Google Cloud project, not per API key, and the daily quota rese
 
 - [x] Exact `GEMINI_MODEL`: `gemini-3.5-flash-lite`
 - [x] Free-tier rate limits (RPM / TPM / RPD): read from AI Studio and fill in under AI
+- [x] Image-check thresholds (brightness, sharpness): provisional values added under Interaction (mean luma < 10 & p95 < 24 for dark; mean luma ≥ 30 & Laplacian variance < 27 for blurry)
 - [ ] Backup key / fallback provider (a backup key must come from a different Google Cloud project, because limits are per project)
 - [ ] Team names per member (`WORK_SPLIT.md`)
-- [ ] Image-check thresholds (brightness, sharpness)
 - [ ] Split `prompts.ts` / `format.ts` per mode (first PR)
 - [ ] Agree the study-log JSON format (M3 + M1, by Day 3)

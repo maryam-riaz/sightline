@@ -9,3 +9,4 @@ dist
 study/data/*
 !study/data/.gitkeep
 .env*
+study/prompt-harness/photos/internet photos/

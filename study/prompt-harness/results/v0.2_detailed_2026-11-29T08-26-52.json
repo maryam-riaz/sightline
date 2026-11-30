@@ -1,0 +1,2925 @@
+{
+  "summary": {
+    "promptVersion": "v0.2",
+    "detail": "detailed",
+    "when": "2026-11-29T08:41:44.841Z",
+    "photos": 60,
+    "valid": 60,
+    "runs": 3,
+    "perRunMedianClientMs": [
+      2296,
+      2243,
+      2310
+    ],
+    "medianClientMs": 2290,
+    "p90ClientMs": 9716,
+    "medianModelMs": 1458,
+    "targetMet": true
+  },
+  "rows": [
+    {
+      "run": 1,
+      "file": "1.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2052,
+      "modelMs": 1310,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_dbb8cf97",
+        "mode": "describe",
+        "summary": "Corridor with a double glass exit door ahead and chairs on the right.",
+        "objects": [
+          {
+            "name": "double glass door",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "chair",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "chair",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "handrail",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 1,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1310,
+          "totalMs": 1311
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "10.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2683,
+      "modelMs": 1881,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_7ddc6793",
+        "mode": "describe",
+        "summary": "Narrow hallway with recessed ceiling lights and doors leading into rooms.",
+        "objects": [
+          {
+            "name": "light",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1881,
+          "totalMs": 1882
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "11.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 6511,
+      "modelMs": 5645,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_f426538f",
+        "mode": "describe",
+        "summary": "Gold curtains covering a window with sunlight shining through.",
+        "objects": [
+          {
+            "name": "curtains",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "fan",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "bed frame",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "string lights",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 5645,
+          "totalMs": 5645
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "12.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 10269,
+      "modelMs": 9475,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_926014b9",
+        "mode": "describe",
+        "summary": "Large television screen showing a living room reflection, with a wall clock and light fixture above.",
+        "objects": [
+          {
+            "name": "television",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "soundbar",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall clock",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall light fixture",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 2,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "sofa reflection",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 9475,
+          "totalMs": 9476
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "13.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 8604,
+      "modelMs": 7838,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_e524b430",
+        "mode": "describe",
+        "summary": "Dark outdoor garden area with plants in pots.",
+        "objects": [
+          {
+            "name": "plant pot",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "plant pot",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "plant pot",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "plant pot",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "garden light",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 7838,
+          "totalMs": 7839
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "14.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2137,
+      "modelMs": 1666,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_82c0eb5f",
+        "mode": "describe",
+        "summary": "Dark room showing a doorway.",
+        "objects": [
+          {
+            "name": "doorway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light switch",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "too_dark",
+        "timing": {
+          "modelMs": 1666,
+          "totalMs": 1667
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "15.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2223,
+      "modelMs": 1257,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_2f0601a0",
+        "mode": "describe",
+        "summary": "Wooden paneled doors partially open inside a room.",
+        "objects": [
+          {
+            "name": "wooden doors",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door handle",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door handle",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "glass panels",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "glass panels",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "carpet",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1257,
+          "totalMs": 1257
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "16.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1682,
+      "modelMs": 997,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_46ea214c",
+        "mode": "describe",
+        "summary": "Staircase with wooden steps and ornate metal railing.",
+        "objects": [
+          {
+            "name": "staircase",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "metal railing",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 997,
+          "totalMs": 998
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "17.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1773,
+      "modelMs": 954,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_4012585a",
+        "mode": "describe",
+        "summary": "Floor lamp shade in front of a textured wall.",
+        "objects": [
+          {
+            "name": "lamp shade",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "ceiling molding",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 954,
+          "totalMs": 954
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "18.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2114,
+      "modelMs": 1003,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_ceb42885",
+        "mode": "describe",
+        "summary": "Close up of a cereal box with storage instructions and directions for use.",
+        "objects": [
+          {
+            "name": "cereal box",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "FIT O FIBER Multi-Grain No Preservatives No Artificial Colour STORAGE INSTRUCTIONS Store in a cool and dry place, away from sunlight & strong odours Transfer to an airtight container once opened DIRECTION TO USE Pour milk into a bowl with flakes, and it's ready to serve HALAL Halal Cert # 22008 8 964000 064634 Product of Pakistan",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1003,
+          "totalMs": 1004
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "19.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 3072,
+      "modelMs": 2389,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_44d95a53",
+        "mode": "describe",
+        "summary": "Danger sign warning of underground cables in a dark outdoor area.",
+        "objects": [
+          {
+            "name": "danger sign",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "concrete base",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "small plant",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "tree trunk",
+            "direction": 11,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": "DANGER 11000 VOLTS UNDER GROUND CABLE",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2389,
+          "totalMs": 2389
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "2.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 9018,
+      "modelMs": 8071,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_4bbd1851",
+        "mode": "describe",
+        "summary": "Corner of a room with yellow curtains, a bed frame, and sunlight on the wall.",
+        "objects": [
+          {
+            "name": "curtain",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "bed frame",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "pillow",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light string",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "artificial plant",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 8071,
+          "totalMs": 8071
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "20.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 7728,
+      "modelMs": 6826,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_e13a2d1d",
+        "mode": "describe",
+        "summary": "Multiplug adapter connected to a wall outlet with several charging cables.",
+        "objects": [
+          {
+            "name": "multiplug adapter",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "charging cables",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "vase",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall outlet",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "KADRIS",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 6826,
+          "totalMs": 6828
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "3.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 6711,
+      "modelMs": 5982,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_801cf31d",
+        "mode": "describe",
+        "summary": "Dimly lit room featuring a bed on the left and a closed door.",
+        "objects": [
+          {
+            "name": "door",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bed",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wardrobe",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 5982,
+          "totalMs": 5983
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "4.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 3300,
+      "modelMs": 2611,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_83526ea7",
+        "mode": "describe",
+        "summary": "Long brightly lit hallway with doors on both sides and a window at the end.",
+        "objects": [
+          {
+            "name": "hallway",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light fixture",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2611,
+          "totalMs": 2611
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "5.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1985,
+      "modelMs": 1250,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_fe89998d",
+        "mode": "describe",
+        "summary": "Office reception area with a curved wooden counter.",
+        "objects": [
+          {
+            "name": "reception desk",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "white cabinet",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall sign",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "blurry",
+        "timing": {
+          "modelMs": 1250,
+          "totalMs": 1250
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "6.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1561,
+      "modelMs": 884,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_83952d98",
+        "mode": "describe",
+        "summary": "A tan modular sofa sits against a wall near a large window with outdoor stairs.",
+        "objects": [
+          {
+            "name": "tan sofa",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "outdoor stairs",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "tiled floor",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 884,
+          "totalMs": 884
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "7.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1708,
+      "modelMs": 949,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_f699c46b",
+        "mode": "describe",
+        "summary": "Glass doors leading to an outdoor walkway with pillars and stairs.",
+        "objects": [
+          {
+            "name": "glass door",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "stairs",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bench",
+            "direction": 11,
+            "distance": "far",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 949,
+          "totalMs": 949
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "8.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2368,
+      "modelMs": 1177,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_3bc18540",
+        "mode": "describe",
+        "summary": "Wooden table with stacked cardboard boxes of Osaka LED light bulbs.",
+        "objects": [
+          {
+            "name": "OSAKA LED bulb boxes",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "light fixture parts",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wooden table",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "staircase",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": "OSAKA LED BULB",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1177,
+          "totalMs": 1178
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 1,
+      "file": "9.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2056,
+      "modelMs": 1545,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_80d02f8d",
+        "mode": "describe",
+        "summary": "Plaque on the wall for Amna Hostel inaugurated by Lt Gen Naweed Zaman.",
+        "objects": [
+          {
+            "name": "plaque",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": "AMNA HOSTEL INAUGURATED BY LT GEN NAWEED ZAMAN, HI(M), (RETD) RECTOR NUST ON 14 DECEMBER, 2020",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1545,
+          "totalMs": 1545
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "1.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 9047,
+      "modelMs": 8136,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_06943960",
+        "mode": "describe",
+        "summary": "Indoor corridor with shiny marble floor, double glass doors ahead, and chairs on the right.",
+        "objects": [
+          {
+            "name": "double glass doors",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "chairs",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "railing",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plants",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "ceiling",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 8136,
+          "totalMs": 8136
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "10.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 10345,
+      "modelMs": 9853,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_6d1aae2b",
+        "mode": "describe",
+        "summary": "Corridor with recessed ceiling lights and doors along both sides.",
+        "objects": [
+          {
+            "name": "ceiling light",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "corridor floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 9853,
+          "totalMs": 9853
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "11.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 10453,
+      "modelMs": 9478,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_dc88a30d",
+        "mode": "describe",
+        "summary": "Yellow curtains covering a window with sunlight shining through.",
+        "objects": [
+          {
+            "name": "curtains",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bed frame",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "fan",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 9478,
+          "totalMs": 9479
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "12.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2013,
+      "modelMs": 1203,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_d1a0ae42",
+        "mode": "describe",
+        "summary": "Large television screen reflecting a living room, with a wall clock and light fixture above.",
+        "objects": [
+          {
+            "name": "television",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "soundbar",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall clock",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light fixture",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1203,
+          "totalMs": 1203
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "13.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1851,
+      "modelMs": 1206,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_a23b33e3",
+        "mode": "describe",
+        "summary": "Outdoor patio at night featuring multiple potted plants arranged neatly on a metal stand.",
+        "objects": [
+          {
+            "name": "potted plant",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "flower pot",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "flower pot",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light fixture",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "flower pot",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1206,
+          "totalMs": 1206
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "14.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1476,
+      "modelMs": 785,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_d18f1f1e",
+        "mode": "describe",
+        "summary": "Dark doorway leading into another room.",
+        "objects": [
+          {
+            "name": "doorway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "light switch",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 785,
+          "totalMs": 785
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "15.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 4476,
+      "modelMs": 1212,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_da789d9c",
+        "mode": "describe",
+        "summary": "Wooden paneled doors with glass inserts and metal handles.",
+        "objects": [
+          {
+            "name": "wooden doors",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door handle",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door handle",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "glass panel",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "glass panel",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1212,
+          "totalMs": 1212
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "16.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2180,
+      "modelMs": 1126,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_c947dddf",
+        "mode": "describe",
+        "summary": "Staircase with wooden steps and decorative metal railings.",
+        "objects": [
+          {
+            "name": "handrail",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "staircase",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "metal railing",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1126,
+          "totalMs": 1127
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "17.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 5819,
+      "modelMs": 4981,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_2b66e3e8",
+        "mode": "describe",
+        "summary": "Floor lamp in front of a textured wall.",
+        "objects": [
+          {
+            "name": "floor lamp",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 4981,
+          "totalMs": 4982
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "18.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 12180,
+      "modelMs": 11311,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_5be208fe",
+        "mode": "describe",
+        "summary": "Fito Fiber cereal box angled towards the camera on a surface.",
+        "objects": [
+          {
+            "name": "cereal box",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "FIT O FIBER, Multi-Grain, STORAGE INSTRUCTIONS, DIRECTION TO USE, Product of Pakistan",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 11311,
+          "totalMs": 11311
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "19.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2104,
+      "modelMs": 1340,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_d38b1d59",
+        "mode": "describe",
+        "summary": "Danger sign warning of 11000 volts underground cable ahead.",
+        "objects": [
+          {
+            "name": "danger sign",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "metal post",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "plant",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "concrete block",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "ground",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "trees",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": "DANGER 11000 VOLTS UNDER GROUND CABLE",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1340,
+          "totalMs": 1341
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "2.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2043,
+      "modelMs": 1172,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_3ba3bb63",
+        "mode": "describe",
+        "summary": "Bedroom corner with yellow curtains, a bed frame, wall vines, and sunlight streaming across the wall.",
+        "objects": [
+          {
+            "name": "bed",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "fairy lights",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "decorative vines",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1172,
+          "totalMs": 1172
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "20.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2004,
+      "modelMs": 1164,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_2ac9892c",
+        "mode": "describe",
+        "summary": "Power strip plugged into a wall outlet with multiple chargers and cables hanging down.",
+        "objects": [
+          {
+            "name": "power strip",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "ceramic pot",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "charging cables",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall outlet",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "power adapter",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "power adapter",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "KADRIS",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1164,
+          "totalMs": 1169
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "3.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1907,
+      "modelMs": 1134,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_70ce2890",
+        "mode": "describe",
+        "summary": "Dark room containing a bed on the left and a closed door ahead.",
+        "objects": [
+          {
+            "name": "door",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "bed",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1134,
+          "totalMs": 1134
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "4.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2305,
+      "modelMs": 1369,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_d3c3b70a",
+        "mode": "describe",
+        "summary": "Long corridor with closed doors on both sides and a window at the end.",
+        "objects": [
+          {
+            "name": "window",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "ceiling light",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1369,
+          "totalMs": 1369
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "5.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 3000,
+      "modelMs": 2317,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_1fd4d3f8",
+        "mode": "describe",
+        "summary": "Office reception area with a curved wooden desk and a white cabinet.",
+        "objects": [
+          {
+            "name": "curved desk",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "white cabinet",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "blurry",
+        "timing": {
+          "modelMs": 2317,
+          "totalMs": 2317
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "6.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 11255,
+      "modelMs": 10497,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_85c2cd7c",
+        "mode": "describe",
+        "summary": "Tan leather sofa situated against a wall near a window.",
+        "objects": [
+          {
+            "name": "sofa",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "stairs outside",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 10497,
+          "totalMs": 10497
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "7.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 3197,
+      "modelMs": 2044,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_a5956e3e",
+        "mode": "describe",
+        "summary": "Glass doors opening to an outdoor patio with stairs and pillars.",
+        "objects": [
+          {
+            "name": "glass door",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "stairs",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bench",
+            "direction": 11,
+            "distance": "far",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2044,
+          "totalMs": 2045
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "8.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2115,
+      "modelMs": 1118,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_ef86c876",
+        "mode": "describe",
+        "summary": "Wooden table with stacked cardboard boxes of Osaka LED light bulbs.",
+        "objects": [
+          {
+            "name": "Osaka LED bulb box",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "light bulb boxes",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light fixtures",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wooden table",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "staircase",
+            "direction": 10,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": "OSAKA",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1118,
+          "totalMs": 1119
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 2,
+      "file": "9.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1817,
+      "modelMs": 1174,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_f5f7e1cd",
+        "mode": "describe",
+        "summary": "Plaque on the wall for Amna Hostel inaugurated by Lt Gen Naweed Zaman.",
+        "objects": [
+          {
+            "name": "plaque",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "couch",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "AMNA HOSTEL INAUGURATED BY LT GEN NAWEED ZAMAN, HI(M), (RETD) RECTOR NUST ON 14 DECEMBER, 2020",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1174,
+          "totalMs": 1175
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "1.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2137,
+      "modelMs": 1102,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_a652476c",
+        "mode": "describe",
+        "summary": "A brightly lit hallway featuring double glass doors ahead and chairs to the right.",
+        "objects": [
+          {
+            "name": "glass doors",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "chairs",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "railing",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plants",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 10,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "display board",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1102,
+          "totalMs": 1102
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "10.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1707,
+      "modelMs": 937,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_21618378",
+        "mode": "describe",
+        "summary": "Corridor with bright ceiling lights and doorways along the walls.",
+        "objects": [
+          {
+            "name": "ceiling light",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "doorway",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "doorway",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 937,
+          "totalMs": 938
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "11.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2991,
+      "modelMs": 1984,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_3f3615a4",
+        "mode": "describe",
+        "summary": "Yellow curtains covering a window with sunlight shining through.",
+        "objects": [
+          {
+            "name": "curtains",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bed frame",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "fan",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "string lights",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1984,
+          "totalMs": 1984
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "12.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 4753,
+      "modelMs": 3964,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_d76949c5",
+        "mode": "describe",
+        "summary": "Large television with a soundbar below and a wall clock above.",
+        "objects": [
+          {
+            "name": "television",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "soundbar",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "clock",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall lamp",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "curtain",
+            "direction": 2,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 3964,
+          "totalMs": 3965
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "13.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 10849,
+      "modelMs": 10145,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_7df5a2c1",
+        "mode": "describe",
+        "summary": "Outdoor patio at night with potted plants arranged in rows.",
+        "objects": [
+          {
+            "name": "potted plant",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "garden light",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "tree",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 10145,
+          "totalMs": 10145
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "14.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 4638,
+      "modelMs": 4129,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_78da7c49",
+        "mode": "describe",
+        "summary": "Dark room showing a doorway.",
+        "objects": [
+          {
+            "name": "doorway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "light switch",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "too_dark",
+        "timing": {
+          "modelMs": 4129,
+          "totalMs": 4129
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "15.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 8800,
+      "modelMs": 7952,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_7d85f1ad",
+        "mode": "describe",
+        "summary": "Wooden paneled double doors with glass inserts.",
+        "objects": [
+          {
+            "name": "wooden door",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "glass panels",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door handle",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 7952,
+          "totalMs": 7953
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "16.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2013,
+      "modelMs": 1037,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_cbfb9977",
+        "mode": "describe",
+        "summary": "Staircase with wooden steps and decorative metal railings.",
+        "objects": [
+          {
+            "name": "staircase",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "handrail",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "railing",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1037,
+          "totalMs": 1038
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "17.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1440,
+      "modelMs": 929,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_ad1ccce1",
+        "mode": "describe",
+        "summary": "Floor lamp shade in front of a textured wall.",
+        "objects": [
+          {
+            "name": "floor lamp",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 929,
+          "totalMs": 929
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "18.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2178,
+      "modelMs": 1056,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_029a73b5",
+        "mode": "describe",
+        "summary": "Cereal box in hand with nutritional and storage information.",
+        "objects": [
+          {
+            "name": "cereal box",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "FIT O FIBER, STORAGE INSTRUCTIONS, Store in a cool and dry place, away from sunlight & strong odours, Transfer to an airtight container once opened, DIRECTION TO USE, Pour milk into a bowl with flakes, and it's ready to serve, Product of Pakistan",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1056,
+          "totalMs": 1056
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "19.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 1773,
+      "modelMs": 1010,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_aaaa38f8",
+        "mode": "describe",
+        "summary": "Danger sign warning of 11000 volts underground cable.",
+        "objects": [
+          {
+            "name": "danger sign",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "plant",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "DANGER 11000 VOLTS UNDER GROUND CABLE",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1010,
+          "totalMs": 1010
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "2.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2344,
+      "modelMs": 1381,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_0b3dd779",
+        "mode": "describe",
+        "summary": "Corner of a room with yellow curtains, a bed, and sunlight on the wall.",
+        "objects": [
+          {
+            "name": "curtains",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "bed",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1381,
+          "totalMs": 1382
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "20.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 8532,
+      "modelMs": 7651,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_ba6961b8",
+        "mode": "describe",
+        "summary": "Power strip plugged into a wall outlet with several charging adapters and hanging cords.",
+        "objects": [
+          {
+            "name": "power strip",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "charging adapter",
+            "direction": 11,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "charging adapter",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "charging adapter",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "vase",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall outlet",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "KADRIS",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 7651,
+          "totalMs": 7651
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "3.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 9716,
+      "modelMs": 8766,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_367f9e32",
+        "mode": "describe",
+        "summary": "Dimly lit room showing a bed on the left and a closed door ahead.",
+        "objects": [
+          {
+            "name": "door",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bed",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 8766,
+          "totalMs": 8766
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "4.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2275,
+      "modelMs": 1448,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_ba5c03f8",
+        "mode": "describe",
+        "summary": "Long hallway with doors on both sides and a window at the end.",
+        "objects": [
+          {
+            "name": "hallway floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door on left",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "door on right",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "window at end",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "ceiling light",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1448,
+          "totalMs": 1449
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "5.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2129,
+      "modelMs": 1592,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_038e12f4",
+        "mode": "describe",
+        "summary": "Office reception area with a curved wooden desk.",
+        "objects": [
+          {
+            "name": "reception desk",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "cabinet",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "blurry",
+        "timing": {
+          "modelMs": 1592,
+          "totalMs": 1592
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "6.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2098,
+      "modelMs": 1243,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_48745750",
+        "mode": "describe",
+        "summary": "Tan sofa against a wall below a window looking out at outdoor stairs.",
+        "objects": [
+          {
+            "name": "sofa",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "outdoor stairs",
+            "direction": 1,
+            "distance": "far",
+            "confidence": "high"
+          },
+          {
+            "name": "floor",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1243,
+          "totalMs": 1244
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "7.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2160,
+      "modelMs": 1468,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_81c9a25b",
+        "mode": "describe",
+        "summary": "Glass doors opening to a covered outdoor corridor with stairs and pillars.",
+        "objects": [
+          {
+            "name": "glass door",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "stairs",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 1,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "pillar",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bench",
+            "direction": 11,
+            "distance": "far",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1468,
+          "totalMs": 1468
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "8.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 2678,
+      "modelMs": 1747,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_e7b7b5b9",
+        "mode": "describe",
+        "summary": "Wooden table with stacked product boxes and a lighting fixture.",
+        "objects": [
+          {
+            "name": "product boxes",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "lighting fixture",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wooden table",
+            "direction": 1,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "stairs",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": "OSAKA",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1747,
+          "totalMs": 1748
+        },
+        "mock": false
+      }
+    },
+    {
+      "run": 3,
+      "file": "9.jpeg",
+      "detail": "detailed",
+      "ok": true,
+      "clientMs": 5669,
+      "modelMs": 5167,
+      "problems": [],
+      "promptVersion": "v0.2",
+      "reply": {
+        "requestId": "h_80bda98a",
+        "mode": "describe",
+        "summary": "Plaque on the wall for Amna Hostel inaugurated by Lt Gen Naweed Zaman.",
+        "objects": [
+          {
+            "name": "plaque",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "couch",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "AMNA HOSTEL INAUGURATED BY LT GEN NAWEED ZAMAN, HI(M), (RETD) RECTOR NUST ON 14 DECEMBER, 2020",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 5167,
+          "totalMs": 5168
+        },
+        "mock": false
+      }
+    }
+  ]
+}

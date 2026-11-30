@@ -1,0 +1,688 @@
+{
+  "summary": {
+    "promptVersion": "v0.1",
+    "detail": "short",
+    "when": "2026-11-26T06:40:29.959Z",
+    "photos": 17,
+    "valid": 17,
+    "medianClientMs": 2488,
+    "p90ClientMs": 4957,
+    "medianModelMs": 1928,
+    "targetMet": true
+  },
+  "rows": [
+    {
+      "file": "360_F_616920258_oNCAxgERc5LcRQdiJ6aYkCWvJwsSGdeR.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 5594,
+      "modelMs": 3637,
+      "problems": [],
+      "reply": {
+        "requestId": "h_0f66cb72",
+        "mode": "describe",
+        "summary": "Messy desk with laptop and scattered papers.",
+        "objects": [
+          {
+            "name": "laptop",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "mug",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "lamp",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 3637,
+          "totalMs": 3647
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "Fire-Cooridor-doors.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2879,
+      "modelMs": 2384,
+      "problems": [],
+      "reply": {
+        "requestId": "h_afdbdc33",
+        "mode": "describe",
+        "summary": "Stairs lead up to double doors ahead.",
+        "objects": [
+          {
+            "name": "stairs",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "double doors",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "handrail",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2384,
+          "totalMs": 2385
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "blurry-motion-of-business-people-walking-in-modern-office-hallway-with-window-and-light-photo.jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 1835,
+      "modelMs": 1064,
+      "problems": [],
+      "reply": {
+        "requestId": "h_0e1a807c",
+        "mode": "describe",
+        "summary": "Bright modern hallway with blurry walking people.",
+        "objects": [
+          {
+            "name": "hallway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "glass wall",
+            "direction": 9,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "person",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1064,
+          "totalMs": 1065
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "illuminated-green-exit-sign-with-arrow-in-dark-concrete-hallway-free-photo.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2488,
+      "modelMs": 1928,
+      "problems": [],
+      "reply": {
+        "requestId": "h_6983c2ef",
+        "mode": "describe",
+        "summary": "An illuminated green exit sign points to the right.",
+        "objects": [
+          {
+            "name": "exit sign",
+            "direction": 2,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "wall",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "ceiling light",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": "EXIT",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1928,
+          "totalMs": 1928
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (1).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 3242,
+      "modelMs": 2269,
+      "problems": [],
+      "reply": {
+        "requestId": "h_91b0a3ab",
+        "mode": "describe",
+        "summary": "A very cluttered desk in a messy office.",
+        "objects": [
+          {
+            "name": "desk",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "chair",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "bookshelf",
+            "direction": 9,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2269,
+          "totalMs": 2269
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (2).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 1556,
+      "modelMs": 1260,
+      "problems": [],
+      "reply": {
+        "requestId": "h_d094b8b0",
+        "mode": "describe",
+        "summary": "A closed wooden door is straight ahead.",
+        "objects": [
+          {
+            "name": "door",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": "CREATIVE DEPT.",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1260,
+          "totalMs": 1260
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (3).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2024,
+      "modelMs": 1520,
+      "problems": [],
+      "reply": {
+        "requestId": "h_20d876d3",
+        "mode": "describe",
+        "summary": "Glass conference room ahead.",
+        "objects": [
+          {
+            "name": "glass door",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "conference table",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "chair",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1520,
+          "totalMs": 1521
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (4).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2588,
+      "modelMs": 2088,
+      "problems": [],
+      "reply": {
+        "requestId": "h_91d11b72",
+        "mode": "describe",
+        "summary": "A long brick hallway with a stool and doors.",
+        "objects": [
+          {
+            "name": "stool",
+            "direction": 9,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "door",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "hallway",
+            "direction": 12,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 2088,
+          "totalMs": 2089
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (5).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 1726,
+      "modelMs": 1184,
+      "problems": [],
+      "reply": {
+        "requestId": "h_bf05f2c2",
+        "mode": "describe",
+        "summary": "Modern hallway with pendant lights and potted plants.",
+        "objects": [
+          {
+            "name": "hallway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 9,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1184,
+          "totalMs": 1184
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (6).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 1860,
+      "modelMs": 1384,
+      "problems": [],
+      "reply": {
+        "requestId": "h_9be5b0e1",
+        "mode": "describe",
+        "summary": "Modern interior with a hallway and doorway.",
+        "objects": [
+          {
+            "name": "doorway",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "hallway",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "glass railing",
+            "direction": 3,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1384,
+          "totalMs": 1385
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images (7).jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 1824,
+      "modelMs": 1290,
+      "problems": [],
+      "reply": {
+        "requestId": "h_b835afc8",
+        "mode": "describe",
+        "summary": "A barcode label on a cardboard box.",
+        "objects": [
+          {
+            "name": "barcode label",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": "303484421",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1290,
+          "totalMs": 1291
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "images.jpeg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2591,
+      "modelMs": 1828,
+      "problems": [],
+      "reply": {
+        "requestId": "h_60d96a91",
+        "mode": "describe",
+        "summary": "Desk with computer monitors and tangled cables.",
+        "objects": [
+          {
+            "name": "desk",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "keyboard",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "computer monitor",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1828,
+          "totalMs": 1829
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "istockphoto-1081949856-612x612.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 3301,
+      "modelMs": 3017,
+      "problems": [],
+      "reply": {
+        "requestId": "h_d585285a",
+        "mode": "describe",
+        "summary": "Blurred view of a living room with a sofa.",
+        "objects": [
+          {
+            "name": "sofa",
+            "direction": 9,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "rug",
+            "direction": 11,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "table",
+            "direction": 1,
+            "distance": "far",
+            "confidence": "low"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": "blurry",
+        "timing": {
+          "modelMs": 3017,
+          "totalMs": 3017
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "istockphoto-2031208312-612x612.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 4262,
+      "modelMs": 3772,
+      "problems": [],
+      "reply": {
+        "requestId": "h_158ac07f",
+        "mode": "describe",
+        "summary": "Modern conference room with a large window and city view",
+        "objects": [
+          {
+            "name": "conference table",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "chair",
+            "direction": 12,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "window",
+            "direction": 10,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 3772,
+          "totalMs": 3772
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "istockphoto-2173803807-612x612.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2454,
+      "modelMs": 1962,
+      "problems": [],
+      "reply": {
+        "requestId": "h_1229c565",
+        "mode": "describe",
+        "summary": "A cozy living room with a sofa and plants.",
+        "objects": [
+          {
+            "name": "cabinet",
+            "direction": 9,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "potted plant",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "sofa",
+            "direction": 2,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1962,
+          "totalMs": 1962
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "istockphoto-2256240656-612x612.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 2147,
+      "modelMs": 1624,
+      "problems": [],
+      "reply": {
+        "requestId": "h_f0f1c375",
+        "mode": "describe",
+        "summary": "Three electrical boxes with danger high voltage signs.",
+        "objects": [
+          {
+            "name": "electrical box",
+            "direction": 12,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "electrical box",
+            "direction": 10,
+            "distance": "medium",
+            "confidence": "high"
+          },
+          {
+            "name": "electrical box",
+            "direction": 9,
+            "distance": "far",
+            "confidence": "high"
+          }
+        ],
+        "text": "DANGER HIGH VOLTAGE KEEP OUT",
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 1624,
+          "totalMs": 1624
+        },
+        "mock": false
+      }
+    },
+    {
+      "file": "istockphoto-518227594-612x612.jpg",
+      "detail": "short",
+      "ok": true,
+      "clientMs": 4957,
+      "modelMs": 4001,
+      "problems": [],
+      "reply": {
+        "requestId": "h_eb5a2122",
+        "mode": "describe",
+        "summary": "A cluttered workbench with various tools and hardware.",
+        "objects": [
+          {
+            "name": "hammer",
+            "direction": 7,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "tape measure",
+            "direction": 10,
+            "distance": "near",
+            "confidence": "high"
+          },
+          {
+            "name": "pliers",
+            "direction": 2,
+            "distance": "near",
+            "confidence": "high"
+          }
+        ],
+        "text": null,
+        "confidence": "high",
+        "imageIssue": null,
+        "timing": {
+          "modelMs": 4001,
+          "totalMs": 4002
+        },
+        "mock": false
+      }
+    }
+  ]
+}

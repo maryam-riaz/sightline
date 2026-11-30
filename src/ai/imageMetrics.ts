@@ -105,18 +105,18 @@ export function analyzeRgba(
 
 /**
  * Thresholds for the on-device check. PROVISIONAL: set from 20 test photos (see study/prompt-harness/README.md
- * and DECISIONS.md). Confirm them with photos of a covered lens and a room with the lights off.
+ * and DECISIONS.md). Confirmed on one covered-lens photo and one lights-off photo; take a few more to firm them up.
  *
  * A threshold blocks the upload, and wrongly blocking a good photo is worse than letting a bad one through
  * (Gemini still reports imageIssue), so the values are deliberately cautious.
  */
 export const THRESHOLDS = {
-  /** Blocked as too dark only if BOTH are true (almost black). Darkest photo Gemini still described well: mean 9, p95 28. */
-  darkMeanBelow: 6,
-  darkP95Below: 20,
+  /** Blocked as too dark only if BOTH are true (almost black). Lights-off photo: mean 8, p95 19. Darkest photo Gemini still described well: mean 9, p95 28. */
+  darkMeanBelow: 10,
+  darkP95Below: 24,
   /** Below this average brightness the blur check is skipped: dim photos have weak edges whatever the focus. */
-  blurCheckMinMean: 50,
-  /** Blurry if sharpness is below this. Blurry test photo: 19. Sharpest-looking "plain" photo that was fine: 56. */
+  blurCheckMinMean: 30,
+  /** Blurry if sharpness is below this. Blurry test photo: 19, covered lens: 3. Sharpest-looking "plain" photo that was fine: 56. */
   blurSharpnessBelow: 27,
 } as const;
 

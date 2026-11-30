@@ -1,3 +1,4 @@
+/* global process, console */
 // Where does the waiting time go? Reads harness result files and compares slow and fast requests.
 // Usage (from the project root, no new requests are sent):
 //   node study/prompt-harness/latency-report.mjs study/prompt-harness/results/v0.2_short_*.json

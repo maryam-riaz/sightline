@@ -1,3 +1,4 @@
+/* global process, console */
 // Measure brightness and sharpness of the test photos and suggest thresholds for imageCheck.ts.
 // Sends no requests. Uses the SAME maths as the app (src/ai/imageMetrics.ts).
 //

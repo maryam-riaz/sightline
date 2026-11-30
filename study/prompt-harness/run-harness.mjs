@@ -1,3 +1,4 @@
+/* global process, console, fetch, URL, performance, setTimeout */
 // Run every photo in a folder through /api/describe and record the results.
 //
 // Usage (from the project root):
@@ -47,7 +48,7 @@ const details = detailArg === 'both' ? ['short', 'detailed'] : [detailArg];
 if (!version) {
   try {
     const src = await readFile('api/_lib/prompts.describe.ts', 'utf8').catch(() => readFile('api/_lib/prompts.ts', 'utf8'));
-    version = /PROMPT_VERSION\s*=\s*'([^']+)'/.exec(src)?.[1] ?? 'unknown';
+    version = /DESCRIBE_PROMPT_VERSION\s*=\s*'([^']+)'/.exec(src)?.[1] ?? /PROMPT_VERSION\s*=\s*'([^']+)'/.exec(src)?.[1] ?? 'unknown';
   } catch {
     version = 'unknown';
   }
@@ -179,7 +180,9 @@ for (const detail of details) {
 
   // Which prompt did the SERVER really run? (The local file can be newer than what is deployed.)
   let runVersion = version;
-  const seen = [...new Set(rows.map((r) => r.promptVersion).filter(Boolean))];
+  // The server reports e.g. "describe-v0.2+read-v0.1": only the describe part matters here.
+  const describePart = (v) => /describe-([^+]+)/.exec(v)?.[1] ?? v;
+  const seen = [...new Set(rows.map((r) => r.promptVersion).filter(Boolean).map(describePart))];
   if (seen.length === 0) {
     console.warn('\nWARNING: the server did not report its prompt version. Deploy the latest api/describe.ts (x-prompt-version header).');
   } else if (seen.length > 1 || seen[0] !== version) {
