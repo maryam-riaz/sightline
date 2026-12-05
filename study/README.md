@@ -6,7 +6,7 @@
 | `session-script.md`   | template, finish by M2 | Word-for-word operator script so every session is identical    |
 | `counterbalancing.md` | done                   | Which condition each participant gets first                    |
 | `sus.md`              | done                   | System Usability Scale sheet + scoring                         |
-| `analysis/`           | TODO                   | Script: exported JSON → task times, errors, SUS, charts        |
+| `analysis/`           | ready for pilot        | Member 1’s script for task times, errors, SUS, and charts     |
 | `prompt-harness/`     | Member 1               | Sample photos + prompt comparison results                      |
 | `data/`               | git-ignored            | Exported participant JSON (`P01.json` …). **Never commit.**    |
 
@@ -16,7 +16,7 @@ Open the app on the participant's phone with `/?study=P03&cond=short` (`cond` = 
 
 ## Exported JSON format (`sightline-study-v1`)
 
-Code: `src/study/studyLog.ts`. To be agreed with Member 1 (analysis); change `STUDY_FORMAT` if the shape changes.
+Code: `src/study/studyLog.ts`. Member 1’s [analysis script](analysis/README.md) reads this format. Member 1 and Member 3 should verify a real export during the pilot and change `STUDY_FORMAT` if the shape changes.
 
 ```jsonc
 {
