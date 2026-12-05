@@ -60,7 +60,10 @@ export async function describeImage(req: DescribeRequest): Promise<DescribeRespo
       body: JSON.stringify(req),
       signal: controller.signal,
     });
-    const body: unknown = await httpRes.json().catch(() => null);
+    const body: unknown = await httpRes.json().catch((err: unknown) => {
+      if (controller.signal.aborted) throw err;
+      return null;
+    });
     const clientMs = Math.round(performance.now() - started);
 
     if (!httpRes.ok) {
@@ -100,7 +103,7 @@ export async function describeImage(req: DescribeRequest): Promise<DescribeRespo
     return parsed.data;
   } catch (err) {
     if (err instanceof DescribeError) throw err;
-    const aborted = (err as Error).name === 'AbortError';
+    const aborted = controller.signal.aborted || (err as Error).name === 'AbortError';
     const code: ErrorCode = aborted ? 'TIMEOUT' : 'NETWORK';
     log.error('api.error', { requestId: req.requestId, code, message: (err as Error).message });
     throw new DescribeError(code, (err as Error).message, req.requestId);
