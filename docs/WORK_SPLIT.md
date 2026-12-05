@@ -4,13 +4,13 @@
 
 > **Member 1** = Rudaina Aamir "Daina" (`rudaina6`) · **Member 2** = Aiman Ahmad (`aiman-ahmad9`) · **Member 3** = Maryam Riaz (`Maryam-Riaz`)
 
-## Status (updated 2026-11-25)
+## Status (updated 2026-12-05)
 
 | Area                 | Done                                                                                    | Next                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| **M1 Describe**      | Deployed to Vercel; `callGemini()` on branch `m1/call-gemini` (PR not opened yet)       | Merge `m1/call-gemini` (update it from `main` first); describe prompt in `prompts.describe.ts`; image check |
-| **M2 Read**          | Nothing merged yet                                                                      | Speech + sounds (`speech.ts`, `cues.ts`) are still stubs: nothing is actually spoken yet                    |
-| **M3 Accessibility** | Camera, gesture engine, spoken settings screen, caption size, high contrast (PRs #2–#4) | Spoken tutorial (`onboarding.ts`); study kit; persona + task analysis                                       |
+| **M1 Describe** | [PR #8](https://github.com/maryam-riaz/sightline/pull/8) merged the Gemini backend, Describe v0.2, response wording, image check, and photo harness. Verified camera recovery and both live Describe captions on a phone. Built and tested the study analysis with synthetic sessions. | Verify the pilot deployment and real exports. Tune cues with Member 2 once audio is available. |
+| **M2 Read** | Live Read captions verified on a phone during Member 1's smoke test. | Implement speech and sound cues, then verify audio on a phone. |
+| **M3 Accessibility** | Camera, gestures, settings, tutorial, and study logging are on `main`. The tutorial was checked on a phone using captions. The study kit merged in [PR #9](https://github.com/maryam-riaz/sightline/pull/9). | Lead the pilot and verify the participant protocol and exports with Member 1. |
 | **Repo**             | CI, PR template, shared-changes log in `DECISIONS.md`                                   | Protect `main` (PR + 1 review + CI)                                                                         |
 
 ---
@@ -91,7 +91,7 @@ Search the code for `TODO (Member N)` with your number to find your tasks. The `
 
 | Member 1                                                                               | Member 2                                                           | Member 3                                                                               |
 | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Protect `main` (PR + 1 review + CI); add collaborators                                 |
+| ✅ Import the repo into Vercel; add `GEMINI_API_KEY`, `GEMINI_MODEL`; check `/api/health` | Create the Sentry project; add `VITE_SENTRY_DSN` to Vercel         | Protect `main` (PR + 1 review + CI); add collaborators                                 |
 | Choose the Gemini Flash model; note free-tier limits in `DECISIONS.md`                 | Read `src/lib/logger.ts` and `CONTRIBUTING.md` debugging checklist | ✅ Fill in team names in this file (first PR); split `prompts.ts`/`format.ts` per mode |
 
 ---
@@ -103,16 +103,16 @@ One person types, the other two review and suggest; swap at each session. Everyo
 | Session                        | Typing       | Reviewing    | Done when                                                                                   |
 | ------------------------------ | ------------ | ------------ | ------------------------------------------------------------------------------------------- |
 | 1. ✅ Camera capture + resize  | **Member 3** | Members 1, 2 | `/dev.html` → _capture frame_ returns a real ~768 px JPEG on a phone                        |
-| 2. Gemini call + JSON response | **Member 1** | Members 2, 3 | `/dev.html` → _describe / short_ returns a real description on the deployed URL             |
+| 2. ✅ Gemini call + JSON response | **Member 1** | Members 2, 3 | `/dev.html` → _describe / short_ returns a real description on the deployed URL             |
 | 3. Speech + basic sounds       | **Member 2** | Members 1, 3 | Double-tap on a phone → photo → Gemini → spoken answer with capture/thinking/success sounds |
 
 **Steps inside the sessions**
 
-1. ✅ **Camera (Member 3 types):** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize to 768 px → JPEG 0.7 → base64 without prefix. Camera errors are logged **and spoken**. Test with `npm run dev:phone`.
-2. **Gemini (Member 1 types):** fill `callGemini()` in `api/_lib/gemini.ts` (image + `buildPrompt`, JSON output, validate with `ModelOutputSchema`, return `modelMs`). Map quota → `RATE_LIMITED`, bad JSON → `MODEL_ERROR`. Test with `npm run dev:full` or a Vercel preview URL.
+1. ✅ **Camera (Member 3).** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize with a 768 px cap on the longer side → JPEG 0.7 → base64 without prefix. Camera errors are logged and shown in captions. Test with `npm run dev:phone`.
+2. ✅ **Gemini (Member 1):** `callGemini()` sends the photo and versioned prompt, validates the structured result, and returns `modelMs`. A real phone returned a live short Describe result in 2.93 s with `mock: false`.
 3. **Speech (Member 2 types):** `speak()` with `speechSynthesis`, interrupt by default, rate from settings, sentence chunking, `unlockSpeech()` for iOS. Basic Web Audio cues: capture, thinking loop, success, error.
 4. ✅ **Double-tap → CAPTURE** detected in `gestures.ts` (replace the single-tap stub); Member 1 writes the capture handler.
-5. **M1 check, together:** 10 captures in a row on a real Android phone with `?debug=1`, no errors. Trace one `requestId` from the debug panel into Vercel logs.
+5. **M1 check, together:** Phone smoke checks passed for the tutorial, dark-frame rejection and recovery, and live short Describe, detailed Describe, and Read captions. For the full check, verify the intended deployment and prompt version, do 10 captures in a row with `?debug=1`, trace one `requestId` in Vercel logs, and check audio once it is implemented.
 
 ---
 
@@ -120,17 +120,17 @@ One person types, the other two review and suggest; swap at each session. Everyo
 
 #### Member 1: Describe mode + study analysis
 
-1. Tune the **describe prompt**: clock directions relative to the camera, distances, max 3 objects (short) / 6 (detailed), skip trivia.
-2. Collect **20 test photos** (dark, blurry, cluttered desk, door, corridor, labels, signs; no faces) in `study/prompt-harness/photos/`.
-3. Run every photo through `/api/describe`; record results per `PROMPT_VERSION` in the harness table; measure **median response time** (target < 3 s).
-4. Refine **describe wording** in `format.describe.ts` (short ≈ one breath); add test cases to `format.test.ts`.
-5. **Capture handler and two-finger tap → toggle short/detailed**, spoken ("Detailed descriptions").
-6. **Image check on the phone** (`imageCheck.ts`): brightness + blur on a small canvas → instant advice for bad photos, no upload. Pick thresholds from the harness photos; unit-test the maths.
+1. ✅ Tune the **describe prompt**: clock directions relative to the camera, distances, max 3 objects (short) / 6 (detailed), skip trivia.
+2. ✅ Collect **20 test photos** (dark, blurry, cluttered desk, door, corridor, labels, signs; no faces) in `study/prompt-harness/photos/`.
+3. ✅ Run every photo through `/api/describe`; record results per `PROMPT_VERSION` in the harness table; measure **median response time** (target < 3 s).
+4. ✅ Refine **describe wording** in `format.describe.ts` (short ≈ one breath); add test cases to `format.test.ts`.
+5. ✅ **Capture handler and two-finger tap → toggle short/detailed.** Both detail levels were verified through live captions. The spoken confirmation is part of the audio check.
+6. ✅ **Image check on the phone** (`imageCheck.ts`). Brightness and blur are checked before upload. A covered lens showed the too-dark caption and made no API request. Capture recovered after uncovering the lens. Blur thresholds are provisional.
 7. Tune your cues with Member 2: **capture, thinking, success**.
-8. **HCI:** Day 4: write the **persona** (fully blind adult) and **task analysis** (describe a scene) in `docs/hci/`.
-9. **HCI:** build the **study analysis script** in `study/analysis/` (task time and success by condition, SUS scoring, charts). Agree the exported JSON format with Member 3 by Day 3 and test the script with fake data.
+8. ✅ **HCI:** Write the [persona](hci/personas.md#persona-1-fully-blind-adult-member-1-describe-mode) and [task analysis](hci/task-analysis.md#task-1-describe-a-scene-member-1) for Describe mode.
+9. ✅ **HCI:** Built the [study analysis script](../study/analysis/README.md) for task time and success, SUS scoring, and charts. Verified it with synthetic data from the app's logger. Confirm the browser export and SUS transcription with Member 3 during the pilot.
 
-**Done when:** 20/20 harness photos return valid responses, directions make sense, median < 3 s, bad images are caught before upload, and the analysis script runs on fake data.
+**Phase 2 evidence.** All 20 harness photos returned valid replies in both modes across three runs. Pooled medians were under 3 s, and manual review found sensible directions in 14/20 photos. The covered-lens check and synthetic study analysis passed. Cue tuning and real pilot exports are pending.
 
 #### Member 2: Read mode + feedback design + heuristic evaluation
 

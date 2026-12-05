@@ -12,7 +12,19 @@ For each feature: **Problem → Decision → Alternatives considered → HCI pri
 
 ### Clock directions and distances
 
+- **Problem.** A list of objects gives the user little help locating one relative to the phone.
+- **Decision.** Describe v0.2 uses 10, 11, 12, 1, and 2 o’clock for objects in the camera’s view. The formatter says “ahead” for 12 and adds a distance cue when useful.
+- **Alternatives.** Simple left, ahead, and right labels give fewer positions. A full clock face allows positions outside the frame.
+- **HCI principle.** Match between the system and the real world. A familiar clock face gives users a reference for where to aim or search.
+- **Evidence.** The [v0.2 harness](../../study/prompt-harness/README.md#results-per-prompt-version) found no out-of-range positions in the 120 phone-photo replies. Manual review found sensible directions in 14/20 photos. Direction usefulness in a timed Find task still needs study evidence.
+
 ### Short vs detailed descriptions
+
+- **Problem.** A user scanning a room may need a quick overview. A user looking for one object may want more context.
+- **Decision.** Short mode asks for a summary of at most 10 words and up to three objects. Detailed mode allows 18 words and up to six objects. A two-finger tap switches description length in normal use. The operator controls the condition in a study session.
+- **Alternatives.** One fixed length would be simpler to teach. Two lengths give users control over how much they have to listen to.
+- **HCI principles.** Flexibility and efficiency of use, and minimalist design. Both modes put the useful information first.
+- **Evidence.** Both live caption lengths worked on a phone. The [harness](../../study/prompt-harness/README.md#findings) shows that answers can differ between runs and modes. The study will compare Find performance and usability before drawing conclusions about which length helps.
 
 ## Member 2: Read mode
 
@@ -41,3 +53,9 @@ For each feature: **Problem → Decision → Alternatives considered → HCI pri
 ## Member 1: On-device image check (moved from M3 on 2026-11-23)
 
 ### On-device image check
+
+- **Problem.** A covered lens or a very dark or blurry frame can leave the user waiting for an answer they cannot use.
+- **Decision.** Check brightness and sharpness on the phone. When the frame is rejected, show a specific recovery message before upload.
+- **Alternatives.** Relying on Gemini for every image issue would send more photos and delay advice. Gemini remains a fallback for issues that pass the local check.
+- **HCI principles.** Error prevention and recovery. Feedback gives the user an action they can try right away, such as turning on a light or holding the phone steady.
+- **Evidence.** Covering the rear lens on a phone produced `preCheck: too_dark` and the dark-frame caption with no API request. Capture succeeded after the lens was uncovered. The [blur thresholds](../DECISIONS.md#interaction) are provisional, and mild shake may pass the local check.
