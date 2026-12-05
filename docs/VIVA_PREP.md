@@ -19,20 +19,18 @@ Format: **Q** → short answer (2–4 sentences) → **evidence** (study data, l
 
 ## Member 1: Describe mode
 
-- **Q: Why clock directions?**
-- **Q: How did you decide how much to say in short vs detailed?** (cognitive load + study results)
-- **Q: How did you test the prompt? How fast is it?** (harness table, median response time)
-- **Q: Why does the code build the sentence instead of the AI?** (consistency, testability)
-- **Q: Why check the image on the phone before sending it?** (error prevention, instant feedback, saves quota; how thresholds were chosen from the harness photos)
-- _add more…_
+- **Why clock directions?** They describe where objects are relative to the phone. We limit the prompt to 10, 11, 12, 1, and 2, and say “ahead” for 12. Manual review found sensible directions in 14 of 20 photos, so there is room to improve the estimates.
+- **How did you decide on the two description lengths?** Short gives one quick summary and up to three objects. Detailed gives a longer summary and up to six. Both worked as live phone captions, and the pilot and study will show how useful those lengths are on a task.
+- **How did you test the prompt and measure speed?** We ran 20 phone photos three times per mode and checked reply validity and directions. The short and detailed medians were 2.80 s and 2.29 s, while 20/60 short and 15/60 detailed requests exceeded the app’s 6-second cutoff. A single live short phone capture returned in 2.93 s, with 1.85 s spent in Gemini. [Harness results](../study/prompt-harness/README.md#results-per-prompt-version)
+- **Why does the app format Gemini’s structured reply?** The app can use consistent phrasing for directions, distance, and uncertainty. Unit tests can verify that formatting even when the model chooses different objects.
+- **Why check the photo before uploading?** The phone can offer a recovery action immediately for an unusable frame. In the phone test, covering the lens produced a too-dark caption without calling the API, and uncovering it restored capture. The blur thresholds are still provisional.
 
 ### Member 1: HCI lead area (study execution and analysis)
 
-- **Q: How did you analyse the study?** (task time and success by condition, SUS scoring, charts)
-- **Q: Short vs detailed: which was better, and how sure are you?** (6 participants, within-subjects, effect sizes rather than strong claims)
-- **Q: How did you check the data was valid?** (analysis script run after each session, missing-data checks)
-- **Q: What went wrong in the sessions, and what would you change?**
-- _add more…_
+- **How will you analyse the study?** The script groups each participant’s results by task and condition, reports task time, success, and errors, and scores the paper SUS responses out of 100. The charts connect each participant’s paired observations. The response timing measures when the answer is ready, before speech begins. [Analysis method](../study/analysis/README.md)
+- **Which description length is better?** That is still open. We’ll compare paired Find results and SUS responses across six blindfolded sighted participants and report the sample size and limits. Read results are reported separately because the current Read prompt uses the same behavior in both conditions.
+- **How will you check the data?** The script flags missing or duplicate exports, incomplete SUS sheets, and ambiguous task outcomes. It was tested with synthetic sessions generated through the study logger. During the pilot, verify each participant’s two tasks in both conditions and a SUS sheet for each condition before applying the same checks to the main study.
+- **What would you change after the pilot?** Review the collected task outcomes and operator notes first. The harness showed some long waits and direction errors. The phone checks covered captions, and audio still needs verification.
 
 ## Member 2: Read mode
 
