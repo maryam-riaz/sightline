@@ -292,6 +292,21 @@ describe('without speech support', () => {
     );
     expect(warnings).toHaveLength(1);
   });
+
+  it('speechSupported() tells App.tsx to show captions even if they are turned off', async () => {
+    expect((await load()).speechSupported()).toBe(false);
+    expect((await load(fakeSynth().synth)).speechSupported()).toBe(true);
+  });
+
+  it('?nospeech=1 acts as if the browser had no speech (to test the captions fallback)', async () => {
+    vi.stubGlobal('location', { search: '?debug=1&nospeech=1' });
+    const f = fakeSynth();
+    const { speak, speechSupported, speechInfo } = await load(f.synth);
+    expect(speechSupported()).toBe(false);
+    expect(speechInfo().turnedOffByUrl).toBe(true);
+    expect(await settled(speak('Read mode.'))).toBe(true);
+    expect(f.synth.speak).not.toHaveBeenCalled();
+  });
 });
 
 describe('unlocking speech', () => {

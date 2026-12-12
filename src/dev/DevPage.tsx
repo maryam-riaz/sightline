@@ -3,19 +3,22 @@
  * on a laptop or a phone, without going through gestures.
  * Add buttons for anything you build. Not part of the user-facing app.
  */
-import { useRef, useState } from 'react';
+import { useMemo, useReducer, useRef, useState } from 'react';
 import type { CueName, HapticName } from '../../shared/events';
-import type { Detail, Mode } from '../../shared/schemas';
+import { mockDescribeResponse } from '../../shared/mock';
+import type { DescribeResponse, Detail, Mode } from '../../shared/schemas';
 import { describeImage } from '../ai/client';
-import { formatError, formatResponse } from '../ai/format';
+import { formatError, formatResponse, isImageAdvice } from '../ai/format';
 import { checkFrame } from '../ai/imageCheck';
 import { CameraError, captureFrame, ensureCamera, startCamera, stopCamera } from '../input/camera';
+import { BUSY_MESSAGE, initialState, reducer, type StateEvent } from '../input/modes';
 import { DebugPanel } from '../lib/DebugPanel';
 import { newId } from '../lib/ids';
 import { exportLogs, log } from '../lib/logger';
 import { cueInfo, playCue, startThinking, stopThinking } from '../output/cues';
 import { hapticsSupported, vibrate } from '../output/haptics';
-import { speak, speechInfo, stopSpeaking } from '../output/speech';
+import { createSay, type Say } from '../output/say';
+import { DEFAULT_RATE, speak, speechInfo, stopSpeaking } from '../output/speech';
 import { TUTORIAL_SCRIPT } from '../settings/onboarding';
 
 const CUES: CueName[] = ['capture', 'thinking', 'success', 'error', 'modeChange', 'settings'];
@@ -28,16 +31,40 @@ const HAPTICS: HapticName[] = ['capture', 'success', 'error', 'modeChange', 'tic
 const SAMPLE =
   "A desk in a small room. A laptop, ahead, close. A water bottle at 2 o'clock, close.";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** What the app would say for a server reply (the mock reply, changed by `change`). */
+const replyText = (mode: Mode, change: Partial<DescribeResponse>) =>
+  formatResponse({ ...mockDescribeResponse('dev', mode, 'short'), ...change }, 'short');
 
-/** The sounds and vibrations of one capture, as App.tsx plays them (no camera, no API). */
-async function simulateCapture(outcome: 'success' | 'error') {
+/**
+ * One capture as App.tsx runs it, without camera or API: status, cues, vibration and speech.
+ * `reply` is what the server answered (spoken), or `failed` for an error such as a timeout.
+ */
+async function simulateCapture(
+  app: { say: Say; dispatch: (ev: StateEvent) => void },
+  reply: string,
+  { failed = false, doubleTapWhileWaiting = false } = {},
+) {
+  app.dispatch({ type: 'STATUS', status: 'capturing' });
   playCue('capture');
   vibrate('capture');
+  app.dispatch({ type: 'STATUS', status: 'thinking' });
   startThinking();
-  await wait(2000);
-  playCue(outcome); // also stops the thinking tick
-  vibrate(outcome);
-  await speak(outcome === 'success' ? SAMPLE : formatError('TIMEOUT'));
+  if (doubleTapWhileWaiting) {
+    await wait(1200);
+    // App.tsx capture() when it is busy: a tick and a short message; the capture carries on.
+    vibrate('tick');
+    void app.say(BUSY_MESSAGE);
+    await wait(2500);
+  } else {
+    await wait(2000);
+  }
+  stopThinking();
+  const cue = failed || isImageAdvice(reply) ? 'error' : 'success';
+  playCue(cue);
+  vibrate(cue);
+  app.dispatch({ type: 'STATUS', status: failed ? 'error' : 'idle' });
+  await app.say(reply);
+  return { cue, spoken: reply };
 }
 
 export function DevPage() {
@@ -45,6 +72,10 @@ export function DevPage() {
   const [out, setOut] = useState('');
   const [pid, setPid] = useState('P01');
   const [shot, setShot] = useState('');
+  // The app's own state machine and say(), so the status line below behaves exactly as in the app.
+  const [app, dispatch] = useReducer(reducer, initialState);
+  const say = useMemo(() => createSay(dispatch, () => DEFAULT_RATE), []);
+  const sim = { say, dispatch };
 
   const run = async (label: string, fn: () => unknown | Promise<unknown>) => {
     log.info('dev', { button: label });
@@ -109,12 +140,68 @@ export function DevPage() {
           rate 1.6
         </button>
         <br />
-        <button onClick={() => run('flow success', () => simulateCapture('success'))}>
+        <p>
+          App status line (real reducer and say()): <strong>{app.status}</strong> · caption: “
+          {app.lastMessage}”
+        </p>
+        <button onClick={() => run('flow success', () => simulateCapture(sim, SAMPLE))}>
           flow: capture → thinking → success
         </button>
-        <button onClick={() => run('flow error', () => simulateCapture('error'))}>
+        <button
+          onClick={() =>
+            run('flow error', () => simulateCapture(sim, formatError('TIMEOUT'), { failed: true }))
+          }
+        >
           flow: capture → thinking → error
         </button>
+        <button
+          onClick={() =>
+            run('flow busy', () => simulateCapture(sim, SAMPLE, { doubleTapWhileWaiting: true }))
+          }
+        >
+          flow: double-tap while waiting (status stays thinking)
+        </button>
+        <button
+          onClick={() =>
+            run('flow too dark', () =>
+              simulateCapture(sim, replyText('describe', { imageIssue: 'too_dark', objects: [] })),
+            )
+          }
+        >
+          flow: server says too dark (error cue)
+        </button>
+        <button
+          onClick={() =>
+            run('flow no text', () =>
+              simulateCapture(sim, replyText('read', { text: null, imageIssue: 'no_text_found' })),
+            )
+          }
+        >
+          flow: server finds no text (error cue)
+        </button>
+        <button
+          onClick={() =>
+            run('flow dark but described', () =>
+              simulateCapture(sim, replyText('describe', { imageIssue: 'too_dark' })),
+            )
+          }
+        >
+          flow: dark but described (success cue + caution)
+        </button>
+        <button
+          onClick={() =>
+            run('status interrupt', async () => {
+              void say(TUTORIAL_SCRIPT.join(' '));
+              await wait(2000);
+              await say('Read mode');
+            })
+          }
+        >
+          interrupt: status stays speaking
+        </button>
+        <a className="dev__link" href="/?nospeech=1&debug=1">
+          open app without speech (captions forced on)
+        </a>
         <button
           onClick={() =>
             run('audio status', () => ({

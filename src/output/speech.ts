@@ -11,7 +11,8 @@
  *    about 15 s). A sentence that is too long is split at a comma, else at a space.
  *  - Each piece has a watchdog: some Android voices never send 'end', and speech must not hang.
  *  - No speechSynthesis (old browser, some in-app WebViews): logged once, then every call resolves at
- *    once. The caption still shows the text (App.tsx say() → Captions).
+ *    once. App.tsx then shows captions even if they are turned off (speechSupported()), so the user
+ *    is never left with no output. `?nospeech=1` in the URL acts the same, to test that on a phone.
  *  - Unlock: browsers allow speech only after a user gesture, and iOS Safari only inside the touch event
  *    itself. A capture-phase listener (userGesture.ts) speaks a silent utterance inside the first touch,
  *    and keeps trying on each touch until speech is confirmed. App.tsx also calls unlockSpeech().
@@ -80,6 +81,16 @@ let unlocked = false;
 let unsupportedLogged = false;
 let voices: SpeechSynthesisVoice[] = [];
 let voicesWatched = false;
+
+/** `?nospeech=1` (read once, at load): behave as if the browser had no speech. For testing only. */
+const turnedOffByUrl = (() => {
+  try {
+    const search = (globalThis as { location?: { search?: string } }).location?.search ?? '';
+    return new URLSearchParams(search).get('nospeech') === '1';
+  } catch {
+    return false;
+  }
+})();
 
 // ---------- Pure helpers (unit-tested) ----------
 
@@ -180,6 +191,7 @@ const finiteOr = (v: number | undefined, fallback: number) =>
 // ---------- Browser access ----------
 
 function getSynth(): SpeechSynthesis | null {
+  if (turnedOffByUrl) return null;
   const g = globalThis as { speechSynthesis?: SpeechSynthesis; SpeechSynthesisUtterance?: unknown };
   return g.speechSynthesis && typeof g.SpeechSynthesisUtterance === 'function'
     ? g.speechSynthesis
@@ -220,7 +232,7 @@ export function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
   if (!synth) {
     if (!unsupportedLogged) {
       unsupportedLogged = true;
-      log.warn('speech.error', { reason: 'unsupported' });
+      log.warn('speech.error', { reason: 'unsupported', byUrl: turnedOffByUrl });
     }
     log.debug('speech.end', { reason: 'unsupported', chars: text.length });
     return Promise.resolve();
@@ -385,6 +397,14 @@ export function stopSpeaking(): void {
   cancelAll('stopped');
 }
 
+/**
+ * False if this browser can't speak (or `?nospeech=1`). App.tsx then shows captions even when they are
+ * turned off: they are the only output left. (Cues and vibration don't depend on speech.)
+ */
+export function speechSupported(): boolean {
+  return getSynth() !== null;
+}
+
 /** True while something is being said or waiting to be said. */
 export function isSpeaking(): boolean {
   return active !== null || queue.length > 0;
@@ -427,6 +447,7 @@ export function speechInfo() {
   const v = pickVoice(voices);
   return {
     supported: synth !== null,
+    turnedOffByUrl,
     unlocked,
     voicesLoaded: voices.length,
     voice: v

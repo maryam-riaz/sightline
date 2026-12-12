@@ -31,4 +31,13 @@ describe('mode state machine', () => {
     expect(reducer({ ...initialState, status: 'thinking' }, done).status).toBe('thinking');
     expect(reducer({ ...initialState, status: 'error' }, done).status).toBe('error');
   });
+
+  it('SPEECH_START shows speaking, but never ends a running capture', () => {
+    const start = { type: 'SPEECH_START' } as const;
+    expect(reducer({ ...initialState, status: 'idle' }, start).status).toBe('speaking');
+    expect(reducer({ ...initialState, status: 'error' }, start).status).toBe('speaking');
+    // "Still working" or a mode name said while waiting: the capture must stay busy.
+    expect(reducer({ ...initialState, status: 'capturing' }, start).status).toBe('capturing');
+    expect(reducer({ ...initialState, status: 'thinking' }, start).status).toBe('thinking');
+  });
 });

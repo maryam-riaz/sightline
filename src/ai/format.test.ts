@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { mockDescribeResponse } from '../../shared/mock';
-import { describeObject, formatError, formatImageIssue, formatResponse } from './format';
+import { ImageIssueSchema } from '../../shared/schemas';
+import {
+  describeObject,
+  formatError,
+  formatImageIssue,
+  formatResponse,
+  isImageAdvice,
+} from './format';
 
 describe('formatResponse', () => {
   it('short describe: summary + up to 3 objects with clock directions', () => {
@@ -56,4 +63,41 @@ describe('formatResponse', () => {
     expect(formatResponse(res, 'short')).toBe(formatImageIssue('blurry'));
   });
   
+});
+
+describe('isImageAdvice (error cue instead of success)', () => {
+  const describeRes = mockDescribeResponse('r1', 'describe', 'short');
+  const readRes = mockDescribeResponse('r1', 'read', 'short');
+
+  it('knows the advice for every image issue in the contract', () => {
+    for (const issue of ImageIssueSchema.unwrap().options) {
+      expect(isImageAdvice(formatImageIssue(issue))).toBe(true);
+    }
+  });
+
+  it('describe: only advice when nothing could be described', () => {
+    const nothing = formatResponse({ ...describeRes, imageIssue: 'nothing_visible' }, 'short');
+    const dark = formatResponse({ ...describeRes, imageIssue: 'too_dark', objects: [] }, 'short');
+    expect(isImageAdvice(nothing)).toBe(true);
+    expect(isImageAdvice(dark)).toBe(true);
+  });
+
+  it('describe: a description, even with a caution, is an answer', () => {
+    expect(isImageAdvice(formatResponse(describeRes, 'short'))).toBe(false);
+    const cautioned = formatResponse({ ...describeRes, imageIssue: 'blurry' }, 'short');
+    expect(cautioned).toContain(describeRes.summary);
+    expect(isImageAdvice(cautioned)).toBe(false);
+  });
+
+  it('read: no text or a bad photo is advice; text read aloud is an answer', () => {
+    const noText = { ...readRes, text: null, imageIssue: 'no_text_found' as const };
+    expect(isImageAdvice(formatResponse(noText, 'short'))).toBe(true);
+    expect(isImageAdvice(formatResponse({ ...readRes, text: null }, 'short'))).toBe(true);
+    expect(isImageAdvice(formatResponse({ ...readRes, imageIssue: 'blurry' }, 'short'))).toBe(true);
+    expect(isImageAdvice(formatResponse(readRes, 'short'))).toBe(false);
+  });
+
+  it('text that only contains advice is not advice', () => {
+    expect(isImageAdvice(`Exit. ${formatImageIssue('too_dark')}`)).toBe(false);
+  });
 });
