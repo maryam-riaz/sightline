@@ -7,15 +7,15 @@ import { useRef, useState } from 'react';
 import type { CueName, HapticName } from '../../shared/events';
 import type { Detail, Mode } from '../../shared/schemas';
 import { describeImage } from '../ai/client';
-import { formatResponse } from '../ai/format';
+import { formatError, formatResponse } from '../ai/format';
 import { checkFrame } from '../ai/imageCheck';
 import { CameraError, captureFrame, ensureCamera, startCamera, stopCamera } from '../input/camera';
 import { DebugPanel } from '../lib/DebugPanel';
 import { newId } from '../lib/ids';
 import { exportLogs, log } from '../lib/logger';
-import { playCue, startThinking, stopThinking } from '../output/cues';
-import { vibrate } from '../output/haptics';
-import { speak, stopSpeaking } from '../output/speech';
+import { cueInfo, playCue, startThinking, stopThinking } from '../output/cues';
+import { hapticsSupported, vibrate } from '../output/haptics';
+import { speak, speechInfo, stopSpeaking } from '../output/speech';
 import { TUTORIAL_SCRIPT } from '../settings/onboarding';
 
 const CUES: CueName[] = ['capture', 'thinking', 'success', 'error', 'modeChange', 'settings'];
@@ -25,6 +25,20 @@ const API_CASES: [Mode, Detail][] = [
   ['read', 'short'],
 ];
 const HAPTICS: HapticName[] = ['capture', 'success', 'error', 'modeChange', 'tick'];
+const SAMPLE =
+  "A desk in a small room. A laptop, ahead, close. A water bottle at 2 o'clock, close.";
+const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** The sounds and vibrations of one capture, as App.tsx plays them (no camera, no API). */
+async function simulateCapture(outcome: 'success' | 'error') {
+  playCue('capture');
+  vibrate('capture');
+  startThinking();
+  await wait(2000);
+  playCue(outcome); // also stops the thinking tick
+  vibrate(outcome);
+  await speak(outcome === 'success' ? SAMPLE : formatError('TIMEOUT'));
+}
 
 export function DevPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -65,6 +79,53 @@ export function DevPage() {
           speak tutorial
         </button>
         <button onClick={() => run('stop', stopSpeaking)}>stop speaking</button>
+        <button
+          onClick={() =>
+            run('interrupt', async () => {
+              void speak(TUTORIAL_SCRIPT.join(' '));
+              await wait(2000);
+              await speak(formatError('NETWORK'));
+            })
+          }
+        >
+          long, then interrupt with an error
+        </button>
+        <button
+          onClick={() =>
+            run('queue', async () => {
+              await Promise.all([
+                speak('First message.'),
+                speak('Second message, queued after the first.', { interrupt: false }),
+              ]);
+            })
+          }
+        >
+          queue two
+        </button>
+        <button onClick={() => run('rate 0.8', () => speak(SAMPLE, { rate: 0.8 }))}>
+          rate 0.8
+        </button>
+        <button onClick={() => run('rate 1.6', () => speak(SAMPLE, { rate: 1.6 }))}>
+          rate 1.6
+        </button>
+        <br />
+        <button onClick={() => run('flow success', () => simulateCapture('success'))}>
+          flow: capture → thinking → success
+        </button>
+        <button onClick={() => run('flow error', () => simulateCapture('error'))}>
+          flow: capture → thinking → error
+        </button>
+        <button
+          onClick={() =>
+            run('audio status', () => ({
+              speech: speechInfo(),
+              sound: cueInfo(),
+              vibration: hapticsSupported() ? 'supported' : 'not supported (iOS / desktop)',
+            }))
+          }
+        >
+          audio status
+        </button>
         <br />
         {CUES.map((c) => (
           <button key={c} onClick={() => run(`cue ${c}`, () => playCue(c))}>

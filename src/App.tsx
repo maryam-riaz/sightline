@@ -25,8 +25,8 @@ import { DebugPanel } from './lib/DebugPanel';
 import { newId } from './lib/ids';
 import { exportLogs, isDebugMode, log } from './lib/logger';
 import { Captions } from './output/Captions';
-import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
-import { vibrate } from './output/haptics';
+import { bindCueSetting, playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
+import { bindHapticsSetting, vibrate } from './output/haptics';
 import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
 import { TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
@@ -53,6 +53,13 @@ export default function App() {
   useEffect(() => {
     stateRef.current = state;
   }, [state]);
+
+  // Sound cues and vibration follow the live settings (Member 2, cues.ts / haptics.ts). A getter, not
+  // a value: a change made in settings applies to the very next cue or vibration.
+  useEffect(() => {
+    bindCueSetting(() => currentSettings().soundCues);
+    bindHapticsSetting(() => currentSettings().haptics);
+  }, [currentSettings]);
 
   useEffect(() => {
     // Speech isn't allowed before the first tap, so a camera problem is captioned now
