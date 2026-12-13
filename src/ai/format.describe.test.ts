@@ -60,9 +60,17 @@ describe('describe wording with image issues', () => {
   });
 });
 
-describe('read mode is unchanged', () => {
-  it('speaks only the advice when the photo has a problem', () => {
+// Read mode now follows the same rule as Describe (Member 2, read-v0.2; format.read.test.ts has the rest).
+describe('read mode with image issues', () => {
+  it('a blurry photo with some text: the text, hedged, then the caution', () => {
     const res = response({ mode: 'read', objects: [], text: 'Honey Oat', imageIssue: 'blurry' });
+    const text = formatResponse(res, 'short');
+    expect(text).toContain('I think it says: Honey Oat.');
+    expect(text.endsWith(formatImageCaution('blurry'))).toBe(true);
+  });
+
+  it('no text: only the advice', () => {
+    const res = response({ mode: 'read', objects: [], text: null, imageIssue: 'blurry' });
     expect(formatResponse(res, 'short')).toBe(formatImageIssue('blurry'));
   });
 });

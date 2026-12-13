@@ -95,6 +95,9 @@ export async function callGemini(
       config: {
         responseMimeType: 'application/json',
         responseJsonSchema: MODEL_JSON_SCHEMA,
+        // Read mode copies text, so no variety is wanted: temperature 0 (Member 2, read-v0.3).
+        // Describe keeps the model's default.
+        ...(mode === 'read' ? { temperature: 0 } : {}),
       },
     });
     replyText = res.text;

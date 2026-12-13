@@ -14,5 +14,5 @@ export { DESCRIBE_PROMPT_VERSION, READ_PROMPT_VERSION };
 export const PROMPT_VERSION = `describe-${DESCRIBE_PROMPT_VERSION}+read-${READ_PROMPT_VERSION}`;
 
 export function buildPrompt(mode: Mode, detail: Detail): string {
-  return mode === 'read' ? buildReadPrompt() : buildDescribePrompt(detail);
+  return mode === 'read' ? buildReadPrompt(detail) : buildDescribePrompt(detail);
 }

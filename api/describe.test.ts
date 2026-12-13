@@ -2,6 +2,13 @@ import { describe, expect, it, vi } from 'vitest';
 import handler from './describe';
 import { DescribeResponseSchema, ErrorResponseSchema } from '../shared/schemas';
 
+// A fake Gemini, used only by tests that set GEMINI_API_KEY (the others take the mock path).
+const callGemini = vi.hoisted(() => vi.fn());
+vi.mock('./_lib/gemini.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./_lib/gemini.js')>()),
+  callGemini,
+}));
+
 function call(body: unknown, method = 'POST') {
   const res = {
     statusCode: 0,
@@ -45,6 +52,33 @@ describe('POST /api/describe', () => {
     const res = await call({ mode: 'describe' });
     expect(res.statusCode).toBe(400);
     expect(ErrorResponseSchema.parse(res.body).error.code).toBe('BAD_REQUEST');
+  });
+
+  // Member 2, read-v0.3: the model sometimes returns objects in Read mode (9 of 24 v0.2 harness replies).
+  it('read mode never returns objects, even if the model sends some; describe keeps them', async () => {
+    const object = { name: 'noodle packet', direction: 12, distance: 'near', confidence: 'high' };
+    callGemini.mockResolvedValue({
+      output: {
+        summary: 'a noodle packet',
+        objects: [object],
+        text: 'Knor [cut off]',
+        confidence: 'low',
+        imageIssue: null,
+      },
+      modelMs: 5,
+    });
+    process.env.GEMINI_API_KEY = 'test-key';
+    try {
+      const read = await call({ image: 'abc', mode: 'read', detail: 'short', requestId: 'r4' });
+      expect(read.statusCode).toBe(200);
+      const body = DescribeResponseSchema.parse(read.body);
+      expect(body.objects).toEqual([]);
+      expect(body.text).toBe('Knor [cut off]');
+      const desc = await call({ image: 'abc', mode: 'describe', detail: 'short', requestId: 'r5' });
+      expect(DescribeResponseSchema.parse(desc.body).objects).toEqual([object]);
+    } finally {
+      delete process.env.GEMINI_API_KEY;
+    }
   });
 
   it('rejects oversized images', async () => {

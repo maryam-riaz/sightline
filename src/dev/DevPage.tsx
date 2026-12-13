@@ -31,9 +31,53 @@ const HAPTICS: HapticName[] = ['capture', 'success', 'error', 'modeChange', 'tic
 const SAMPLE =
   "A desk in a small room. A laptop, ahead, close. A water bottle at 2 o'clock, close.";
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const LONG_SCREEN_TEXT =
+  'If the critical section is empty and some processes want to enter, the decision about who enters next must not be postponed indefinitely. Imagine a washroom is empty, but students are standing outside arguing about who should go first, so nobody goes in. That is a failure of progress, even though no one is inside. A correct solution lets one of the waiting students in without delay.';
+/**
+ * Fake Read replies (changes to the mock reply), one per wording case in format.read.ts.
+ * Short unless the case says detailed: Short is capped at 40 words, whatever the reply contains.
+ */
+const READ_CASES: [string, Partial<DescribeResponse>, Detail?][] = [
+  ['label: what it is on', {}],
+  [
+    'short, the model ignored the 40-word limit (cut by the app)',
+    { summary: 'a laptop screen', text: LONG_SCREEN_TEXT },
+  ],
+  [
+    'unreadable word, AI claims it is sure (hedged anyway)',
+    { confidence: 'high', text: 'Expiry: EXP-21 ... 27' },
+  ],
+  [
+    'short, more text left out',
+    {
+      summary: 'a medicine box',
+      text: 'Paracetamol 500 mg. 16 tablets. Take 2 tablets every 4 to 6 hours. Do not take more than 8 tablets in 24 hours. [more]',
+    },
+  ],
+  [
+    'detailed, a whole page',
+    {
+      summary: 'a printed page',
+      text: 'Banana bread. Heat the oven to 180 degrees. Mash three ripe bananas with a fork. Mix in 75 grams of melted butter, 150 grams of sugar and one beaten egg. Fold in 190 grams of flour and one teaspoon of baking soda. Bake for one hour, until a skewer comes out clean. Leave to cool before slicing.',
+    },
+    'detailed',
+  ],
+  [
+    'detailed, one printed line per line (pauses between lines)',
+    { summary: 'a noodle packet', text: 'FULL MEAL Rs. 99\nSINCE 1838\nKnorr\nChatt Patta' },
+    'detailed',
+  ],
+  ['several gaps in a row (one pause)', { confidence: 'low', text: 'Add ... ... ... water' }],
+  ['unsure', { summary: 'a door sign', confidence: 'low', text: 'Meeting room 2' }],
+  ['cut off', { confidence: 'low', text: 'Best before 12 Mar [cut off]' }],
+  ['dark, some text read', { imageIssue: 'too_dark', confidence: 'low', text: 'Honey Oat Crunch' }],
+  ['blurry, some text read', { imageIssue: 'blurry', text: 'Net weight 500 grams' }],
+  ['no text (error cue)', { summary: 'a white wall', text: null, imageIssue: 'no_text_found' }],
+  ['odd marker spellings', { confidence: 'low', text: 'Honey Oat Crunch [Cut-off] [more text]' }],
+];
 /** What the app would say for a server reply (the mock reply, changed by `change`). */
-const replyText = (mode: Mode, change: Partial<DescribeResponse>) =>
-  formatResponse({ ...mockDescribeResponse('dev', mode, 'short'), ...change }, 'short');
+const replyText = (mode: Mode, change: Partial<DescribeResponse>, detail: Detail = 'short') =>
+  formatResponse({ ...mockDescribeResponse('dev', mode, detail), ...change }, detail);
 
 /**
  * One capture as App.tsx runs it, without camera or API: status, cues, vibration and speech.
@@ -225,6 +269,24 @@ export function DevPage() {
         {HAPTICS.map((h) => (
           <button key={h} onClick={() => run(`haptic ${h}`, () => vibrate(h))}>
             vibrate: {h}
+          </button>
+        ))}
+      </section>
+
+      <section>
+        <h2>Read mode (Member 2): fake replies</h2>
+        <p>
+          A capture with a made-up Read reply: the cue, vibration and words the app would use (no
+          camera, no API). The status line above follows it.
+        </p>
+        {READ_CASES.map(([label, change, detail]) => (
+          <button
+            key={label}
+            onClick={() =>
+              run(`read: ${label}`, () => simulateCapture(sim, replyText('read', change, detail)))
+            }
+          >
+            read: {label}
           </button>
         ))}
       </section>

@@ -53,6 +53,18 @@ describe('callGemini', () => {
     expect(generateContent.mock.calls[0]?.[0].contents[0].parts[1].text).toContain('read the main text');
   });
 
+  // Member 2, read-v0.3: Read copies text, so no variety; Describe keeps the model's default.
+  it('uses temperature 0 in read mode only', async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({ ...VALID, objects: [], text: 'Honey Oat' }),
+    });
+    await callGemini('abc', 'read', 'detailed');
+    expect(generateContent.mock.calls[0]?.[0].config.temperature).toBe(0);
+    generateContent.mockResolvedValue({ text: JSON.stringify(VALID) });
+    await callGemini('abc', 'describe', 'short');
+    expect(generateContent.mock.calls[1]?.[0].config).not.toHaveProperty('temperature');
+  });
+
   it('INTERNAL when the key or the model name is missing', async () => {
     delete process.env.GEMINI_API_KEY;
     await expect(callGemini('abc', 'describe', 'short')).rejects.toMatchObject({ code: 'INTERNAL' });

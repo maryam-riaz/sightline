@@ -19,11 +19,9 @@ export { describeObject, formatDescribe } from './format.describe';
 export { formatError, formatRead } from './format.read';
 
 export function formatResponse(res: DescribeResponse, detail: Detail): string {
-  if (res.mode === 'read') {
-    // Unchanged: read mode speaks only the advice when the photo has a problem (Member 2 decides if that should change).
-    if (res.imageIssue && res.imageIssue !== 'no_text_found') return formatImageIssue(res.imageIssue);
-    return formatRead(res);
-  }
+  // Read mode decides for itself too (format.read.ts): text plus a caution on a dark or blurry photo,
+  // advice only when no text could be read, and at most 40 words in short.
+  if (res.mode === 'read') return formatRead(res, detail);
   // Describe mode decides for itself whether a flagged photo still deserves a description.
   return formatDescribe(res, detail);
 }

@@ -93,6 +93,41 @@ Implemented in `src/output/` and covered by unit tests. Audible speech, cues and
 - **Settings.** "Sound cues" and "Vibration" are read live on every cue and vibration (bound from App.tsx). Speech has no mute, because it is the only output a blind user gets.
 - **Screen readers.** Follows the Product decision (self-voicing, screen reader off). Captions are `aria-hidden` with no `aria-live` region, so they are never read a second time. A web page can't detect TalkBack or VoiceOver, so if one is on, both voices may speak.
 
+### Read mode (Member 2, 2026-12-12)
+
+Prompt `read-v0.4` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read.ts`). v0.2, v0.3 and v0.4 were each run once on the 12-photo Read set (`study/prompt-harness/photos/read/`, `--mode read`; findings below). v0.4 moves the length rule to the top of the prompt and adds one worked example for Short.
+
+- **Short and Detailed apply to Read** (the same two-finger tap). **Short:** at most 40 words, in a fixed order: name, expiry or best-before date, price, dose / quantity / weight, then warnings and instructions. A label such as "Expiry:" or "Price:" may come before a value, but **the value is copied exactly as printed** ("Expiry: EXP-21 11 27"), never reformatted or interpreted. Batch numbers, manufacturing codes and dates, barcodes, slogans, ingredients and nutrition tables are left out. The app enforces the 40 words too (`capWords()`): it cuts after the last full sentence that fits and says "There is more text." **Detailed:** all readable text in reading order. Since v0.4 the length rule is the first instruction after the task, and Short ends with one example ("Expiry: EXP-21 11 27. Price: Rs. 99. [more]"). That example uses the values printed on harness photo r02, so r02 alone can't show that Short picks the right facts.
+- **Line breaks are pauses:** the AI often writes one printed line per line. The app turns each line break into a full stop (none is added after a line that already ends with punctuation), so lines are not spoken as one run-on sentence. Several "..." in a row are spoken as one.
+- **What the text is on comes first**, from the AI's `summary`: "On a cereal box: Honey Oat Crunch." It is left out if the summary is empty or longer than 8 words.
+- **Unsure → "I think it says: …".** The AI is told to read only what is visible (never what it knows about the product or brand), to copy letters and digits exactly, to copy prices, dates, phone numbers, weights and doses digit by digit, to write "..." for anything it can't read, and never to complete a cut-off or unclear word or number. Anything unclear, cut off or "..." means confidence "low". The app also hedges when the text shows "..." or `[cut off]`, even if the AI claims to be sure. Cut-off text adds "Part of the text is cut off. Try moving the phone back."
+- **Photo quality is judged from the photo alone**, the same way for Short and Detailed.
+- **Server and model (Member 1's files):** the server drops any objects in Read replies (`api/describe.ts`; logged as `droppedObjects`), and Read calls Gemini with temperature 0 (`api/_lib/gemini.ts`); Describe is unchanged.
+- **Dark or blurry photo:** the text that could be read, hedged, then the caution, as in Describe mode. Advice alone only when no text could be read (the photo's own advice if it had a problem, else "I don't see any text. Try moving closer."). Advice alone plays the error cue; text with a caution plays the success cue.
+- **Markers, not new fields:** the AI writes `[cut off]` where text runs off the photo and ends a short reply with `[more]` when it left text out, so the shared reply format is unchanged. `parseReadText()` removes them in any spelling (`[Cut-off]`, `(more text)`, …) and never speaks a bracket. The harness counts how often each marker appears and in which spelling. If the model proves unreliable, move them into two optional schema fields (a team change).
+- **v0.2 findings** (12 photos × 2 lengths, one run, 2026-12-12; text checked by hand against the photos):
+  - 15/24 replies were valid. All 9 invalid ones failed only because the model returned objects; since v0.3 the harness reports objects as a warning.
+  - Invented text with high confidence in 3 replies: r07 Short completed a cut-off name ("Knorr Chattpata"), r07 Detailed wrote "SINCE 1838" when only "SINCE 1" is visible, and r11 Detailed gave the price "Rs. 35/-" when the packet says Rs. 99.
+  - `[cut off]` was used 0 times; on r07 Detailed the model wrote "Knor..." instead.
+  - Short exceeded 40 words once (139 words), and didn't put key information first (r01 started with "FULL MEAL Rs. 99"; r02 read batch codes before the expiry date).
+  - Dark or blurry was flagged in Short but not in Detailed for the same photos (r11, r12).
+  - Text correct: Short 8/12 (3 partly, 1 wrong), Detailed 7/12 (3 partly, 1 wrong, 1 to check).
+- **v0.3 findings** (same set, one run, 2026-12-12; not yet checked by hand):
+  - 24/24 replies were valid. The server log showed the model returned no objects at all (`droppedObjects` 0 in all 24).
+  - r07 used `[cut off]` in both lengths and completed nothing ("Kno... [cut off]").
+  - Short still copied labels from top to bottom: r06 142 words (the app speaks 31), r01 started with "FULL MEAL Rs. 99", and r02 still put the manufacturing and batch codes before the expiry date.
+  - The dark/blurry flag still differed between lengths (r11: Short none, Detailed too dark; r12: Short blurry, Detailed none). Member 2 will ask Member 1 about reordering the reply fields so `imageIssue` comes before `text`.
+  - r11 Detailed gave "Rs. 90/=" (the packet says Rs. 99), now with low confidence and too dark, so the app hedges it. r08 Detailed started with "Maggi Atta Noodles" on a Knorr pack (low confidence).
+  - Slower: 7 of 24 replies took more than the app's 6 s timeout (Detailed p90 13.8 s, against 2.9 s for v0.2). The slow replies were neither long nor repeating, and almost all the time was inside the Gemini call.
+- **v0.4 findings** (same set, one run, 2026-12-12/13; not yet checked by hand):
+  - 23/24 valid, no objects. The laptop went into standby during Detailed r03, r04 and r05 (28, 103 and 167 minutes, matched to the Windows event log), so those three timings are meaningless, and r05 failed when the connection dropped.
+  - Speed is back with temperature 0 still on: Short median 1.9 s (max 4.7 s); Detailed median 2.0 s (max 3.5 s) on the 9 timings not hit by standby. Nothing went over 6 s, so the v0.3 slowness was probably on Gemini's side, not temperature 0.
+  - Short: r06 was 48 words (the app speaks 31); r02 led with the expiry date ("EXP-21 11 27. Price: Rs. 99. [more]", the prompt's own example); r01 still started with "FULL MEAL Rs. 99"; r08 led with manufacturing codes.
+  - r07: Detailed "Knor [cut off]" is right, but Short wrote "Knorr [cut off]" (completed; low confidence, so hedged).
+  - r11: still too dark only in Detailed, where the price was "Rs. 70/-" (a different wrong guess in every run: 35, 90, 70; the packet says 99), hedged. r12: no flag in either length, so the lengths agree, but neither notices the blur.
+  - r06 Detailed also read the laptop's keyboard keys ("4 $ 5 % 6 & …").
+- **Study impact:** the Read task now differs between the Short and Detailed conditions. Short gives the key facts in about 40 words; Detailed reads the whole label (about 200 words on a busy one). `study/analysis/README.md` still says Read behaves the same in both conditions (Member 1 to update), and the Read task timings now depend on the condition.
+
 ## AI
 
 - **Gemini 3.5 Flash-Lite** (`gemini-3.5-flash-lite`, set in the `GEMINI_MODEL` env var; stable, July 2026) via `@google/genai`, JSON output validated with zod.
@@ -150,7 +185,7 @@ Limits apply per Google Cloud project, not per API key, and the daily quota rese
 ## Evaluation
 
 - The [study kit merged in PR #9](https://github.com/maryam-riaz/sightline/pull/9) specifies six blindfolded sighted participants, a spotter, and about 25 minutes per session.
-- Within-subjects: **short vs detailed** descriptions, order counterbalanced.
+- Within-subjects: **short vs detailed** descriptions, order counterbalanced. Since `read-v0.2` the condition also changes Read mode (short: key text first, about 40 words; detailed: all text). See Interaction → Read mode.
 - Tasks: find a specific object; read a product label.
 - Measures: task time, errors (from logs), SUS, 3 interview questions.
 - M3 designs the protocol and materials; M1 collects the data and runs the analysis. Limitation to report: blindfolded sighted participants are not blind users.
