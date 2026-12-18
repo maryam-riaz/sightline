@@ -19,7 +19,8 @@ text = null unless there is an important sign.`;
 
 const V02_DETAILED = V02_SHORT.replace('max 10 words', 'max 18 words').replace('the 3 most useful', 'the 6 most useful');
 
-// The exact read prompt v0.4 (Member 2's). If you change it, bump READ_PROMPT_VERSION in prompts.read.ts
+// The exact read prompt text: v0.4, unchanged in v0.5 (v0.5 only changed the field order in gemini.ts).
+// Member 2's. If you change it, bump READ_PROMPT_VERSION in prompts.read.ts
 // AND update these strings. No direction or distance lines: Read returns no objects.
 function readV04(lengthRule: string): string {
   return `You are the eyes of a blind person holding a phone camera indoors.
@@ -65,7 +66,7 @@ describe('prompts', () => {
     expect(p).not.toContain('3 = right');
   });
 
-  it('read v0.4 short and detailed have the exact documented text', () => {
+  it('read v0.5 short and detailed have the exact documented text (same as v0.4)', () => {
     expect(buildPrompt('read', 'short')).toBe(READ_V04_SHORT);
     expect(buildPrompt('read', 'detailed')).toBe(READ_V04_DETAILED);
   });
@@ -122,6 +123,6 @@ describe('prompts', () => {
   });
 
   it('the logged version names both prompts', () => {
-    expect(PROMPT_VERSION).toBe('describe-v0.2+read-v0.4');
+    expect(PROMPT_VERSION).toBe('describe-v0.2+read-v0.5');
   });
 });

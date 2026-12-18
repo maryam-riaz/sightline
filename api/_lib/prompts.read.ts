@@ -21,17 +21,23 @@
  *  - The length rule comes first, straight after the task, instead of near the end.
  *  - Short says it is not a copy of the label, and ends with one worked example.
  *  - Everything else is unchanged from v0.3, in the same order, for both lengths.
+ *
+ * v0.5 (after the v0.4 run: r11 was too dark in Detailed only, r12 flagged in neither length):
+ *  - The prompt text is the same as v0.4. What changed is the request: Read asks Gemini for imageIssue
+ *    first, before the text (field order in api/_lib/gemini.ts). The version is bumped so harness
+ *    results and logs show which runs had the new order.
  * The markers [cut off] and [more] never reach the user: format.read.ts removes them in any spelling.
  * Temperature 0 for Read (api/_lib/gemini.ts): copying text needs no creativity.
  *
  * TODO (Member 2):
  *  [x] run the photo harness on the Read set and compare with v0.3 (DECISIONS.md → v0.4 findings)
+ *  [ ] run the harness on v0.5: do r11 and r12 get the same flag in both lengths?
  *  [ ] leave out keyboard keys and screen buttons in Detailed (v0.4 read a laptop keyboard on r06)
  */
 import type { Detail } from '../../shared/schemas.js';
 import { COMMON_CORE } from './prompts.common.js';
 
-export const READ_PROMPT_VERSION = 'v0.4';
+export const READ_PROMPT_VERSION = 'v0.5';
 
 const SHORT = `Length: short. "text" is not a copy of the label from top to bottom: pick the key facts, at most 40 words, in this order: the product or sign name, the expiry or best-before date, the price, the dose, quantity or weight, then warnings and instructions.
 You may put a short label before a value ("Expiry:", "Price:", "Dose:"), but copy the value itself exactly as printed. Never reformat or interpret dates or prices.

@@ -50,6 +50,28 @@ export class ModelError extends Error {
 const MODEL_JSON_SCHEMA = z.toJSONSchema(ModelOutputSchema) as Record<string, unknown>;
 delete MODEL_JSON_SCHEMA.$schema;
 
+/**
+ * Read mode (Member 2, after read-v0.4): the same schema with imageIssue first, because Gemini writes
+ * the fields in the schema's order. The photo's quality is then judged before the text is read, not
+ * after it (v0.2 to v0.4 flagged dark or blurry in one length but not the other for the same photo).
+ * Only the order changes: the same fields, types and validation, and the same server reply.
+ * Describe keeps ModelOutputSchema's order.
+ */
+const READ_FIELD_ORDER = [
+  'imageIssue',
+  'summary',
+  'objects',
+  'text',
+  'confidence',
+] as const satisfies readonly (keyof ModelOutput)[];
+const modelProperties = MODEL_JSON_SCHEMA.properties as Record<string, unknown>;
+const READ_JSON_SCHEMA = {
+  ...MODEL_JSON_SCHEMA,
+  properties: Object.fromEntries(READ_FIELD_ORDER.map((key) => [key, modelProperties[key]])),
+  // Gemini's own key for the output order (the SDK documents it for responseJsonSchema).
+  propertyOrdering: [...READ_FIELD_ORDER],
+};
+
 function httpStatus(err: unknown): number | undefined {
   if (typeof err === 'object' && err !== null && 'status' in err) {
     const { status } = err;
@@ -94,7 +116,7 @@ export async function callGemini(
       ],
       config: {
         responseMimeType: 'application/json',
-        responseJsonSchema: MODEL_JSON_SCHEMA,
+        responseJsonSchema: mode === 'read' ? READ_JSON_SCHEMA : MODEL_JSON_SCHEMA,
         // Read mode copies text, so no variety is wanted: temperature 0 (Member 2, read-v0.3).
         // Describe keeps the model's default.
         ...(mode === 'read' ? { temperature: 0 } : {}),
