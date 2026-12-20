@@ -28,9 +28,9 @@ Format: **Q** → short answer (2–4 sentences) → **evidence** (study data, l
 ### Member 1: HCI lead area (study execution and analysis)
 
 - **How will you analyse the study?** The script groups each participant’s results by task and condition, reports task time, success, and errors, and scores the paper SUS responses out of 100. The charts connect each participant’s paired observations. The response timing measures when the answer is ready, before speech begins. [Analysis method](../study/analysis/README.md)
-- **Which description length is better?** That is still open. We’ll compare paired Find results and SUS responses across six blindfolded sighted participants and report the sample size and limits. Read results are reported separately because the current Read prompt uses the same behavior in both conditions.
+- **Which description length is better?** That is still open. We’ll compare paired Find results and SUS responses across six blindfolded sighted participants and report the sample size and limits. Read results are reported separately because Read mode differs between the conditions: Short gives the key facts in at most 40 words, Detailed reads all the text.
 - **How will you check the data?** The script flags missing or duplicate exports, incomplete SUS sheets, and ambiguous task outcomes. It was tested with synthetic sessions generated through the study logger. During the pilot, verify each participant’s two tasks in both conditions and a SUS sheet for each condition before applying the same checks to the main study.
-- **What would you change after the pilot?** Review the collected task outcomes and operator notes first. The harness showed some long waits and direction errors. The phone checks covered captions, and audio still needs verification.
+- **What would you change after the pilot?** Review the collected task outcomes and operator notes first. The harness showed some long waits and direction errors. The phone checks covered captions, and speech, cues and vibration have since been heard and felt on an Android phone.
 
 ## Member 2: Read mode
 

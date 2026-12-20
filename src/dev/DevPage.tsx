@@ -15,6 +15,7 @@ import { BUSY_MESSAGE, initialState, reducer, type StateEvent } from '../input/m
 import { DebugPanel } from '../lib/DebugPanel';
 import { newId } from '../lib/ids';
 import { exportLogs, log } from '../lib/logger';
+import { sendTestError } from '../lib/sentry';
 import { cueInfo, playCue, startThinking, stopThinking } from '../output/cues';
 import { hapticsSupported, vibrate } from '../output/haptics';
 import { createSay, type Say } from '../output/say';
@@ -365,8 +366,17 @@ export function DevPage() {
       </section>
 
       <section>
-        <h2>Logs</h2>
+        <h2>Logs &amp; crash reports (Member 2)</h2>
         <button onClick={() => run('export logs', exportLogs)}>export debug logs</button>
+        <button onClick={() => run('sentry test error', sendTestError)}>
+          send Sentry test error
+        </button>
+        <p>
+          <small>
+            Without VITE_SENTRY_DSN in .env.local nothing is sent and the result says so. With it,
+            the test error appears in Sentry → Issues.
+          </small>
+        </p>
       </section>
 
       <pre className="dev__out">{out}</pre>

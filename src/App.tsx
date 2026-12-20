@@ -20,7 +20,15 @@ import {
   toCameraError,
 } from './input/camera';
 import { useAppGestures } from './input/gestures';
-import { BUSY_MESSAGE, initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
+import {
+  BUSY_MESSAGE,
+  DETAIL_LABELS,
+  initialState,
+  isBusy,
+  MODE_LABELS,
+  reducer,
+  stepMode,
+} from './input/modes';
 import { DebugPanel } from './lib/DebugPanel';
 import { newId } from './lib/ids';
 import { exportLogs, isDebugMode, log } from './lib/logger';
@@ -188,7 +196,8 @@ export default function App() {
             break;
           }
           dispatch({ type: 'TOGGLE_DETAIL' });
-          void say(s.detail === 'short' ? 'Detailed descriptions' : 'Short descriptions');
+          // In the words of the current mode: "Short reading. Key facts only." in Read (Member 2).
+          void say(DETAIL_LABELS[s.mode][s.detail === 'short' ? 'detailed' : 'short']);
           break;
         }
         case 'REPEAT_LAST':
@@ -267,7 +276,7 @@ export default function App() {
   const onStudyCondition = useCallback(
     (detail: Detail) => {
       dispatch({ type: 'SET_DETAIL', detail });
-      void say(detail === 'short' ? 'Short descriptions' : 'Detailed descriptions');
+      void say(DETAIL_LABELS[stateRef.current.mode][detail]);
     },
     [say],
   );

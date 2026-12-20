@@ -31,6 +31,16 @@ export const MODE_LABELS: Record<Mode, string> = {
   read: 'Read mode',
 };
 
+/**
+ * What the app says when the length changes (two-finger tap, or the operator's study condition),
+ * in the words of the current mode. Read mode reads, it doesn't describe: Short gives the key facts
+ * (name, expiry, price, dose), Detailed all the text (DECISIONS.md → Read mode).
+ */
+export const DETAIL_LABELS: Record<Mode, Record<Detail, string>> = {
+  describe: { short: 'Short descriptions', detailed: 'Detailed descriptions' },
+  read: { short: 'Short reading. Key facts only.', detailed: 'Detailed reading. All the text.' },
+};
+
 export const initialState: AppState = {
   mode: 'describe',
   detail: 'short',

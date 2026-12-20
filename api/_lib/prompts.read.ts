@@ -31,7 +31,6 @@
  *
  * TODO (Member 2):
  *  [x] run the photo harness on the Read set and compare with v0.3 (DECISIONS.md → v0.4 findings)
- *  [ ] run the harness on v0.5: do r11 and r12 get the same flag in both lengths?
  *  [ ] leave out keyboard keys and screen buttons in Detailed (v0.4 read a laptop keyboard on r06)
  */
 import type { Detail } from '../../shared/schemas.js';
