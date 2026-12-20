@@ -27,6 +27,17 @@ An expert (heuristic) review by Member 2, **not user testing**: no participants 
 
 Problems found and fixed during my own work are included and rated as they were **before** the fix. Member 1's and Member 3's independent evaluations are added to the same table when they are merged (Found by column).
 
+## Member 1 phone observations
+
+These observations come from Member 1’s iPhone smoke checks and a browser recheck of the updated welcome. They cover the flows below. The full independent review, blindfolded swap test, and formal pilot are pending.
+
+| Heuristic | Observation | Follow-up |
+| --- | --- | --- |
+| 5. Error prevention and 9. Error recovery | Covering the rear lens produced a too-dark caption and stopped before the API call. Uncovering it restored capture. | Keep this scenario in the pilot smoke check. |
+| 1. Visibility of system status | Live Short Describe, Detailed Describe, and Read captions appeared on the phone. Speech worked after the phone was taken out of silent mode. | Check feedback with the participant’s phone and browser before the timed tasks. |
+| 1. Visibility of system status (finding 11) | The first tutorial caption was clipped at the top on an iPhone. PR #14 uses a smaller welcome caption and puts the bystander warning below it. The updated layout fit at 320 × 480 and 390 × 640 in browser checks. | Recheck the welcome on the phone. The general long-caption finding remains open. |
+| 1. Visibility of system status (finding 19) | The iPhone produced speech and captions but no vibration. The web vibration API used by Sightline is unavailable in Safari on iPhone. | Test vibration on Android Chrome and record which phone was used. |
+
 ## Findings
 
 | #   | Heuristic | Problem | Where | Severity | Found by (M1/M2/M3) | Fix | Owner | Fixed? |
