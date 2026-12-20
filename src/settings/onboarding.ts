@@ -103,9 +103,10 @@ const SKIP_GESTURE: GestureName = 'swipeDown';
  * every new user hears it once, even if they skip the rest. Same wording as the study's session
  * script: "Please don't point the camera at people's faces."
  */
+export const BYSTANDER_NOTICE = "Please don't point the camera at other people.";
+
 export const PHOTO_NOTICE =
-  'Photos are sent to Google Gemini to be described, and Sightline does not keep them. ' +
-  "Please don't point the camera at other people.";
+  `Photos are sent to Google Gemini to be described, and Sightline does not keep them. ${BYSTANDER_NOTICE}`;
 
 export const WELCOME =
   'Welcome to Sightline. This app describes what your camera sees and reads text aloud. ' +

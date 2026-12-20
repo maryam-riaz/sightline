@@ -72,6 +72,29 @@ body {
   font-size: 42px;
 }
 
+/* The welcome includes the privacy notice and the first gesture in one caption. */
+.surface--tutorial-intro .captions {
+  padding-block: 16px calc(16px + env(safe-area-inset-bottom));
+}
+.surface--tutorial-intro .captions__text {
+  font-size: clamp(1rem, min(4.8vw, 4.2svh), 1.375rem);
+  line-height: 1.25;
+}
+.surface--tutorial-intro .captions--xlarge .captions__text {
+  font-size: clamp(1.0625rem, min(5.3vw, 4.6svh), 1.5rem);
+}
+.captions__note {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+.captions--xlarge .captions__note {
+  font-size: 1rem;
+}
+.theme-contrast .captions__note {
+  color: #ffd400;
+}
+
 .settings {
   width: 100%;
   height: 100%;

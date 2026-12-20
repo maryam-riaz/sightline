@@ -37,7 +37,7 @@ import { bindCueSetting, playCue, startThinking, stopThinking, unlockAudio } fro
 import { bindHapticsSetting, vibrate } from './output/haptics';
 import { createSay } from './output/say';
 import { getLastSpoken, speechSupported, stopSpeaking, unlockSpeech } from './output/speech';
-import { TAP_TO_START, tutorialStatus } from './settings/onboarding';
+import { BYSTANDER_NOTICE, TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { useSettingsMenu } from './settings/useSettingsMenu';
 import { useTutorial } from './settings/useTutorial';
@@ -281,17 +281,31 @@ export default function App() {
     [say],
   );
 
+  const isTutorialIntro =
+    state.screen === 'tutorial' &&
+    tutorial.state.phase === 'running' &&
+    tutorial.state.step === 0;
+  const hasBystanderNotice = isTutorialIntro && state.lastMessage.includes(BYSTANDER_NOTICE);
+  const captionText = hasBystanderNotice
+    ? state.lastMessage.replace(` ${BYSTANDER_NOTICE}`, '')
+    : state.lastMessage;
+
   return (
     <div className={`app ${settings.highContrast ? 'theme-contrast' : ''}`}>
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
-      <div className="surface" {...bind()} data-testid="surface">
+      <div
+        className={isTutorialIntro ? 'surface surface--tutorial-intro' : 'surface'}
+        {...bind()}
+        data-testid="surface"
+      >
         {state.screen === 'settings' ? (
           <SettingsScreen settings={settings} index={settingsMenu.index} />
         ) : (
           (settings.captions || noSpeech) && (
             <Captions
               size={settings.captionSize}
-              text={state.lastMessage}
+              text={captionText}
+              note={hasBystanderNotice ? BYSTANDER_NOTICE : undefined}
               status={
                 (state.screen === 'tutorial'
                   ? tutorialStatus(tutorial.state)

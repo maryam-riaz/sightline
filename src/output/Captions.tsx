@@ -10,10 +10,12 @@ import type { Settings } from '../settings/settings';
 
 export function Captions({
   text,
+  note,
   status,
   size = 'large',
 }: {
   text: string;
+  note?: string;
   status: string;
   size?: Settings['captionSize'];
 }) {
@@ -21,6 +23,7 @@ export function Captions({
     <div className={`captions captions--${size}`} aria-hidden="true">
       <div className="captions__status">{status}</div>
       <div className="captions__text">{text}</div>
+      {note && <p className="captions__note">{note}</p>}
     </div>
   );
 }
