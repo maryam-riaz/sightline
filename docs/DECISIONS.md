@@ -95,7 +95,7 @@ Implemented in `src/output/` and covered by unit tests. Audible speech, cues and
 
 ### Read mode (Member 2, 2026-12-12)
 
-Prompt `read-v0.5` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read.ts`). v0.2, v0.3 and v0.4 were each run once on the 12-photo Read set (`study/prompt-harness/photos/read/`, `--mode read`; findings below). v0.4 moves the length rule to the top of the prompt and adds one worked example for Short. v0.5 has the same prompt text as v0.4 and asks Gemini for `imageIssue` first (see "Read field order"). It has not been run yet.
+Prompt `read-v0.5` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read.ts`). v0.2 to v0.5 were each run once on the 12-photo Read set in both lengths (`study/prompt-harness/photos/read/`, `--mode read`; findings and a summary below). v0.4 moves the length rule to the top of the prompt and adds one worked example for Short. v0.5 has the same prompt text as v0.4 and asks Gemini for `imageIssue` first (see "Read field order"). v0.5 is the current version.
 
 - **Short and Detailed apply to Read** (the same two-finger tap). **Short:** at most 40 words, in a fixed order: name, expiry or best-before date, price, dose / quantity / weight, then warnings and instructions. A label such as "Expiry:" or "Price:" may come before a value, but **the value is copied exactly as printed** ("Expiry: EXP-21 11 27"), never reformatted or interpreted. Batch numbers, manufacturing codes and dates, barcodes, slogans, ingredients and nutrition tables are left out. The app enforces the 40 words too (`capWords()`): it cuts after the last full sentence that fits and says "There is more text." **Detailed:** all readable text in reading order. Since v0.4 the length rule is the first instruction after the task, and Short ends with one example ("Expiry: EXP-21 11 27. Price: Rs. 99. [more]"). That example uses the values printed on harness photo r02, so r02 alone can't show that Short picks the right facts.
 - **Line breaks are pauses:** the AI often writes one printed line per line. The app turns each line break into a full stop (none is added after a line that already ends with punctuation), so lines are not spoken as one run-on sentence. Several "..." in a row are spoken as one.
@@ -103,7 +103,7 @@ Prompt `read-v0.5` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read
 - **Unsure → "I think it says: …".** The AI is told to read only what is visible (never what it knows about the product or brand), to copy letters and digits exactly, to copy prices, dates, phone numbers, weights and doses digit by digit, to write "..." for anything it can't read, and never to complete a cut-off or unclear word or number. Anything unclear, cut off or "..." means confidence "low". The app also hedges when the text shows "..." or `[cut off]`, even if the AI claims to be sure. Cut-off text adds "Part of the text is cut off. Try moving the phone back."
 - **Photo quality is judged from the photo alone**, the same way for Short and Detailed. Since 2026-12-13 Read also asks Gemini for `imageIssue` first (see the next point), so the model decides about the photo before it writes the text.
 - **Server and model (Member 1's files):** the server drops any objects in Read replies (`api/describe.ts`; logged as `droppedObjects`), and Read calls Gemini with temperature 0 (`api/_lib/gemini.ts`); Describe is unchanged.
-- **Read field order (`api/_lib/gemini.ts`, flagged for Member 1's review, 2026-12-13; prompt version `read-v0.5`):** Gemini writes the reply fields in the order of the JSON schema it is given, and `ModelOutputSchema` puts `imageIssue` last, after `text`. For Read only, gemini.ts now sends the same schema reordered to `imageIssue, summary, objects, text, confidence` (plus Gemini's `propertyOrdering` key). The fields, types and zod validation are unchanged, and so is the server's reply (`shared/schemas.ts` is untouched). Describe keeps the original order. Not yet tested against the real API: the next Read harness run should show whether r11 and r12 get the same flag in both lengths.
+- **Read field order (`api/_lib/gemini.ts`, flagged for Member 1's review, 2026-12-13; prompt version `read-v0.5`):** Gemini writes the reply fields in the order of the JSON schema it is given, and `ModelOutputSchema` puts `imageIssue` last, after `text`. For Read only, gemini.ts now sends the same schema reordered to `imageIssue, summary, objects, text, confidence` (plus Gemini's `propertyOrdering` key). The fields, types and zod validation are unchanged, and so is the server's reply (`shared/schemas.ts` is untouched). Describe keeps the original order. Result (v0.5 run): every photo now gets the same flag in Short and Detailed (r11 too dark and r12 blurry in both lengths; before v0.5 the flag differed on r11 or r12 in every run).
 - **Dark or blurry photo:** the text that could be read, hedged, then the caution, as in Describe mode. Advice alone only when no text could be read (the photo's own advice if it had a problem, else "I don't see any text. Try moving closer."). Advice alone plays the error cue; text with a caution plays the success cue.
 - **Markers, not new fields:** the AI writes `[cut off]` where text runs off the photo and ends a short reply with `[more]` when it left text out, so the shared reply format is unchanged. `parseReadText()` removes them in any spelling (`[Cut-off]`, `(more text)`, …) and never speaks a bracket. The harness counts how often each marker appears and in which spelling. If the model proves unreliable, move them into two optional schema fields (a team change).
 - **v0.2 findings** (12 photos × 2 lengths, one run, 2026-12-12; text checked by hand against the photos):
@@ -117,7 +117,7 @@ Prompt `read-v0.5` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read
   - 24/24 replies were valid. The server log showed the model returned no objects at all (`droppedObjects` 0 in all 24).
   - r07 used `[cut off]` in both lengths and completed nothing ("Kno... [cut off]").
   - Short still copied labels from top to bottom: r06 142 words (the app speaks 31), r01 started with "FULL MEAL Rs. 99", and r02 still put the manufacturing and batch codes before the expiry date.
-  - The dark/blurry flag still differed between lengths (r11: Short none, Detailed too dark; r12: Short blurry, Detailed none). Read now asks for `imageIssue` before `text` (see "Read field order" above).
+  - The dark/blurry flag still differed between lengths (r11: Short none, Detailed too dark; r12: Short blurry, Detailed none). Fixed in v0.5 (see "Read field order" above).
   - r11 Detailed gave "Rs. 90/=" (the packet says Rs. 99), now with low confidence and too dark, so the app hedges it. r08 Detailed started with "Maggi Atta Noodles" on a Knorr pack (low confidence).
   - Slower: 7 of 24 replies took more than the app's 6 s timeout (Detailed p90 13.8 s, against 2.9 s for v0.2). The slow replies were neither long nor repeating, and almost all the time was inside the Gemini call.
 - **v0.4 findings** (same set, one run, 2026-12-12/13; not yet checked by hand):
@@ -127,7 +127,45 @@ Prompt `read-v0.5` (`api/_lib/prompts.read.ts`) and wording (`src/ai/format.read
   - r07: Detailed "Knor [cut off]" is right, but Short wrote "Knorr [cut off]" (completed; low confidence, so hedged).
   - r11: still too dark only in Detailed, where the price was "Rs. 70/-" (a different wrong guess in every run: 35, 90, 70; the packet says 99), hedged. r12: no flag in either length, so the lengths agree, but neither notices the blur.
   - r06 Detailed also read the laptop's keyboard keys ("4 $ 5 % 6 & …").
+- **v0.5 findings** (same set; Short on 2026-12-18, with r05 and r08 rerun on 2026-12-20 after Gemini returned 503 errors for them; Detailed run in full on 2026-12-20; not yet checked by hand):
+  - 24/24 valid. No reply has objects, but the server removes them in Read, so only the server log (`droppedObjects`) would show whether the model still sends any.
+  - The dark/blurry flag now matches in both lengths on all 12 photos: r11 too dark, r12 blurry, r10 no text found, the rest none.
+  - r11 Detailed read the price right for the first time ("Rs. 99/-"; earlier runs said 35, 90 and 70), with low confidence and too dark, so the app hedges it. r11 Short left the price out ("FULL MEAL Knorr Chatt Patta [more]").
+  - r07: nothing completed in either length (Short "Kno... [cut off]", Detailed "Knor [cut off]"), both with low confidence.
+  - Short: all 12 within 40 words (longest 27, r06; it was 142 in v0.3 and 48 in v0.4). r01 now starts with the name ("Knorr Chatt Patta. FULL MEAL. Rs. 99."). r08 leads with the expiry date and leaves out the manufacturing codes ("Expiry: EXP-21 11 [cut off]. [more]"), so the order rule works on a photo other than the prompt's example. r02 still copies the example word for word.
+  - Detailed: r06 did not read the keyboard keys this time (the prompt says nothing about them, so this may not last), and r08 no longer names Maggi. r09 has a phrase to check against the photo ("from base underground water sources"), with low confidence, so it is hedged.
 - **Study impact:** the Read task now differs between the Short and Detailed conditions. Short gives the key facts in about 40 words; Detailed reads the whole label (about 200 words on a busy one). `study/analysis/README.md` still says Read behaves the same in both conditions (Member 1 to update), and the Read task timings now depend on the condition.
+
+#### Read prompt v0.2 to v0.5: summary and latency (2026-12-20)
+
+One run per version on the same 12 photos in both lengths (24 replies per run).
+
+| Check                                           | v0.2                  | v0.3           | v0.4                      | v0.5           |
+| ----------------------------------------------- | --------------------- | -------------- | ------------------------- | -------------- |
+| Valid replies                                   | 15/24 (9 had objects) | 24/24          | 23/24 (1 lost to standby) | 24/24          |
+| r07: cut-off name                               | completed, sure       | not completed  | Short completed, hedged   | not completed  |
+| r11 Detailed price (packet says Rs. 99)         | Rs. 35, sure          | Rs. 90, hedged | Rs. 70, hedged            | Rs. 99, hedged |
+| Same dark/blurry flag in both lengths           | no (r11, r12)         | no (r11, r12)  | no (r11)                  | yes, all 12    |
+| Longest Short                                   | 139 words             | 142 words      | 48 words                  | 27 words       |
+| Short leads with name or expiry (r01, r02, r08) | no                    | no             | r02 only (the example)    | yes            |
+
+**What each version fixed:**
+
+- **v0.3:** read only what is visible; copy prices, dates, numbers and doses digit by digit; write "..." for anything unreadable; never complete a cut-off word (with a `[cut off]` example); `objects` always empty; Short at most 40 words in a fixed order. Temperature 0 for Read, and the server drops objects. The app caps Short at 40 words and hedges on "..." or `[cut off]`.
+- **v0.4:** the length rule moved to the top, with one worked example for Short. The app speaks line breaks as pauses and merges repeated "...".
+- **v0.5:** same prompt text; Gemini writes `imageIssue` before `text`.
+
+**Latency of v0.5** (whole request, as timed by the harness):
+
+- **Detailed** (2026-12-20): median 2.1 s, p90 3.2 s, max 3.6 s. None over the app's 6 s timeout, and the median is under the 3 s target.
+- **Short:** the 2026-12-18 timings are not reliable. Gemini was overloaded that evening (the two 503 errors above), and 5 of 12 Short replies took over 6 s (median 5.9 s, p90 13.0 s, max 24.4 s), almost all of it inside the Gemini call. The two Short reruns on 2026-12-20 took 3.0 s and 2.5 s, and v0.4 Short, with the same prompt text and temperature, had a median of 1.9 s. A Short-only rerun (`--mode read --detail short`, 12 requests) would give a clean number before the pilot.
+
+**Still open:**
+
+- Only v0.2 was checked by hand against the photos. From v0.3 on, the "Text correct?" column in the results is empty, so the accuracy figures above are v0.2's. A hand check of the 24 v0.5 replies needs no requests. Check also r11 Detailed "SINCE 1838" (v0.2 invented these digits on r07) and the r09 phrase above.
+- One run per version, and Gemini's speed changed from day to day, so the differences between versions are indications, not measurements.
+- r02 can't show that Short picks the right facts, because it matches the prompt's example. r08 is the evidence for the order rule.
+- Keyboard keys and screen buttons in Detailed (TODO in `prompts.read.ts`) are not handled by the prompt yet.
 
 ## AI
 
