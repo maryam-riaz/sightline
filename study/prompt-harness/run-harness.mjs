@@ -2,11 +2,15 @@
 // Run every photo in a folder through /api/describe and record the results.
 //
 // Usage (from the project root):
-//   node study/prompt-harness/run-harness.mjs <base-url> [photos-dir] [--mode describe|read] [--detail short|detailed|both] [--version v0.2]
+//   node study/prompt-harness/run-harness.mjs <base-url> [photos-dir] [--mode describe|read] [--detail short|detailed|both] [--photos r03,r05] [--version v0.2]
 //
 // Example:
 //   node study/prompt-harness/run-harness.mjs https://sightline-steel-eight.vercel.app
 //   node study/prompt-harness/run-harness.mjs http://127.0.0.1:3000 --mode read --detail both
+//
+// --photos r03,r05 (Member 2): only these photos, to finish a run that stopped part way without repeating
+// the requests that worked. A photo is named in full ("r03-medicine-box.jpeg") or by its start up to the
+// first "-" ("r03"). Results get "_some-photos" in their file name. Only Detailed: --detail detailed.
 //
 // --mode read (Member 2): photos come from study/prompt-harness/photos/read/ by default, results are saved
 // as results/read-<version>_<detail>_<time>, and the table shows what the text is on, the text, its word
@@ -42,11 +46,12 @@ const detailArg = flag('detail', 'short');
 const mode = flag('mode', 'describe');
 const runs = Math.max(1, Number(flag('runs', '1')) || 1); // repeat the whole photo set; times are pooled
 let version = flag('version', null);
+const photosArg = flag('photos', null);
 const defaultPhotos = mode === 'read' ? 'study/prompt-harness/photos/read' : 'study/prompt-harness/photos';
 const [baseUrl, photosDir = defaultPhotos] = args;
 
 if (!baseUrl || !['short', 'detailed', 'both'].includes(detailArg) || !['describe', 'read'].includes(mode)) {
-  console.error('Usage: node run-harness.mjs <base-url> [photos-dir] [--mode describe|read] [--detail short|detailed|both] [--runs 3] [--version v0.2]');
+  console.error('Usage: node run-harness.mjs <base-url> [photos-dir] [--mode describe|read] [--detail short|detailed|both] [--photos r03,r05] [--runs 3] [--version v0.2]');
   process.exit(1);
 }
 const details = detailArg === 'both' ? ['short', 'detailed'] : [detailArg];
@@ -67,9 +72,21 @@ if (!version) {
 }
 
 // ---------- photos ----------
-const files = (await readdir(photosDir))
+const allFiles = (await readdir(photosDir))
   .filter((f) => ['.jpg', '.jpeg'].includes(extname(f).toLowerCase()))
   .sort();
+// --photos: a full name, the name without its extension, or its start up to "-" or "_" ("r03").
+const picks = photosArg ? photosArg.split(',').map((p) => p.trim().toLowerCase()).filter(Boolean) : null;
+const isPick = (file, pick) => {
+  const name = file.toLowerCase();
+  return name === pick || name.slice(0, -extname(name).length) === pick || name.startsWith(`${pick}-`) || name.startsWith(`${pick}_`);
+};
+const unknownPicks = picks ? picks.filter((p) => !allFiles.some((f) => isPick(f, p))) : [];
+if (unknownPicks.length > 0) {
+  console.error(`--photos: no photo matches ${unknownPicks.join(', ')} in ${photosDir}.\nPhotos there: ${allFiles.join(', ')}`);
+  process.exit(1);
+}
+const files = picks ? allFiles.filter((f) => picks.some((p) => isPick(f, p))) : allFiles;
 if (files.length === 0) {
   console.error(`No .jpg files found in ${photosDir}`);
   process.exit(1);
@@ -200,7 +217,7 @@ async function describe(image, detail) {
 // ---------- run ----------
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 await mkdir('study/prompt-harness/results', { recursive: true });
-console.log(`Prompt ${mode}-${version} | ${files.length} photos | detail: ${details.join(', ')} | runs: ${runs} | ${baseUrl}\n`);
+console.log(`Prompt ${mode}-${version} | ${files.length} photos${picks ? ` (--photos: ${files.join(', ')})` : ''} | detail: ${details.join(', ')} | runs: ${runs} | ${baseUrl}\n`);
 
 for (const detail of details) {
   const rows = [];
@@ -272,6 +289,7 @@ for (const detail of details) {
     p90ClientMs: percentile(clientTimes, 90),
     medianModelMs: median(modelTimes),
     targetMet: med != null && med < TARGET_MEDIAN_MS,
+    onlyPhotos: picks ? files : null, // --photos: this file covers only these photos
   };
   console.log(`\n[${detail}] valid ${summary.valid}/${summary.photos} | median ${med} ms (model ${summary.medianModelMs} ms) | p90 ${summary.p90ClientMs} ms${runs > 1 ? ` | per-run medians ${perRunMedians.join(', ')} ms` : ''} | target < ${TARGET_MEDIAN_MS} ms: ${summary.targetMet ? 'MET' : 'NOT MET'}\n`);
 
@@ -294,7 +312,7 @@ for (const detail of details) {
   }
 
   const prefix = mode === 'read' ? 'read-' : '';
-  const base = `study/prompt-harness/results/${prefix}${runVersion}_${detail}_${stamp}`;
+  const base = `study/prompt-harness/results/${prefix}${runVersion}_${detail}_${stamp}${picks ? '_some-photos' : ''}`;
   await writeFile(`${base}.json`, JSON.stringify({ summary, rows }, null, 2));
 
   // Markdown table you can paste into the harness README. Fill in the last column by hand.
@@ -328,6 +346,7 @@ for (const detail of details) {
     `## Prompt ${prefix}${runVersion}, ${detail} (${summary.when.slice(0, 10)})`,
     '',
     `Valid ${summary.valid}/${summary.photos}. Median ${med} ms (model ${summary.medianModelMs} ms), p90 ${summary.p90ClientMs} ms. Runs: ${runs}${runs > 1 ? ` (per-run medians: ${perRunMedians.join(', ')} ms; table below = run 1)` : ''}.`,
+    ...(picks ? ['', `Only the photos chosen with --photos: ${files.join(', ')}. Combine with the earlier results file of this run.`] : []),
     ...(markerLine ? ['', markerLine] : []),
     '',
     ...table,

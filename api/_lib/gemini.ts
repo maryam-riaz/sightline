@@ -51,7 +51,7 @@ const MODEL_JSON_SCHEMA = z.toJSONSchema(ModelOutputSchema) as Record<string, un
 delete MODEL_JSON_SCHEMA.$schema;
 
 /**
- * Read mode (Member 2, after read-v0.4): the same schema with imageIssue first, because Gemini writes
+ * Read mode (Member 2, read-v0.5): the same schema with imageIssue first, because Gemini writes
  * the fields in the schema's order. The photo's quality is then judged before the text is read, not
  * after it (v0.2 to v0.4 flagged dark or blurry in one length but not the other for the same photo).
  * Only the order changes: the same fields, types and validation, and the same server reply.

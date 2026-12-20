@@ -65,7 +65,7 @@ describe('callGemini', () => {
     expect(generateContent.mock.calls[1]?.[0].config).not.toHaveProperty('temperature');
   });
 
-  // Member 2, after read-v0.4: in Read the photo is judged (imageIssue) before the text is read.
+  // Member 2, read-v0.5: in Read the photo is judged (imageIssue) before the text is read.
   it('asks for imageIssue first in read mode only; same fields, same reply', async () => {
     const READ_ORDER = ['imageIssue', 'summary', 'objects', 'text', 'confidence'];
     // The model answers in the read order...
