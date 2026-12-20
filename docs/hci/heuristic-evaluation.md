@@ -117,12 +117,69 @@ By heuristic: visibility of system status (1) has the most findings (5: one fixe
 
 ## Accessibility audit (Member 3)
 
-| Check                                           | Pass/Fail | Notes |
-| ----------------------------------------------- | --------- | ----- |
-| Text contrast ≥ 4.5:1 (captions)                |           |       |
-| Touch target ≥ 44×44 px (whole screen)          |           |       |
-| No time limits the user can't control           |           |       |
-| Every status change is announced (speech/sound) |           |       |
-| Works without sound (vibration + captions)      |           |       |
-| Works without sight (speech + sound)            |           |       |
-| Speech rate adjustable                          |           |       |
+A review of the current code against WCAG 2.2 Level A and AA, **not user testing**. Sources: `src/styles.css`, `index.html`, `public/manifest.webmanifest`, the gesture code in `src/input/`, the output code in `src/output/`, the settings and tutorial in `src/settings/`, and `src/App.tsx`. Contrast ratios were calculated with the WCAG relative-luminance formula from the colours in `styles.css`. The worst case assumes a white scene behind the camera preview (35% opacity) under the caption box (80% black), which gives a background of #121212. Nothing here has yet been measured on a phone or checked with disabled users. Result: Pass, Partial or Fail; issue numbers refer to the findings table above.
+
+### The team's checks
+
+| Check | Result | Evidence | Where |
+| --- | --- | --- | --- |
+| Text contrast ≥ 4.5:1 (captions) | Pass | White caption text at least 18.8:1, yellow (#ffd400, high contrast) at least 13.1:1, in the worst case above. Status line (white at 80% opacity) 12.1:1. Settings: white 21:1, yellow 14.7:1, header and hint 13.1:1 | `src/styles.css` (`.camera`, `.captions`, `.settings`) |
+| Touch target ≥ 44×44 px (whole screen) | Pass | The gesture surface covers the whole screen (`inset: 0`), and no action depends on where the finger lands. The only buttons are on the study operator's bar: 36 px tall, operator only, above WCAG's 24 px minimum | `src/styles.css` (`.surface`, `.study-bar button`), `src/input/gestures.ts` |
+| No time limits the user can't control | Partial | The hold time is adjustable (0.4–1.5 s), and single-tap mode removes the 0.5 s double-tap interval. Fixed: a tap must end within 0.4 s and a swipe within 1.2 s, and a press between 0.4 s and the hold time is not recognised. There is no limit on listening: the last message can be repeated at any time | `src/input/gestureRecognizer.ts`, `src/settings/settingsMenu.ts` |
+| Every status change is announced (speech/sound) | Partial | Mode, length, settings, capture, answer and every error are spoken and marked by a cue and a vibration. Silent: the first launch (issue 12), unrecognised gestures and stray taps (issue 14), and, with sound cues off, the wait for an answer (Task 3 in `task-analysis.md`) | `src/App.tsx`, `src/input/gestures.ts`, `src/output/cues.ts` |
+| Works without sound (vibration + captions) | Partial | Every spoken sentence is captioned (on by default, and forced on when the browser can't speak), and every cue has a vibration pattern on Android. But there is no vibration on iPhone (issue 19), long captions are cut off at the top (issue 11), and nothing vibrates while waiting for an answer | `src/output/Captions.tsx`, `src/output/haptics.ts`, `src/styles.css` |
+| Works without sight (speech + sound) | Partial | All output is spoken, and all input is whole-screen gestures. But TalkBack must be off (issue 13), the first launch is silent and hidden from screen readers (issue 12), and the gestures are taught only in the tutorial (issue 14) | `src/App.tsx`, `src/settings/onboarding.ts` |
+| Speech rate adjustable | Pass | Six rates from 0.8 to 2 (default 1.1), saved and used from the very next sentence, the confirmation included. Values only step upwards, so slowing down passes the faster rates first (Task 3) | `src/settings/settingsMenu.ts`, `src/settings/useSettingsMenu.ts` |
+
+### WCAG 2.2 checklist (A and AA)
+
+Results agree with Member 2's WCAG points above, which are repeated here so the checklist is complete.
+
+| Criterion | Level | Result | Evidence | Where |
+| --- | --- | --- | --- | --- |
+| 1.1.1 Non-text content | A | Pass | No informative images or icons. The camera preview is `aria-hidden` and only helps with aiming | `src/App.tsx` |
+| 1.3.1 Info and relationships | A | Fail (accepted) | The settings list and the captions are `aria-hidden`, so their structure isn't exposed to assistive technology; the app speaks it instead (same trade-off as 4.1.2) | `src/settings/SettingsScreen.tsx`, `src/output/Captions.tsx` |
+| 1.3.3 Sensory characteristics | A | Pass | Instructions never rely on position or shape ("double tap anywhere") | `src/settings/onboarding.ts`, `src/settings/settingsMenu.ts` |
+| 1.3.4 Orientation | AA | Partial | In the browser the page works in either orientation. Installed as an app, the manifest locks it to portrait, which isn't essential for taking a photo | `public/manifest.webmanifest` |
+| 1.4.1 Use of colour | A | Pass | Colour carries no meaning on its own: the current settings option also has a border and large text, and high contrast only changes the text colour | `src/styles.css` |
+| 1.4.2 Audio control | A | Pass | Swipe down stops speech. Cues are under 300 ms and can be turned off | `src/output/speech.ts`, `src/output/cues.ts` |
+| 1.4.3 Contrast (minimum) | AA | Pass | See the first check: at least 12.1:1 for all text | `src/styles.css` |
+| 1.4.4 Resize text | AA | Fail | `user-scalable=no` blocks pinch zoom. The two caption sizes (30 and 42 px) are a 140% step, not 200%, and long captions are cut off (issue 11) | `index.html`, `src/styles.css` |
+| 1.4.10 Reflow | AA | Fail | `.app` is fixed with `overflow: hidden`, so caption text taller than the screen runs off the top (issue 11). The settings list can't be scrolled by touch, but the current option is always shown in full at the top | `src/styles.css` |
+| 1.4.11 Non-text contrast | AA | Pass | The current option's 3 px border is white (21:1) or yellow (14.7:1) on black | `src/styles.css` |
+| 2.1.1 Keyboard | A | Fail | Gestures only; `keydown` just unlocks audio (issue 18) | `src/input/gestureRecognizer.ts` |
+| 2.2.1 Timing adjustable | A | Partial | See the third check: hold time and single-tap mode are adjustable; the tap, double-tap and swipe timings are fixed | `src/input/gestureRecognizer.ts` |
+| 2.2.2 Pause, stop, hide | A | Partial | The live camera preview moves all the time and can't be hidden. It helps with aiming, so it may count as essential. The thinking tick stops by itself | `src/styles.css` (`.camera`), `src/output/cues.ts` |
+| 2.3.1 Three flashes or below threshold | A | Pass | No animation or flashing in the app's own content | `src/styles.css` |
+| 2.4.2 Page titled | A | Pass | `<title>Sightline</title>` | `index.html` |
+| 2.5.1 Pointer gestures | A | Fail | Mode switch and stop need a swipe; no single-pointer alternative (issue 18) | `src/input/gestures.ts` |
+| 2.5.2 Pointer cancellation | A | Pass | Taps, double-taps and swipes act when the finger lifts. A long press acts during the hold, but it only repeats the last message, and sliding more than 30 px cancels it | `src/input/gestureRecognizer.ts` |
+| 2.5.4 Motion actuation | A | Pass | No shake or tilt input | `src/input/` |
+| 2.5.7 Dragging movements | AA | Pass | No drag and drop. Swipes are path-based gestures, covered by 2.5.1 | `src/input/gestureRecognizer.ts` |
+| 2.5.8 Target size (minimum) | AA | Pass | The whole screen is the target. Study-bar buttons are 36 px tall and for the operator only | `src/styles.css` |
+| 3.1.1 Language of page | A | Pass | `<html lang="en">`, and speech uses the phone's best English voice | `index.html`, `src/output/speech.ts` |
+| 3.2.4 Consistent identification | AA | Partial | Gestures mean the same kind of thing on every screen (swipe left or right moves, double-tap acts, press and hold repeats). But swipe down stops speech on the main screen, closes settings and skips the whole tutorial (issue 15) | `src/input/gestures.ts`, `src/settings/onboarding.ts` |
+| 3.2.6 Consistent help | A | Pass, weak | Help (replay tutorial) is always in the same place in settings, but hard to reach (issue 14) | `src/settings/settingsMenu.ts` |
+| 3.3.1 Error identification | A | Pass | Every error code and photo problem has its own spoken sentence | `src/ai/format.common.ts`, `src/ai/format.read.ts` |
+| 3.3.3 Error suggestion | AA | Pass | Each sentence names an action: "Try turning on a light", "Hold the phone still", "Try moving closer", "Please try again" | `src/ai/format.common.ts` |
+| 4.1.2 Name, role, value | A | Fail (accepted) | With a screen reader on, the app exposes nothing: captions are `aria-hidden` (issue 13) | `src/output/Captions.tsx` |
+| 4.1.3 Status messages | AA | Fail (accepted) | Status is spoken by the app and captioned, not exposed through `aria-live` | `src/output/say.ts` |
+
+Not applicable: 1.2 (no audio or video content), 1.3.5, 3.3.2 and 3.3.7 (no form fields), 3.3.8 (no login), 1.4.13 (no hover content), 2.4.1, 2.4.3, 2.4.7 and 2.4.11 (one screen, with no controls for the user to focus; the study bar is for the operator), 3.2.1 and 3.2.2 (no focus or input changes). Not checked: 1.4.12 text spacing.
+
+### Summary of the audit
+
+| Result | Criteria | Count |
+| --- | --- | --- |
+| Pass | 1.1.1, 1.3.3, 1.4.1, 1.4.2, 1.4.3, 1.4.11, 2.3.1, 2.4.2, 2.5.2, 2.5.4, 2.5.7, 2.5.8, 3.1.1, 3.2.6 (weak), 3.3.1, 3.3.3 | 16 |
+| Partial | 1.3.4, 2.2.1, 2.2.2, 3.2.4 | 4 |
+| Fail | 1.3.1, 1.4.4, 1.4.10, 2.1.1, 2.5.1, 4.1.2, 4.1.3 (three accepted by design: 1.3.1, 4.1.2, 4.1.3) | 7 |
+
+The visual checks pass: contrast, target size, colour and flashing. The failures are of two kinds. Three come from the decision to speak for the app instead of exposing it to a screen reader (`DECISIONS.md` → Product) and are accepted. Four can be fixed: captions and zoom (1.4.4, 1.4.10; issue 11) and a keyboard or single-pointer alternative (2.1.1, 2.5.1; issue 18). Of the team's seven checks, three pass and four are partial; the gaps are the silent moments and the channels missing on some phones.
+
+### Top fixes (Member 3)
+
+1. **Captions that keep up** (1.4.4, 1.4.10; issue 11): caption the sentence being spoken, or keep the newest text in view.
+2. **A waiting signal without sound** (checks 4 and 5): a light vibration while waiting for an answer, at least when sound cues are off.
+3. **Keyboard shortcuts** (2.1.1, 2.5.1; issue 18): Space to capture, arrows for the mode, Esc to stop, R to repeat.
+4. **Drop the portrait lock** (1.3.4): remove `"orientation": "portrait"` from the manifest.

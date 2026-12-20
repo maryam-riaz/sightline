@@ -88,25 +88,23 @@ The primary user is a fully blind adult, which forces an audio-first design. Fou
 
 ### 3.2 Personas
 
-Each member was assigned one persona: a fully blind adult (Member 1), a low-vision older adult reading labels (Member 2) and a user with a motor impairment or hearing loss (Member 3). Only Persona 2 is complete in docs/hci/personas.md; Persona 1 is drafted but not merged and Persona 3 has only its heading, so their groups are covered through Table 1. Persona 2 (Table 2) is a proto-persona built from the team's assumptions, the proposal and published accessibility knowledge rather than interviews, and still needs checking with low-vision users.
+docs/hci/personas.md has one persona for each member's area (Table 2); motor impairments are covered through Table 1. All three are proto-personas with fictional quotes, built from the team's assumptions, the proposal and published accessibility knowledge rather than interviews, and still need checking with disabled users.
 
-**Table 2.** Persona 2: Shahnaz Qureshi
+**Table 2.** Personas
 
-| Attribute | Description |
-| --- | --- |
-| Profile | 66, retired science teacher in Lahore; alone on weekday mornings; manages her own blood-pressure and diabetes tablets |
-| Vision and abilities | Advanced glaucoma: sees light and large shapes but cannot read print, even with a magnifier; good hearing; slow with new gestures |
-| Technology | Android phone; TalkBack user for two years |
-| Current tools | Family reads labels in the evening; Be My Eyes; a reading app |
-| Frustrations | Waiting for family; showing her home to a stranger; listening through batch numbers to catch the date; not knowing if she aimed right or a number was read correctly |
-| Goals | Check expiry dates and doses alone; know when an answer might be wrong |
-| Quote (fictional) | "I don't need the whole packet read to me. I need the date, and I need to know when the phone isn't sure." |
+| Persona | Abilities | Needs and frustrations | Design response |
+| --- | --- | --- | --- |
+| 1. Hamza Siddiqui, 31, bank call-centre officer | Blind from birth; daily TalkBack user | Find moved things alone; told what is there but not where | Clock direction and distance for each object; three objects in Short |
+| 2. Shahnaz Qureshi, 66, retired teacher | Advanced glaucoma; TalkBack user | Expiry dates and doses alone; long readouts; unsure numbers | Key facts first; hedged wording; darkness check; photo notice |
+| 3. Farhan Malik, 44, accounts clerk | Usher syndrome type 2: hearing aids, tunnel vision | Fast speech; beeps he cannot hear; dim rooms | Captions in two sizes; vibration; slower speech; cues can be turned off |
 
-In her scenario, a biscuit packet gives the expiry date and price, a tablet box in a dim corner brings the too-dark advice, and a cut-off date is hedged until she moves the box back. The persona led to Short readings with key facts first, hedged wording with recovery instructions, the on-device darkness check and the spoken photo notice.
+Each scenario includes a failure and its recovery: a dark meeting room for Hamza, a cut-off date for Shahnaz, and a silent wait for an answer after Farhan turns sound cues off.
 
 ### 3.3 Core tasks
 
-The two core tasks, which are also the tasks of the planned user study, are **finding an object** (a mug or a stapler among four other objects, Describe mode) and **reading a label** (the expiry date on a medicine box or snack pack, Read mode); changing a setting is a supporting task. Of the three assigned hierarchical task analyses (HTA), only the label-reading one is in the repository; the find task (Member 1) and changing a setting (Member 3) are not yet written.
+The two core tasks, which are also the tasks of the planned user study, are **finding an object** (a mug or a stapler among four other objects, Describe mode) and **reading a label** (the expiry date on a medicine box or snack pack, Read mode); changing a setting is a supporting task. Each has a hierarchical task analysis (HTA) in docs/hci/task-analysis.md; Section 3.4 summarises the label-reading one.
+
+The Describe analysis found that clock positions describe the photo rather than a real clock face (2 o'clock is the photo's edge, about 35° to the right) and that Short can leave the target out without saying so. The settings analysis (speech rate to 0.8 and sound cues off: ten gestures, each answered in speech) found that values only step upwards, so slowing down passes the faster rates, and that with cues off nothing marks the wait for an answer.
 
 ### 3.4 Task analysis: reading the expiry date on a food packet
 
@@ -392,7 +390,7 @@ Member 2 checked the WCAG 2.2 criteria most relevant to a non-visual interface [
 | 4.1.2 Name, role, value | A | Fail (accepted) | With a screen reader on, the app exposes nothing |
 | 4.1.3 Status messages | AA | Fail (accepted) | Status is spoken and captioned, not exposed through aria-live |
 
-In Member 1's phone smoke test the tutorial and live captions worked in both modes and the covered-lens check stopped before the API call; Member 2 heard and felt speech, cues and vibration on an Android phone. No iPhone check is recorded, the caption overflow still needs a phone check, and Member 3's accessibility audit checklist is not yet filled in.
+In Member 1's phone smoke test the tutorial and live captions worked in both modes and the covered-lens check stopped before the API call; Member 2 heard and felt speech, cues and vibration on an Android phone. No iPhone check is recorded, and the caption overflow still needs a phone check. Member 3's audit in docs/hci/heuristic-evaluation.md covers 27 WCAG 2.2 A and AA criteria: 16 pass, including contrast (at least 12.1:1 for all text) and target size; 4 are partial (the installed app's portrait lock, the camera preview, swipe down's three meanings and fixed gesture timings); and 7 fail, those in Table 14 plus 1.3.1, accepted like 4.1.2.
 
 ### 8.4 User study: prepared, not run
 
@@ -406,14 +404,14 @@ The kit in the study folder is ready for a pilot: a within-subjects comparison o
 - **Logging.** Logs carry codes, lengths, counts and timings only, never images, keys or read-out text; Sentry has no replay or screenshots and needs a DSN.
 - **Participants.** The planned study is voluntary and limited to adults, who stay seated with a spotter and can stop at any time; data is kept under a participant number, never with names, and deleted when the course ends or on request.
 - **Harm from wrong answers.** A confidently wrong expiry date or dose could cause harm, so invented text was rated catastrophic and unsure readings are hedged; Sightline is not a safety or navigation aid.
-- **Representation.** A proto-persona and sighted participants do not replace involving blind and low-vision people (future work, item 1).
+- **Representation.** Proto-personas and sighted participants do not replace involving blind and low-vision people (future work, item 1).
 
 ## 10. Limitations and Future Work
 
 ### 10.1 Limitations
 
 - **No user study:** usability claims rest on expert review, task analysis and technical tests.
-- **Representativeness:** one of three personas and task analyses is written, and it is unvalidated; participants are sighted; one member did both reviews.
+- **Representativeness:** the three personas and task analyses rest on assumptions and are unvalidated; participants are sighted; the heuristic evaluation had one evaluator.
 - **Technical evidence:** one harness run per Read version, v0.3 to v0.5 not checked by hand, variable Gemini speed, and image-check thresholds based on 24 photos.
 - **Latency and interface:** a quarter to a third of Describe requests exceeded 6 s, and 11 heuristic findings remain open.
 - **Scope and operations:** indoor use and English only, a network connection for every answer, Sentry untested with a DSN, and cues not tuned with users.
