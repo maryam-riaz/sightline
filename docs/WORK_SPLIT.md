@@ -9,7 +9,7 @@
 | Area                 | Done                                                                                    | Next                                                                                                        |
 | -------------------- | --------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | **M1 Describe** | [PR #8](https://github.com/maryam-riaz/sightline/pull/8) merged the Gemini backend, Describe v0.2, response wording, image check, and photo harness. Verified camera recovery and both live Describe captions on a phone. Built and tested the study analysis with synthetic sessions. | Verify the pilot deployment and real exports. Tune cues with Member 2 once audio is available. |
-| **M2 Read** | Live Read captions verified on a phone during Member 1's smoke test. Since 2026-12-12: real speech, sound cues and haptics; Read prompt `read-v0.5` with Short and Detailed in Read mode and "I think it says" wording. The last Read harness run (2026-12-20) gave valid replies for all 12 photos in both lengths (`DECISIONS.md` → Read mode). | Verify audio on a phone. Check the v0.5 Read text by hand. 1 retry on network/5xx, Sentry test error, cue tuning with Member 1. |
+| **M2 Read** | Live Read captions verified on a phone during Member 1's smoke test. Since 2026-12-12: real speech, sound cues and haptics; Read prompt `read-v0.5` with Short and Detailed in Read mode and "I think it says" wording. The last Read harness run (2026-12-20) gave valid replies for all 12 photos in both lengths (`DECISIONS.md` → Read mode). Speech, cues and vibration heard and felt on an Android phone. One automatic retry on network/5xx; Sentry test button (safe without a DSN). | Check the v0.5 Read text by hand. Send a Sentry test error once there is a DSN. Cue tuning with Member 1. |
 | **M3 Accessibility** | Camera, gestures, settings, tutorial, and study logging are on `main`. The tutorial was checked on a phone using captions. The study kit merged in [PR #9](https://github.com/maryam-riaz/sightline/pull/9). | Lead the pilot and verify the participant protocol and exports with Member 1. |
 | **Repo**             | CI, PR template, shared-changes log in `DECISIONS.md`                                   | Protect `main` (PR + 1 review + CI)                                                                         |
 
@@ -104,13 +104,13 @@ One person types, the other two review and suggest; swap at each session. Everyo
 | ------------------------------ | ------------ | ------------ | ------------------------------------------------------------------------------------------- |
 | 1. ✅ Camera capture + resize  | **Member 3** | Members 1, 2 | `/dev.html` → _capture frame_ returns a real ~768 px JPEG on a phone                        |
 | 2. ✅ Gemini call + JSON response | **Member 1** | Members 2, 3 | `/dev.html` → _describe / short_ returns a real description on the deployed URL             |
-| 3. Speech + basic sounds       | **Member 2** | Members 1, 3 | Double-tap on a phone → photo → Gemini → spoken answer with capture/thinking/success sounds |
+| 3. ✅ Speech + basic sounds    | **Member 2** | Members 1, 3 | Double-tap on a phone → photo → Gemini → spoken answer with capture/thinking/success sounds |
 
 **Steps inside the sessions**
 
 1. ✅ **Camera (Member 3).** `getUserMedia({ video: { facingMode: 'environment' } })` → canvas resize with a 768 px cap on the longer side → JPEG 0.7 → base64 without prefix. Camera errors are logged and shown in captions. Test with `npm run dev:phone`.
 2. ✅ **Gemini (Member 1):** `callGemini()` sends the photo and versioned prompt, validates the structured result, and returns `modelMs`. A real phone returned a live short Describe result in 2.93 s with `mock: false`.
-3. ✅ **Speech (Member 2 types):** `speak()` with `speechSynthesis`, interrupt by default, rate from settings, sentence chunking, `unlockSpeech()` for iOS. Basic Web Audio cues: capture, thinking loop, success, error. Built with unit tests and `/dev.html` buttons. Hearing it on a phone is part of the M1 check (step 5).
+3. ✅ **Speech (Member 2 types):** `speak()` with `speechSynthesis`, interrupt by default, rate from settings, sentence chunking, `unlockSpeech()` for iOS. Basic Web Audio cues: capture, thinking loop, success, error. Built with unit tests and `/dev.html` buttons. Speech, cues and vibration heard and felt on an Android phone.
 4. ✅ **Double-tap → CAPTURE** detected in `gestures.ts` (replace the single-tap stub); Member 1 writes the capture handler.
 5. **M1 check, together:** Phone smoke checks passed for the tutorial, dark-frame rejection and recovery, and live short Describe, detailed Describe, and Read captions. For the full check, verify the intended deployment and prompt version, do 10 captures in a row with `?debug=1`, trace one `requestId` in Vercel logs, and check audio once it is implemented.
 
@@ -138,13 +138,13 @@ One person types, the other two review and suggest; swap at each session. Everyo
 2. ✅ **Swipe left/right → switch mode**, mode name spoken + mode-change sound; **swipe down → stop speaking**.
 3. ✅ **Long text:** split into sentences, speak in chunks, interrupt cleanly on a new tap.
 4. ✅ **"I think…" wording** for low confidence, in `format.read.ts`; add tests.
-5. **Error handling:** 1 retry on network/5xx, a spoken message for every `ErrorCode`, "taking longer than usual" after 6 s.
+5. ✅ **Error handling:** 1 retry on network/5xx, a spoken message for every `ErrorCode`, "taking longer than usual" after 6 s. The retry stays inside the 6 s limit, so a retry that runs late ends with "This is taking longer than usual" (`client.ts`, tests in `client.test.ts`).
 6. ✅ **Haptic patterns** (`haptics.ts`) recognisable by feel and matched to the sound cues, so each event has a consistent sound + vibration + caption. Android only (iOS has no Vibration API). Patterns are provisional until tried by feel in the pilot.
-7. **Reliability:** verify a test error reaches Sentry; check no images/keys in logs; error/mode-change cues tuned.
-8. **HCI:** Day 4: write the **persona** (low-vision older adult reading labels) and **task analysis** (read a product label) in `docs/hci/`.
-9. **HCI:** prepare the **heuristic evaluation** template (Nielsen's 10 heuristics, severity scale 0–4) and the **design-rationale** outline in `docs/hci/`. Ask each member for 5–10 lines on their feature's design decisions by Day 4.
+7. **Reliability:** verify a test error reaches Sentry; check no images/keys in logs; error/mode-change cues tuned. Partly done: logs checked (no images, keys or read-out text), and `/dev.html` has a "send Sentry test error" button that sends nothing without a DSN. Left: a test error with the project's DSN, and cue tuning.
+8. ✅ **HCI:** Day 4: write the **persona** (low-vision older adult reading labels) and **task analysis** (read a product label) in `docs/hci/`.
+9. ✅ **HCI:** prepare the **heuristic evaluation** template (Nielsen's 10 heuristics, severity scale 0–4) and the **design-rationale** outline in `docs/hci/`. Ask each member for 5–10 lines on their feature's design decisions by Day 4.
 
-**Phase 2 evidence.** In the `read-v0.5` harness run, all 24 Read replies (12 photos × Short and Detailed) were valid. The dark and blurry photos got the same caution in both lengths, nothing was completed on the cut-off photo, and no Short reply went over 40 words. Detailed had a median of 2.1 s, with none over 6 s. Short was timed while Gemini was overloaded, so it still needs a clean run. Speech, cues, haptics and the Read wording have unit tests and `/dev.html` buttons. Still pending: hearing audio on a phone, a hand check of the v0.5 text, the retry, and the Sentry check.
+**Phase 2 evidence.** In the `read-v0.5` harness run, all 24 Read replies (12 photos × Short and Detailed) were valid. The dark and blurry photos got the same caution in both lengths, nothing was completed on the cut-off photo, and no Short reply went over 40 words. Detailed had a median of 2.1 s, with none over 6 s. Short was timed while Gemini was overloaded, so it still needs a clean run. Speech, cues, haptics and the Read wording have unit tests and `/dev.html` buttons, and speech, cues and vibration were heard and felt on an Android phone. Still pending: a hand check of the v0.5 text, a Sentry test error with a DSN, and cue tuning.
 
 **Done when:** labels, packaging and signs are read correctly, every failure produces a helpful spoken message, and the evaluation template and rationale outline are ready.
 

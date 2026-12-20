@@ -19,4 +19,20 @@ One persona + one scenario per member, written on Day 4 (see WORK_SPLIT.md). Kee
 
 ## Persona 2: Low-vision older adult reading labels (Member 2, Read mode)
 
+_Proto-persona: built from our assumptions, the proposal (primary and secondary users, the Read task) and published accessibility knowledge, not from interviews. It needs checking with real low-vision users. Our study uses blindfolded sighted participants (`study/session-script.md`), so it can test the Read task but not this persona._
+
+**Name, age, occupation:** Shahnaz Qureshi, 66, retired government-school science teacher.
+**Living situation:** lives with her son's family in Lahore. On weekday mornings she is alone at home while the others are at work and school. She manages her own blood-pressure and diabetes tablets and helps in the kitchen.
+**Vision / other abilities:** advanced glaucoma, worse over ten years. She sees light, colours and large shapes but can no longer read print, even large print under a magnifier. Hearing is good. She is slow with new gestures and needs to hear something twice before she trusts it.
+**Tech experience:** a mid-range Android phone set up by her grandson. She has used TalkBack for two years, mainly for WhatsApp voice notes, calls and YouTube. Her grandson set the volume-key shortcut that turns TalkBack on and off. She has never installed an app herself.
+**Current tools:** her family reads labels for her in the evening. Be My Eyes for letters and bills. A reading app (Seeing AI or Google Lookout) that her grandson installed.
+**Frustrations with current tools:** waiting for the family, and feeling like a burden. She dislikes showing her medicines and her home to a stranger on a video call. The reading app reads every line of a packet, batch numbers and ingredients included, so she has to listen through all of it to catch the date. She can't tell whether she is aiming the camera right, or whether a number was read correctly. With TalkBack on, the app's small buttons are hard to find.
+**Goals:** check the expiry date and dose on her medicines and food on her own, when she needs it. Know when an answer might be wrong. Keep her independence in the kitchen.
+**Pain points:** long readouts, aiming, numbers she can't check, privacy, gestures to remember.
+**Quote (fictional):** "I don't need the whole packet read to me. I need the date, and I need to know when the phone isn't sure."
+
+**Scenario:** On a Tuesday morning Shahnaz wants to check a packet of biscuits and her blood-pressure tablets before her son leaves for work. She turns TalkBack off with the volume keys, opens Sightline from the home screen and swipes right: a short tone, a buzz in her hand and "Read mode". She holds the biscuit packet in front of the phone and double-taps: a click, a few soft ticks, a rising chime, then "On a biscuit packet: Expiry: 14 03 26. Price: Rs. 50. There is more text." The tablet box is in a dim corner of the kitchen, and the next photo brings a low buzz and "It's too dark to see. Try turning on a light." She moves to the window and tries again. She hears "I think it says: Expiry: 09 2… Part of the text is cut off. Try moving the phone back." She holds the box further away, double-taps once more, hears the full date without "I think", and puts the box aside to ask her son about a new strip.
+
+**How this persona shaped Read mode:** Short gives the key facts first (name, expiry, price, dose) in at most 40 words, instead of the whole label. Unsure or cut-off text is hedged ("I think it says"), and the cut-off advice says what to do. Dark photos get advice before any upload (on-device check). The welcome tells her that photos go to Google Gemini and asks her not to point the camera at other people. See `docs/DECISIONS.md` → Read mode, and the task analysis (Task 2).
+
 ## Persona 3: User with a motor impairment or hearing loss (Member 3, Accessibility)
