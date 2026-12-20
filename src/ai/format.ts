@@ -6,9 +6,10 @@
  *   Describe wording            → format.describe.ts (Member 1)
  *   Read wording, errors        → format.read.ts     (Member 2)
  *   Image-issue advice, helpers → format.common.ts   (M1 + M2 review)
+ * isImageAdvice() lives here: it checks the routed result, whichever mode produced it.
  * Tests: format.test.ts.
  */
-import type { DescribeResponse, Detail } from '../../shared/schemas';
+import { ImageIssueSchema, type DescribeResponse, type Detail } from '../../shared/schemas';
 import { formatImageIssue } from './format.common';
 import { formatDescribe } from './format.describe';
 import { formatRead } from './format.read';
@@ -18,11 +19,25 @@ export { describeObject, formatDescribe } from './format.describe';
 export { formatError, formatRead } from './format.read';
 
 export function formatResponse(res: DescribeResponse, detail: Detail): string {
-  if (res.mode === 'read') {
-    // Unchanged: read mode speaks only the advice when the photo has a problem (Member 2 decides if that should change).
-    if (res.imageIssue && res.imageIssue !== 'no_text_found') return formatImageIssue(res.imageIssue);
-    return formatRead(res);
-  }
+  // Read mode decides for itself too (format.read.ts): text plus a caution on a dark or blurry photo,
+  // advice only when no text could be read, and at most 40 words in short.
+  if (res.mode === 'read') return formatRead(res, detail);
   // Describe mode decides for itself whether a flagged photo still deserves a description.
   return formatDescribe(res, detail);
+}
+
+/**
+ * Every advice sentence for a bad photo, built by formatImageIssue() itself for every ImageIssue in the
+ * contract. No copies of the wording here, so a change to it in format.common.ts is picked up.
+ */
+const IMAGE_ADVICE = new Set(ImageIssueSchema.unwrap().options.map((i) => formatImageIssue(i)));
+
+/**
+ * True when the spoken reply is only advice about a bad photo (nothing described, no text read).
+ * App.tsx then plays the error cue, as for the on-device image check, instead of the success cue.
+ * It checks the final sentence, so it always agrees with each mode's rule for when a flagged photo still
+ * gets an answer (a description with a short caution is an answer: success).
+ */
+export function isImageAdvice(spoken: string): boolean {
+  return IMAGE_ADVICE.has(spoken);
 }
