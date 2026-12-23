@@ -26,6 +26,9 @@ class FakeAudioContext {
   currentTime = 0;
   destination = {};
   oscillators: FakeOscillator[] = [];
+  close = vi.fn(async () => {
+    this.state = 'closed';
+  });
   resume = vi.fn(async () => {
     this.state = 'running';
   });
@@ -212,5 +215,47 @@ describe('unlocking audio', () => {
     ctx.resume.mockImplementation(async () => {}); // the browser refuses: no touch
     playCue('success');
     expect(oscillators()).toHaveLength(1);
+  });
+});
+
+describe('audio interruptions', () => {
+  it('rebuilds a closed context before playing another cue', async () => {
+    const { unlockAudio, playCue } = await load();
+    unlockAudio();
+    const old = FakeAudioContext.last!;
+    old.state = 'closed';
+    unlockAudio();
+    playCue('capture');
+    expect(FakeAudioContext.last).not.toBe(old);
+    expect(oscillators()).toHaveLength(1);
+  });
+  it('recovers a stalled clock even if the browser reports running', async () => {
+    const { unlockAudio, playCue } = await load();
+    unlockAudio();
+    const old = FakeAudioContext.last!;
+    vi.advanceTimersByTime(2000);
+    old.currentTime = 2;
+    unlockAudio();
+    expect(FakeAudioContext.last).toBe(old);
+    vi.advanceTimersByTime(2000);
+    unlockAudio();
+    playCue('success');
+    expect(old.close).toHaveBeenCalledOnce();
+    expect(oscillators().length).toBeGreaterThan(0);
+  });
+  it('allows user activation to retry a blocked background resume and replaces a hung context', async () => {
+    const { unlockAudio, playCue } = await load();
+    unlockAudio();
+    const old = FakeAudioContext.last!;
+    old.state = 'suspended';
+    old.resume.mockImplementation(() => new Promise<void>(() => {}));
+    playCue('success');
+    unlockAudio();
+    unlockAudio();
+    expect(old.resume).toHaveBeenCalledTimes(2);
+    vi.advanceTimersByTime(2000);
+    unlockAudio();
+    expect(old.close).toHaveBeenCalledOnce();
+    expect(FakeAudioContext.last).not.toBe(old);
   });
 });
