@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { log } from '../../lib/logger';
 import { MenuPad } from '../MenuPad';
 import { ScanPad } from '../ScanPad';
-import { TextPad } from '../TextPad';
+import { NamePad } from '../NamePad';
 import type { FeatureProps } from '../types';
 import { createLabel, loadLabels, matchLabel, NAME_MAX, saveLabels, type Label } from './store';
 import { exportSticker, readQr } from './qr';
@@ -68,11 +68,12 @@ export function Labels({ videoRef, say, settings, close }: FeatureProps) {
 
   if (page.kind === 'create')
     return (
-      <TextPad
+      <NamePad
         title="Create label"
-        label="Type a name for the item"
+        prompt="What is this item called?"
+        typeLabel="Type a name for the item"
         maxLength={NAME_MAX}
-        say={say}
+        {...pad}
         submit={(name) => {
           const created = createLabel(name);
           if (!update([...labels, created])) return go(home, NOT_SAVED);
@@ -84,12 +85,13 @@ export function Labels({ videoRef, say, settings, close }: FeatureProps) {
 
   if (page.kind === 'rename' && label)
     return (
-      <TextPad
+      <NamePad
         title="Rename label"
-        label="Type the new name"
+        prompt={`${label.name}. What is the new name?`}
+        typeLabel="Type the new name"
         initial={label.name}
         maxLength={NAME_MAX}
-        say={say}
+        {...pad}
         submit={(name) => {
           const saved = update(labels.map((l) => (l.id === label.id ? { ...l, name } : l)));
           go({ kind: 'label', id: label.id }, saved ? 'Renamed.' : NOT_SAVED);

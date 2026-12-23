@@ -33,12 +33,16 @@ import { useAppGestures } from './input/gestures';
 import { bindVoice, currentPad } from './input/padCommands';
 import {
   listen,
+  parseCommand,
+  parseName,
   VOICE_NOTICE,
   VOICE_PROBLEMS,
   VOICE_UNSUPPORTED,
   voiceSupported,
+  type ListenResult,
   type VoiceCommand,
 } from './input/voiceCommands';
+import { voiceNoticeHeard } from './input/voiceNotice';
 import {
   BUSY_MESSAGE,
   DETAIL_LABELS,
@@ -63,21 +67,6 @@ import { useTutorial } from './settings/useTutorial';
 import { StudyBar } from './study/StudyBar';
 import { getStudySession, isStudyActive, logStudy } from './study/studyLog';
 
-/** True once the online-processing notice has been spoken on this phone; the first call says it. */
-let noticeHeard = false; // for browsers that block storage: once per visit
-function voiceNoticeHeard(): boolean {
-  if (noticeHeard) return true;
-  noticeHeard = true;
-  const key = 'sightline.voiceNotice';
-  try {
-    if (localStorage.getItem(key)) return true;
-    localStorage.setItem(key, '1');
-    return false;
-  } catch {
-    return false;
-  }
-}
-
 export default function App() {
   // Live settings: a change in the settings screen applies immediately (Member 3).
   const settingsMenu = useSettingsMenu();
@@ -95,7 +84,7 @@ export default function App() {
   // Set when a voice command opens Find with an object. `visit` restarts a mode that is opened again.
   const [findTarget, setFindTarget] = useState('');
   const [visit, setVisit] = useState(0);
-  const [listening, setListening] = useState(false);
+  const [listening, setListening] = useState<'command' | 'name' | null>(null);
   const listener = useRef<{ cancel: () => void } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const unlocked = useRef(false);
@@ -376,30 +365,43 @@ export default function App() {
         return pad ? pad.back() : void say('Nothing to cancel.');
     }
   };
-  const startVoice = () => {
-    if (listener.current || isStudyActive()) return;
-    if (!voiceSupported()) return void say(VOICE_UNSUPPORTED);
-    if (!voiceNoticeHeard()) return void say(VOICE_NOTICE);
+  /** One microphone session for the whole app. What was said is never logged. */
+  const openMic = <T,>(
+    kind: 'command' | 'name',
+    parse: (spoken: string) => T | null,
+    done: (result: ListenResult<T>) => void,
+  ) => {
     stopSpeaking();
     playCue('settings');
     vibrate('tick');
-    setListening(true);
-    listener.current = listen((result) => {
-      // The command runs against the screen as it is now, not as it was when listening began.
+    setListening(kind);
+    const session = listen(parse, (result) => {
       listener.current = null;
-      setListening(false);
-      log.info('action', {
-        type: 'VOICE',
-        result: result.kind === 'command' ? result.command.type : result.kind,
-      });
-      if (result.kind === 'command') runCommandRef.current(result.command);
+      setListening(null);
+      log.info('action', { type: 'VOICE', for: kind, result: result.kind });
+      done(result);
+    });
+    listener.current = session;
+    return session.cancel;
+  };
+  const startVoice = () => {
+    if (listener.current || isStudyActive()) return;
+    if (!voiceSupported()) return void say(VOICE_UNSUPPORTED);
+    if (!voiceNoticeHeard()) return void say(`${VOICE_NOTICE} Choose voice again to start.`);
+    openMic('command', parseCommand, (result) => {
+      // The command runs against the screen as it is now, not as it was when listening began.
+      if (result.kind === 'heard') runCommandRef.current(result.value);
       else void say(VOICE_PROBLEMS[result.kind]);
     });
+  };
+  const startName = (done: (result: ListenResult<string>) => void) => {
+    if (listener.current) return () => {};
+    return openMic('name', parseName, done);
   };
   const runCommandRef = useRef(runCommand);
   useEffect(() => {
     runCommandRef.current = runCommand;
-    return bindVoice(startVoice);
+    return bindVoice({ command: startVoice, name: startName });
   });
   useEffect(() => () => listener.current?.cancel(), []);
   const featureProps = { videoRef, say, settings, close: closeFeature };
@@ -510,7 +512,12 @@ export default function App() {
           )}
         </FeatureDialog>
       )}
-      {listening && <ListeningBanner cancel={() => listener.current?.cancel()} />}
+      {listening && (
+        <ListeningBanner
+          hint={listening === 'name' ? 'Say the name.' : 'Say a command.'}
+          cancel={() => listener.current?.cancel()}
+        />
+      )}
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>

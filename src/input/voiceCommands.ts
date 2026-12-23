@@ -46,8 +46,18 @@ export function parseCommand(spoken: string): VoiceCommand | null {
   return target && target.length <= 80 ? { type: 'find', target } : null;
 }
 
-export type ListenResult =
-  | { kind: 'command'; command: VoiceCommand }
+/** A spoken name as it was heard, without the full stop some phones add. */
+export function parseName(spoken: string): string | null {
+  return (
+    spoken
+      .replace(/\s+/g, ' ')
+      .replace(/[.,!?]+$/, '')
+      .trim() || null
+  );
+}
+
+export type ListenResult<T> =
+  | { kind: 'heard'; value: T }
   | { kind: 'unclear' | 'silent' | 'denied' | 'offline' | 'failed' | 'cancelled' };
 
 /** The part of the browser's SpeechRecognition we use (TypeScript has no type for it). */
@@ -70,8 +80,11 @@ export const voiceSupported = () => !!recognitionClass();
 
 const LISTEN_MS = 8000;
 
-/** Listen once. `done` is called exactly once; anything the browser reports later is ignored. */
-export function listen(done: (result: ListenResult) => void): { cancel: () => void } {
+/** Listen once, for whatever `parse` accepts. `done` is called exactly once; anything the browser reports later is ignored. */
+export function listen<T>(
+  parse: (spoken: string) => T | null,
+  done: (result: ListenResult<T>) => void,
+): { cancel: () => void } {
   const Recognizer = recognitionClass();
   if (!Recognizer) {
     done({ kind: 'failed' });
@@ -79,7 +92,7 @@ export function listen(done: (result: ListenResult) => void): { cancel: () => vo
   }
   const recognition = new Recognizer();
   let settled = false;
-  const finish = (result: ListenResult) => {
+  const finish = (result: ListenResult<T>) => {
     if (settled) return;
     settled = true;
     clearTimeout(timer);
@@ -91,8 +104,8 @@ export function listen(done: (result: ListenResult) => void): { cancel: () => vo
   recognition.maxAlternatives = 3;
   recognition.onresult = (event) => {
     for (const { transcript } of Array.from(event.results[0] ?? [])) {
-      const command = parseCommand(transcript);
-      if (command) return finish({ kind: 'command', command });
+      const value = parse(transcript);
+      if (value !== null) return finish({ kind: 'heard', value });
     }
     finish({ kind: 'unclear' });
   };
@@ -118,15 +131,25 @@ export function listen(done: (result: ListenResult) => void): { cancel: () => vo
 
 export const VOICE_NOTICE =
   "Voice commands use your browser's speech service, which may send your voice over the internet. " +
-  'Sightline does not keep it. Choose voice again to start.';
+  'Sightline does not keep it.';
 export const VOICE_HELP = 'Try: Find keys. Open Shopping. Take photo. Repeat. Or Cancel.';
 export const VOICE_UNSUPPORTED =
   'Voice commands do not work in this browser. You can do everything with gestures.';
-export const VOICE_PROBLEMS: Record<Exclude<ListenResult['kind'], 'command'>, string> = {
+type Problem = Exclude<ListenResult<unknown>['kind'], 'heard'>;
+export const VOICE_PROBLEMS: Record<Problem, string> = {
   unclear: `I didn't understand that. Nothing changed. ${VOICE_HELP}`,
   silent: `I didn't hear a command. ${VOICE_HELP}`,
   denied: 'The microphone is blocked. You can allow it in the browser settings, or use gestures.',
   offline: 'Voice needs an internet connection. Please use gestures for now.',
   failed: 'Voice did not work this time. Try again, or use gestures.',
   cancelled: 'Voice cancelled.',
+};
+/** The same problems while saying a name, where a list of commands would only confuse. */
+export const NAME_PROBLEMS: Record<Problem, string> = {
+  ...VOICE_PROBLEMS,
+  unclear: "I didn't catch that.",
+  silent: "I didn't hear a name.",
+  denied: 'The microphone is blocked.',
+  offline: 'Voice needs an internet connection.',
+  failed: 'Voice did not work this time.',
 };

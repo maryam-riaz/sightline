@@ -5,7 +5,7 @@ import { centeringHint, framingHint } from '../../ai/framing';
 import { inspectImage } from '../../ai/inspectClient';
 import { MenuPad } from '../MenuPad';
 import { ScanPad } from '../ScanPad';
-import { TextPad } from '../TextPad';
+import { NamePad } from '../NamePad';
 import type { FeatureProps } from '../types';
 
 const TARGETS = [
@@ -44,20 +44,22 @@ export function Find({
   initialTarget,
 }: FeatureProps & { initialTarget: string }) {
   const [target, setTarget] = useState(initialTarget);
-  const [typing, setTyping] = useState(false);
+  const [naming, setNaming] = useState(false);
 
-  if (typing)
+  if (naming)
     return (
-      <TextPad
+      <NamePad
         title="Find"
-        label="Type what to find"
+        prompt="What should I find?"
+        typeLabel="Type what to find"
         maxLength={80}
         say={say}
-        submit={(text) => {
-          setTarget(text);
-          setTyping(false);
+        settings={settings}
+        submit={(name) => {
+          setTarget(name.replace(/^(my|the|an?) /i, '').toLowerCase());
+          setNaming(false);
         }}
-        cancel={() => setTyping(false)}
+        cancel={() => setNaming(false)}
       />
     );
 
@@ -71,7 +73,7 @@ export function Find({
         back={close}
         options={[
           ...TARGETS.map((name) => ({ label: capitalize(name), select: () => setTarget(name) })),
-          { label: 'Type another object', select: () => setTyping(true) },
+          { label: 'Say another object', select: () => setNaming(true) },
         ]}
       />
     );

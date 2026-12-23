@@ -43,6 +43,14 @@ export class DescribeError extends Error {
   }
 }
 
+/**
+ * Testing on a laptop with slow uploads: VITE_DEV_TIMEOUT_MS in .env.phone.local (git-ignored) waits
+ * longer. Only the dev server reads it, so a build always uses CONFIG.REQUEST_TIMEOUT_MS.
+ */
+const TIMEOUT_MS =
+  (import.meta.env?.DEV && Number(import.meta.env.VITE_DEV_TIMEOUT_MS)) ||
+  CONFIG.REQUEST_TIMEOUT_MS;
+
 const USE_MOCK = import.meta.env?.VITE_USE_MOCK_API === 'true';
 
 /** Pause before the one retry: lets a brief network drop or an overloaded model recover. */
@@ -168,8 +176,8 @@ export async function postImage<T extends ImageResponse>(
   const controller = new AbortController();
   const cancel = () => controller.abort();
   signal?.addEventListener('abort', cancel, { once: true });
-  const timer = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
-  const deadline = Date.now() + CONFIG.REQUEST_TIMEOUT_MS;
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const deadline = Date.now() + TIMEOUT_MS;
 
   try {
     for (let attempt = 1; ; attempt++) {
