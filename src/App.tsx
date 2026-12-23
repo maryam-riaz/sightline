@@ -19,6 +19,7 @@ import {
   startCamera,
   toCameraError,
 } from './input/camera';
+import { Appliance } from './features/appliance/Appliance';
 import { Compare } from './features/compare/Compare';
 import { FeatureDialog } from './features/FeatureDialog';
 import { Find } from './features/find/Find';
@@ -392,6 +393,7 @@ export default function App() {
               close={closeFeature}
             />
           )}
+          {feature === 'appliance' && <Appliance {...featureProps} />}
           {feature === 'find' && <Find {...featureProps} />}
           {feature === 'compare' && (
             <Compare

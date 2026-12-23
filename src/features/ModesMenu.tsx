@@ -8,6 +8,7 @@ const FEATURES: readonly { id: Exclude<FeatureId, 'menu'>; label: string }[] = [
   { id: 'shopping', label: 'Shopping' },
   { id: 'find', label: 'Find an object' },
   { id: 'compare', label: 'Compare products' },
+  { id: 'appliance', label: 'Appliance panel' },
 ];
 
 interface Props {
