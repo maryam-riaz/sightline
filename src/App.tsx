@@ -6,7 +6,7 @@
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.
  */
-import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AppAction } from '../shared/events';
 import type { Detail } from '../shared/schemas';
 import { describeImage, DescribeError } from './ai/client';
@@ -57,6 +57,7 @@ export default function App() {
     detail: (isStudyActive() && getStudySession()?.condition) || settings.defaultDetail,
     ...(settings.onboarded ? {} : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
   });
+  const [guidedShopping, setGuidedShopping] = useState(false);
   const videoRef = useRef<HTMLVideoElement>(null);
   const unlocked = useRef(false);
   const stateRef = useRef(state);
@@ -182,12 +183,19 @@ export default function App() {
           break;
         case 'NEXT_MODE':
         case 'PREV_MODE': {
+          const shopping = a.type === 'NEXT_MODE' ? s.mode === 'read' : s.mode === 'describe';
+          if (shopping && !isStudyActive()) {
+            if (isBusy(s)) void say(BUSY_MESSAGE);
+            else setGuidedShopping(true);
+            break;
+          }
           dispatch({ type: a.type });
           playCue('modeChange');
           vibrate('modeChange');
           const next = stepMode(s.mode, a.type === 'NEXT_MODE' ? 1 : -1);
           log.info('mode.change', { from: s.mode, to: next });
-          void say(MODE_LABELS[next]);
+          const hint = next === 'read' ? ' Swipe right for Shopping.' : ' Swipe left for Shopping.';
+          void say(MODE_LABELS[next] + (isStudyActive() ? '' : hint));
           break;
         }
         case 'TOGGLE_DETAIL': {
@@ -253,7 +261,11 @@ export default function App() {
             settingsMenu.setOnboarded(true);
             dispatch({ type: 'SCREEN', screen: 'main' });
           }
-          void say(r.message);
+          const finished = r.event === 'finish' || r.event === 'skip';
+          void say(
+            r.message +
+              (finished && !isStudyActive() ? ' Swipe left from Describe for Shopping.' : ''),
+          );
           break;
         }
         case 'EXPORT_LOGS':
@@ -316,11 +328,17 @@ export default function App() {
         )}
       </div>
       <Shopping
+        guided={guidedShopping}
+        longPressMs={settings.longPressMs}
+        onGuide={() => setGuidedShopping(true)}
         videoRef={videoRef}
         available={state.screen === 'main' && !isBusy(state) && !isStudyActive()}
         large={settings.captionSize === 'xlarge'}
         say={say}
-        onClose={() => void say(MODE_LABELS[state.mode])}
+        onClose={() => {
+          setGuidedShopping(false);
+          void say(MODE_LABELS[state.mode]);
+        }}
       />
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}

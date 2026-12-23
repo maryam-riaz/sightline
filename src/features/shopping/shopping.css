@@ -130,3 +130,43 @@
   font-weight: 500;
   line-height: 1.4;
 }
+
+.shop .shop-guide-link {
+  width: 100%;
+  margin-top: 1rem;
+}
+.shop.shop-guided {
+  width: 100vw;
+  height: 100dvh;
+  padding: 0;
+  border-radius: 0;
+  background: #000;
+}
+.shop .shop-pad {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  align-items: center;
+  justify-content: safe center;
+  width: 100%;
+  height: 100%;
+  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  border: 0;
+  border-radius: 0;
+  background: #000;
+  color: var(--accent);
+  touch-action: none;
+  outline-offset: -4px;
+  line-height: 1.35;
+}
+.shop-pad strong {
+  font-size: 1.55em;
+  margin: 0;
+}
+.shop-pad span {
+  max-width: 32rem;
+  font-weight: 500;
+}
+.shop-pad span:first-child {
+  color: white;
+}
