@@ -426,6 +426,21 @@ function cancelAll(reason: 'interrupted' | 'stopped'): void {
   }
 }
 
+/** The recording session may have paused speech or invalidated its previous unlock.
+ * Resume now and allow the next genuine gesture to unlock it again if needed. */
+export function restoreSpeechAfterMic(): void {
+  unlocked = false;
+  unlockAttempt++;
+  const synth = getSynth();
+  if (synth?.paused) {
+    try {
+      synth.resume();
+    } catch {
+      log.warn('speech.error', { reason: 'resume after microphone failed' });
+    }
+  }
+}
+
 export function stopSpeaking(): void {
   cancelAll('stopped');
 }

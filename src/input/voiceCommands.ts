@@ -79,27 +79,59 @@ function recognitionClass(): RecognitionClass | undefined {
 export const voiceSupported = () => !!recognitionClass();
 
 const LISTEN_MS = 8000;
+// Recognition can deliver a result while it still owns the microphone.
+const END_TIMEOUT_MS = 1500;
+const OUTPUT_SETTLE_MS = 200;
 
 /** Listen once, for whatever `parse` accepts. `done` is called exactly once; anything the browser reports later is ignored. */
 export function listen<T>(
   parse: (spoken: string) => T | null,
   done: (result: ListenResult<T>) => void,
 ): { cancel: () => void } {
-  const Recognizer = recognitionClass();
-  if (!Recognizer) {
-    done({ kind: 'failed' });
-    return { cancel: () => {} };
+  let recognition: Recognition;
+  try {
+    const Recognizer = recognitionClass();
+    if (!Recognizer) throw new Error('Speech recognition unavailable');
+    recognition = new Recognizer();
+  } catch {
+    // Always finish asynchronously so the caller can register the session first.
+    let cancelled = false;
+    setTimeout(() => done({ kind: cancelled ? 'cancelled' : 'failed' }), 0);
+    return {
+      cancel: () => {
+        cancelled = true;
+      },
+    };
   }
-  const recognition = new Recognizer();
-  let settled = false;
-  const finish = (result: ListenResult<T>) => {
-    if (settled) return;
-    settled = true;
+  let pending: ListenResult<T> | undefined;
+  let ended = false;
+  let delivered = false;
+  let timer = setTimeout(() => finish({ kind: 'silent' }), LISTEN_MS);
+
+  function release() {
+    if (ended) return;
+    ended = true;
     clearTimeout(timer);
-    recognition.abort();
-    done(result);
-  };
-  const timer = setTimeout(() => finish({ kind: 'silent' }), LISTEN_MS);
+    // Give the device a moment to switch from recording back to playback.
+    timer = setTimeout(() => {
+      delivered = true;
+      done(pending ?? { kind: 'silent' });
+    }, OUTPUT_SETTLE_MS);
+  }
+
+  function finish(result: ListenResult<T>) {
+    if (pending || ended) return;
+    pending = result;
+    clearTimeout(timer);
+    // Install the fallback first: abort may synchronously fire error and end.
+    timer = setTimeout(release, END_TIMEOUT_MS);
+    try {
+      recognition.abort();
+    } catch {
+      release();
+    }
+  }
+
   recognition.lang = 'en-US';
   recognition.maxAlternatives = 3;
   recognition.onresult = (event) => {
@@ -120,13 +152,20 @@ export function listen<T>(
               ? 'offline'
               : 'failed',
     });
-  recognition.onend = () => finish({ kind: 'silent' });
+  recognition.onend = release;
   try {
     recognition.start();
   } catch {
-    finish({ kind: 'failed' });
+    pending = { kind: 'failed' };
+    release();
   }
-  return { cancel: () => finish({ kind: 'cancelled' }) };
+  return {
+    cancel: () => {
+      if (delivered) return;
+      if (ended || pending) pending = { kind: 'cancelled' };
+      else finish({ kind: 'cancelled' });
+    },
+  };
 }
 
 export const VOICE_NOTICE =
