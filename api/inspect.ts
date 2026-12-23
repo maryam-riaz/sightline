@@ -1,4 +1,10 @@
 import {
+  ApplianceRequestSchema,
+  mockApplianceResponse,
+  type ApplianceResponse,
+} from '../shared/applianceSchemas.js';
+import { inspectAppliance } from './_lib/appliance.js';
+import {
   ProductRequestSchema,
   mockProductResponse,
   type ProductResponse,
@@ -31,6 +37,7 @@ const requestSchema = z.discriminatedUnion('task', [
   PriceRequestSchema,
   BanknoteRequestSchema,
   ProductRequestSchema,
+  ApplianceRequestSchema,
 ]);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
@@ -54,9 +61,22 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   requestId = parsed.data.requestId;
 
   try {
-    let body: InspectionResponse | PriceResponse | BanknoteResponse | ProductResponse;
+    let body:
+      InspectionResponse | PriceResponse | BanknoteResponse | ProductResponse | ApplianceResponse;
     const mock = process.env.MOCK_AI === 'true';
-    if (parsed.data.task === 'readProductFields') {
+    if (parsed.data.task === 'inspectAppliance') {
+      if (mock) body = mockApplianceResponse(requestId);
+      else {
+        const { output, modelMs } = await inspectAppliance(image);
+        body = {
+          requestId,
+          task: 'inspectAppliance',
+          ...output,
+          timing: { modelMs, totalMs: 0 },
+          mock: false,
+        };
+      }
+    } else if (parsed.data.task === 'readProductFields') {
       if (mock) body = mockProductResponse(parsed.data);
       else {
         const { output, modelMs } = await readProductFields(image);

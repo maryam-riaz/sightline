@@ -1,4 +1,10 @@
 import {
+  ApplianceRequestSchema,
+  ApplianceResponseSchema,
+  mockApplianceResponse,
+  type ApplianceRequest,
+} from '../../shared/applianceSchemas';
+import {
   ProductRequestSchema,
   ProductResponseSchema,
   mockProductResponse,
@@ -93,4 +99,17 @@ export async function inspectProduct(input: ProductRequest, signal?: AbortSignal
   if (result.slot !== req.slot)
     throw new DescribeError('MODEL_ERROR', 'Unexpected product slot', req.requestId);
   return result;
+}
+
+export async function inspectAppliance(input: ApplianceRequest, signal?: AbortSignal) {
+  if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS)
+    throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
+  const parsed = ApplianceRequestSchema.safeParse(input);
+  if (!parsed.success)
+    throw new DescribeError('BAD_REQUEST', 'Invalid appliance request', input.requestId);
+  const req = parsed.data;
+  const mock = import.meta.env.VITE_USE_MOCK_API === 'true';
+  log.info('api.request', { requestId: req.requestId, task: req.task, mock });
+  if (mock) return mockApplianceResponse(req.requestId);
+  return postImage('/api/inspect', req, ApplianceResponseSchema, signal);
 }
