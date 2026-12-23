@@ -1,0 +1,163 @@
+import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { CONFIG } from '../shared/config';
+import { mockFindResponse } from '../shared/inspectionMock';
+import { inspectImage } from '../src/ai/inspectClient';
+import handler from './inspect';
+
+const generateContent = vi.hoisted(() => vi.fn());
+vi.mock('@google/genai', () => ({
+  GoogleGenAI: class {
+    models = { generateContent };
+  },
+}));
+vi.mock('./_lib/log', () => ({ slog: vi.fn() }));
+vi.mock('../src/lib/logger', () => ({ log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+
+const request = {
+  task: 'findTarget',
+  requestId: 'r1',
+  target: ' keys ',
+  image: '/9j/2Q==',
+} as const;
+
+async function call(body: unknown, method = 'POST') {
+  let status = 0;
+  let payload: unknown;
+  const response = {
+    status(code: number) {
+      status = code;
+      return this;
+    },
+    json(data: unknown) {
+      payload = data;
+    },
+  };
+  await handler({ body, method } as VercelRequest, response as unknown as VercelResponse);
+  return Response.json(payload, { status });
+}
+
+beforeEach(() => {
+  generateContent.mockReset();
+  vi.stubEnv('GEMINI_API_KEY', 'test');
+  vi.stubEnv('GEMINI_MODEL', 'test-model');
+  vi.stubEnv('MOCK_AI', 'false');
+  vi.stubEnv('VITE_USE_MOCK_API', 'false');
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(() => {
+      throw new Error('Unexpected network request');
+    }),
+  );
+});
+
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+describe('Find inspection', () => {
+  it.each(['visible', 'unclear', 'absent'] as const)(
+    'passes %s through the client and handler',
+    async (scenario) => {
+      const { outcome, position, confidence, framing } = mockFindResponse('r1', scenario);
+      const fields = { outcome, position, confidence, framing };
+      generateContent.mockResolvedValue({ text: JSON.stringify(fields) });
+      const send = vi.fn((_url: string, init: RequestInit) =>
+        call(JSON.parse(String(init.body)), init.method),
+      );
+      vi.stubGlobal('fetch', send);
+      await expect(inspectImage(request)).resolves.toMatchObject({
+        ...fields,
+        requestId: 'r1',
+        mock: false,
+      });
+      expect(send).toHaveBeenCalledWith(
+        '/api/inspect',
+        expect.objectContaining({ method: 'POST' }),
+      );
+      const gemini = generateContent.mock.calls[0][0];
+      expect(gemini.contents[0].parts[0].inlineData.data).toBe(request.image);
+      expect(gemini.contents[0].parts[1].text).toContain('"keys"');
+      expect(gemini.config.responseJsonSchema.properties).toHaveProperty('outcome');
+      expect(gemini.config.responseJsonSchema).not.toHaveProperty('$schema');
+    },
+  );
+
+  it('rejects invalid requests and oversized uploads before calling the model', async () => {
+    expect((await call(request, 'GET')).status).toBe(400);
+    expect((await call({ ...request, target: ' ' })).status).toBe(400);
+    expect(
+      (await call({ ...request, image: 'a'.repeat(CONFIG.MAX_IMAGE_BASE64_CHARS + 1) })).status,
+    ).toBe(413);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+
+  it('requires an explicit mock flag for canned directions', async () => {
+    vi.stubEnv('GEMINI_API_KEY', '');
+    expect((await call(request)).status).toBe(500);
+    vi.stubEnv('MOCK_AI', 'true');
+    expect(await (await call(request)).json()).toEqual({
+      ...mockFindResponse('r1', 'visible'),
+      timing: { modelMs: 0, totalMs: expect.any(Number) },
+    });
+    vi.stubEnv('VITE_USE_MOCK_API', 'true');
+    await expect(inspectImage(request)).resolves.toEqual(mockFindResponse('r1', 'visible'));
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('rejects a guessed position and maps Gemini quota errors', async () => {
+    generateContent
+      .mockResolvedValueOnce({
+        text: JSON.stringify({
+          outcome: 'unclear',
+          confidence: 'low',
+          position: 'right',
+          framing: null,
+        }),
+      })
+      .mockRejectedValueOnce({ status: 429 });
+    expect((await call(request)).status).toBe(502);
+    expect((await call(request)).status).toBe(429);
+  });
+
+  it('rejects another request’s result without retrying', async () => {
+    vi.mocked(fetch).mockResolvedValue(Response.json(mockFindResponse('other', 'visible')));
+    await expect(inspectImage(request)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['headers', 'body'])(
+    'shares one six-second deadline through retry and delayed %s',
+    async (phase) => {
+      vi.useFakeTimers();
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(new Response('', { status: 503 }))
+        .mockImplementationOnce((_, init) => {
+          const signal = init!.signal!;
+          if (phase === 'headers') {
+            return new Promise<Response>((_, reject) =>
+              signal.addEventListener('abort', () => reject(signal.reason)),
+            );
+          }
+          return Promise.resolve(
+            new Response(
+              new ReadableStream({
+                start(controller) {
+                  signal.addEventListener('abort', () => controller.error(signal.reason));
+                },
+              }),
+            ),
+          );
+        });
+      const result = expect(inspectImage(request)).rejects.toMatchObject({ code: 'TIMEOUT' });
+      await vi.advanceTimersByTimeAsync(5999);
+      expect(fetch).toHaveBeenCalledTimes(2);
+      expect(vi.mocked(fetch).mock.calls[1][1]?.signal?.aborted).toBe(false);
+      await vi.advanceTimersByTimeAsync(1);
+      await result;
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+});
