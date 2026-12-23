@@ -170,3 +170,29 @@
 .shop-pad span:first-child {
   color: white;
 }
+
+.shop-open.compare-open {
+  right: auto;
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.compare-view {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.compare-view .shop-pad {
+  height: auto;
+  min-height: 100%;
+  padding-bottom: max(3rem, env(safe-area-inset-bottom));
+}
+.compare-view::after {
+  content: '↑ Swipe up to page through long text';
+  position: fixed;
+  inset: auto 0 0;
+  padding: 0.45rem 0 max(0.45rem, env(safe-area-inset-bottom));
+  font-size: 1rem;
+  background: #101010;
+  text-align: center;
+  pointer-events: none;
+}

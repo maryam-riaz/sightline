@@ -1,3 +1,4 @@
+import { Compare } from '../compare/Compare';
 import { type ScanSource, PriceScanner, scanInstructions } from './PriceScanner';
 import { GuidedShopping } from './GuidedShopping';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -56,6 +57,7 @@ export function Shopping({
   say,
   onClose,
 }: ShoppingProps) {
+  const [comparing, setComparing] = useState(false);
   const [scanning, setScanning] = useState<ScanSource | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -172,6 +174,20 @@ export function Shopping({
   return (
     <>
       {available && (
+        <button
+          type="button"
+          className="shop-open compare-open"
+          aria-haspopup="dialog"
+          onClick={() => {
+            unlockSpeech();
+            setComparing(true);
+            onGuide();
+          }}
+        >
+          Compare
+        </button>
+      )}
+      {available && (
         <button type="button" className="shop-open" aria-haspopup="dialog" onClick={open}>
           Shopping
         </button>
@@ -179,15 +195,24 @@ export function Shopping({
       <dialog
         ref={dialog}
         className={'shop' + (large ? ' shop-large' : '') + (guided ? ' shop-guided' : '')}
-        aria-label={guided ? 'Shopping' : undefined}
+        aria-label={comparing ? 'Compare products' : guided ? 'Shopping' : undefined}
         aria-labelledby={guided ? undefined : 'shop-title'}
         onClose={() => {
+          setComparing(false);
           cancelEntry();
           onClose();
         }}
       >
-        {guided ? (
+        {comparing ? (
+          <Compare
+            videoRef={videoRef}
+            say={say}
+            longPressMs={longPressMs}
+            close={() => dialog.current?.close()}
+          />
+        ) : guided ? (
           <GuidedShopping
+            compare={() => setComparing(true)}
             state={state}
             update={setState}
             longPressMs={longPressMs}
