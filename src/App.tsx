@@ -223,7 +223,7 @@ export default function App() {
           const next = stepMode(s.mode, a.type === 'NEXT_MODE' ? 1 : -1);
           log.info('mode.change', { from: s.mode, to: next });
           const hint =
-            next === 'read' ? ' Swipe right for more modes.' : ' Swipe left for more modes.';
+            next === 'read' ? ' Swipe right for All modes.' : ' Swipe left for All modes.';
           void say(MODE_LABELS[next] + (isStudyActive() ? '' : '.' + hint));
           break;
         }
@@ -293,7 +293,7 @@ export default function App() {
           const finished = r.event === 'finish' || r.event === 'skip';
           void say(
             r.message +
-              (finished && !isStudyActive() ? ' Swipe left from Describe for more modes.' : ''),
+              (finished && !isStudyActive() ? ' Swipe left from Describe for All modes.' : ''),
           );
           break;
         }
@@ -426,6 +426,7 @@ export default function App() {
         ) : (
           (settings.captions || noSpeech) && (
             <Captions
+              paged={state.screen === 'main' && !isStudyActive()}
               size={settings.captionSize}
               text={captionText}
               note={hasBystanderNotice ? BYSTANDER_NOTICE : undefined}
@@ -442,9 +443,8 @@ export default function App() {
       <Shopping
         guided={feature === 'shopping'}
         longPressMs={settings.longPressMs}
-        onGuide={() => setFeature('shopping')}
+        compare={() => openFeature('compare')}
         videoRef={videoRef}
-        available={available}
         large={settings.captionSize === 'xlarge'}
         say={say}
         onClose={() => {
@@ -454,7 +454,7 @@ export default function App() {
         }}
       />
       {available && (
-        <div className="mode-bar">
+        <nav aria-label="Camera controls" className="mode-bar">
           <button
             type="button"
             className="shop-open"
@@ -480,7 +480,7 @@ export default function App() {
           >
             Voice
           </button>
-        </div>
+        </nav>
       )}
       {feature && feature !== 'shopping' && (
         <FeatureDialog

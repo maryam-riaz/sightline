@@ -29,7 +29,6 @@ export function Compare({ videoRef, say, longPressMs, close }: Props) {
   const [index, setIndex] = useState(0);
   const [field, setField] = useState<Field>('size');
   const [error, setError] = useState('');
-  const panel = useRef<HTMLDivElement>(null);
   const active = useRef<AbortController | null>(null);
   useEffect(() => () => active.current?.abort(), []);
   const choice = options[index];
@@ -80,19 +79,8 @@ export function Compare({ videoRef, say, longPressMs, close }: Props) {
       }
   }
   useEffect(() => {
-    panel.current?.scrollTo(0, 0);
     void say(message);
   }, [say, message]);
-
-  // Native vertical panning is disabled on the full-screen gesture surface.
-  function moreText() {
-    const view = panel.current;
-    if (!view) return;
-    const { scrollTop, scrollHeight, clientHeight } = view;
-    if (scrollHeight <= clientHeight) return;
-    view.scrollTop =
-      scrollTop + clientHeight >= scrollHeight - 1 ? 0 : scrollTop + Math.max(1, clientHeight - 60);
-  }
 
   function scan(target: Slot) {
     setError('');
@@ -197,20 +185,17 @@ export function Compare({ videoRef, say, longPressMs, close }: Props) {
     if (next < fields.length) setField(fields[next]);
   }
   return (
-    <div className="compare-view" ref={panel}>
-      <GesturePad
-        review={moreText}
-        key={page.kind}
-        title="Compare products"
-        label={label}
-        message={message}
-        say={say}
-        longPressMs={longPressMs}
-        move={page.kind === 'results' ? move : undefined}
-        select={select}
-        photo={page.kind === 'scan' ? () => void capture() : undefined}
-        back={back}
-      />
-    </div>
+    <GesturePad
+      key={page.kind}
+      title="Compare products"
+      label={label}
+      message={message}
+      say={say}
+      longPressMs={longPressMs}
+      move={page.kind === 'results' ? move : undefined}
+      select={select}
+      photo={page.kind === 'scan' ? () => void capture() : undefined}
+      back={back}
+    />
   );
 }
