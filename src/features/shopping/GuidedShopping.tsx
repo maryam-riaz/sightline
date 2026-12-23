@@ -16,6 +16,7 @@ interface Props {
   say: Say;
   longPressMs: number;
   videoRef: RefObject<HTMLVideoElement | null>;
+  controls: () => void;
   compare: () => void;
   close: () => void;
 }
@@ -66,6 +67,7 @@ export function GuidedShopping({
   longPressMs,
   videoRef,
   close,
+  controls,
   compare,
 }: Props) {
   const [page, setPage] = useState<Page>('menu');
@@ -91,6 +93,7 @@ export function GuidedShopping({
     ...(last === undefined ? [] : ['Undo last payment']),
     ...(purchase.price === null ? [] : ['New purchase']),
     'Close Shopping',
+    'Manual controls',
     'Compare products',
   ];
   const entering = page === 'price' || page === 'payment' || page === 'change';
@@ -109,7 +112,12 @@ export function GuidedShopping({
         ? ''
         : 'Swipe right to scan a banknote. ';
     prompt =
-      'Shopping. ' + summary(state) + ' ' + hint + prompt + ' Swipe left for Compare products.';
+      'Shopping. ' +
+      summary(state) +
+      ' ' +
+      hint +
+      prompt +
+      ' Swipe left twice for manual controls.';
   }
   if (entering) {
     label = index < 10 ? 'Digit ' + selected : selected;
@@ -248,6 +256,9 @@ export function GuidedShopping({
       case 'New purchase':
         go('reset');
         break;
+      case 'Manual controls':
+        controls();
+        break;
       case 'Compare products':
         compare();
         break;
@@ -284,7 +295,8 @@ export function GuidedShopping({
 
   return (
     <GesturePad
-      title={heading}
+      title={page === 'menu' ? heading : 'Shopping · ' + heading}
+      controls={page === 'menu' ? controls : undefined}
       label={label}
       message={message}
       longPressMs={longPressMs}
@@ -300,7 +312,7 @@ export function GuidedShopping({
       }
       select={select}
       back={back}
-      review={review}
+      review={entering ? review : undefined}
     />
   );
 }

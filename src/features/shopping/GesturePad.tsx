@@ -1,3 +1,4 @@
+import { useCaptionPages } from '../../output/useCaptionPages';
 import { useEffect } from 'react';
 import { registerPad, requestVoice } from '../../input/padCommands';
 import { useAppGestures } from '../../input/gestures';
@@ -5,6 +6,7 @@ import type { Say } from '../../output/say';
 
 interface Props {
   title: string;
+  controls?: () => void;
   label: string;
   message: string;
   say: Say;
@@ -23,6 +25,7 @@ interface Props {
 // assistive technology. Pointer clicks are handled only by the recognizer.
 export function GesturePad({
   title,
+  controls,
   label,
   message,
   say,
@@ -35,6 +38,8 @@ export function GesturePad({
   photo,
 }: Props) {
   useEffect(() => registerPad({ back, photo }));
+  const { ref, overflow, action: pageAction, advance } = useCaptionPages(label + '\n' + message);
+  const up = review ?? advance;
   const bind = useAppGestures(
     (action) => {
       switch (action.type) {
@@ -54,7 +59,7 @@ export function GesturePad({
           void say(message);
           break;
         case 'OPEN_SETTINGS':
-          review?.();
+          up();
           break;
         case 'TOGGLE_DETAIL': // two-finger tap
           requestVoice();
@@ -65,41 +70,62 @@ export function GesturePad({
   );
 
   return (
-    <button
-      type="button"
-      className="shop-pad"
-      {...bind()}
-      autoFocus
-      aria-label={label}
-      aria-describedby="shop-instructions"
-      onClick={(event) => {
-        if (event.detail === 0) select();
-      }}
-      onKeyDown={(event) => {
-        switch (event.key) {
-          case 'ArrowRight':
-            move?.(1);
-            break;
-          case 'ArrowLeft':
-            move?.(-1);
-            break;
-          case 'ArrowDown':
-            back();
-            break;
-          case 'ArrowUp':
-            review?.();
-            break;
-          default:
-            return;
-        }
-        event.preventDefault();
-      }}
-    >
-      <span>{title}</span>
-      <strong>{label}</strong>
-      <span id="shop-instructions" aria-live="polite">
-        {message}
-      </span>
-    </button>
+    <div className="mode-screen">
+      <button
+        type="button"
+        className="shop-pad"
+        {...bind()}
+        autoFocus
+        aria-label={title + ', ' + label}
+        aria-describedby="shop-instructions"
+        onClick={(event) => {
+          if (event.detail === 0) select();
+        }}
+        onKeyDown={(event) => {
+          switch (event.key) {
+            case 'ArrowRight':
+              move?.(1);
+              break;
+            case 'ArrowLeft':
+              move?.(-1);
+              break;
+            case 'ArrowDown':
+              back();
+              break;
+            case 'ArrowUp':
+              up();
+              break;
+            default:
+              return;
+          }
+          event.preventDefault();
+        }}
+      >
+        <span className="mode-caption">
+          <span className="captions__status">{title}</span>
+          <span className="mode-copy" ref={ref}>
+            <strong>{label}</strong>
+            <span id="shop-instructions" aria-live="polite">
+              {message}
+            </span>
+          </span>
+        </span>
+      </button>
+      <div className="mode-actions">
+        <button type="button" onClick={back}>
+          Back
+        </button>
+        {controls && (
+          <button type="button" onClick={controls}>
+            Manual controls
+          </button>
+        )}
+        {overflow && (
+          <button type="button" onClick={advance}>
+            {pageAction}
+          </button>
+        )}
+      </div>
+    </div>
   );
 }

@@ -38,7 +38,7 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0.35;
+  opacity: 0.85;
 }
 /* The whole screen is ONE touch target. touch-action:none lets us handle all gestures. */
 .surface {
@@ -49,6 +49,18 @@ body {
   align-items: flex-end;
 }
 
+.app {
+  --caption-bg: rgb(0 0 0 / 90%);
+  --caption-inset: 16px max(18px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  --caption-title: 1.875rem;
+  --caption-body: 1.375rem;
+}
+.shop-large,
+.captions--xlarge {
+  --caption-title: 2.625rem;
+  --caption-body: 1.75rem;
+}
 .captions {
   width: 100%;
   padding: 24px 20px calc(32px + env(safe-area-inset-bottom));
@@ -56,20 +68,52 @@ body {
 }
 .captions__status {
   font-size: 16px;
-  opacity: 0.8;
+  color: #fff;
   margin-bottom: 8px;
   text-transform: capitalize;
 }
 .captions__text {
-  font-size: 30px;
+  display: block;
+  font-size: var(--caption-title);
   line-height: 1.3;
   font-weight: 600;
 }
 .theme-contrast .captions__text {
   color: #ffd400;
 }
-.captions--xlarge .captions__text {
-  font-size: 42px;
+.captions--live {
+  background: var(--caption-bg);
+  padding: var(--caption-inset);
+  overflow-wrap: anywhere;
+}
+.captions--live .captions__text {
+  max-height: 44dvh;
+  max-height: round(down, 44dvh, 1lh);
+  overflow: hidden;
+}
+.caption-next {
+  display: block;
+  margin: 8px 0 0 auto;
+  border: 2px solid;
+  border-radius: 0.65rem;
+  min-height: 46px;
+  padding: 6px 12px;
+  font: inherit;
+  font-weight: 650;
+  color: inherit;
+  background: #101010;
+}
+.theme-contrast .caption-next {
+  color: #ffd400;
+}
+@media (max-height: 480px) {
+  .app {
+    --caption-inset: 8px 16px max(8px, env(safe-area-inset-bottom));
+  }
+  .captions--live .captions__text {
+    max-height: 32dvh;
+    max-height: round(down, 32dvh, 1lh);
+  }
 }
 
 /* The welcome includes the privacy notice and the first gesture in one caption. */

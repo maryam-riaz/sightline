@@ -1,7 +1,7 @@
 /* Modes opened from the Modes menu. Pads and dialogs reuse shopping.css. */
 .mode-bar {
   position: absolute;
-  top: calc(env(safe-area-inset-top) + 76px);
+  top: max(10px, env(safe-area-inset-top));
   left: max(16px, env(safe-area-inset-left));
   right: max(16px, env(safe-area-inset-right));
   display: flex;
@@ -10,10 +10,10 @@
   pointer-events: none;
 }
 .app:has(.debug-panel) .mode-bar {
-  top: calc(46% + 64px);
+  top: 46%;
 }
 .mode-bar .shop-open {
-  position: static;
+  font-size: 1.2rem;
   flex: 1;
   pointer-events: auto;
 }
@@ -21,7 +21,12 @@
   display: grid;
   gap: 1rem;
   align-content: start;
-  height: 100%;
+  height: auto;
+  max-height: 72dvh;
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  background: var(--caption-bg);
   overflow-y: auto;
   padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem;
   color: var(--accent);
@@ -44,6 +49,6 @@
   font-size: 1.8rem;
 }
 .shop .open-keyboard {
-  min-height: 40dvh;
+  min-height: 20dvh;
   font-size: 1.6rem;
 }

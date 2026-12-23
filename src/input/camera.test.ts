@@ -1,7 +1,11 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   CAMERA_MESSAGES,
   CameraError,
+  ensureCamera,
+  isCameraReady,
+  startCamera,
+  stopCamera,
   scaledSize,
   stripDataUrlPrefix,
   toCameraError,
@@ -56,5 +60,117 @@ describe('toCameraError', () => {
       expect(msg).toMatch(/[.]$/);
     }
     expect(new CameraError('PERMISSION_DENIED').spoken).toMatch(/permission/i);
+  });
+});
+
+vi.mock('../lib/logger', () => ({ log: { info: vi.fn(), warn: vi.fn(), error: vi.fn() } }));
+
+describe('camera recovery', () => {
+  const tracks: Array<{ stop: ReturnType<typeof vi.fn>; muted: boolean }> = [];
+  const getUserMedia = vi.fn(async () => {
+    const track = {
+      readyState: 'live',
+      muted: false,
+      stop: vi.fn(),
+      getSettings: () => ({}),
+      addEventListener: vi.fn(),
+    };
+    tracks.push(track);
+    return { getVideoTracks: () => [track], getTracks: () => [track] };
+  });
+  let video: HTMLVideoElement;
+  let frame: VideoFrameRequestCallback;
+  const doc = { hidden: false, addEventListener: vi.fn() };
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    tracks.length = 0;
+    doc.hidden = false;
+    vi.stubGlobal('document', doc);
+    vi.stubGlobal('window', { isSecureContext: true });
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } });
+    video = {
+      readyState: 2,
+      videoWidth: 640,
+      currentTime: 1,
+      paused: false,
+      ended: false,
+      play: vi.fn(async () => {
+        Object.assign(video, { paused: false });
+      }),
+      requestVideoFrameCallback: vi.fn((cb: VideoFrameRequestCallback) => {
+        frame = cb;
+        return 1;
+      }),
+      cancelVideoFrameCallback: vi.fn(),
+    } as unknown as HTMLVideoElement;
+    await startCamera(video);
+  });
+  afterEach(() => {
+    stopCamera();
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+  function deliver(mediaTime: number) {
+    frame(0, { mediaTime } as VideoFrameCallbackMetadata);
+  }
+  it('resumes an interrupted preview without waiting for another scan', () => {
+    Object.assign(video, { paused: true });
+    const pause = doc.addEventListener.mock.calls.find(([type]) => type === 'pause')![1];
+    pause({ target: video });
+    expect(video.paused).toBe(false);
+    expect(tracks).toHaveLength(1);
+  });
+  it('ignores a repeated timestamp until frames advance', async () => {
+    Object.assign(video, { paused: true });
+    expect(isCameraReady(video)).toBe(false);
+    const done = vi.fn();
+    const ready = ensureCamera(video).then(done);
+    await vi.advanceTimersByTimeAsync(0);
+    deliver(1);
+    deliver(1);
+    await vi.advanceTimersByTimeAsync(50);
+    expect(done).not.toHaveBeenCalled();
+    deliver(2);
+    await ready;
+    expect(tracks).toHaveLength(1);
+  });
+  it('shares one restart when the video stalls', async () => {
+    const one = ensureCamera(video);
+    const two = ensureCamera(video);
+    await vi.advanceTimersByTimeAsync(1201);
+    expect(tracks[0].stop).toHaveBeenCalledOnce();
+    expect(tracks).toHaveLength(2);
+    deliver(3);
+    deliver(4);
+    await Promise.all([one, two]);
+  });
+  it('refuses capture when the replacement stream is also frozen', async () => {
+    const check = expect(ensureCamera(video)).rejects.toMatchObject({ code: 'NOT_READY' });
+    await vi.advanceTimersByTimeAsync(2500);
+    await check;
+    expect(tracks).toHaveLength(2);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it('uses advancing playback time if frame callbacks are unavailable', async () => {
+    Object.assign(video, { requestVideoFrameCallback: undefined });
+    const ready = ensureCamera(video);
+    await vi.advanceTimersByTimeAsync(60);
+    video.currentTime = 2;
+    await vi.advanceTimersByTimeAsync(60);
+    await ready;
+    expect(tracks).toHaveLength(1);
+  });
+  it('never restarts a camera after the tab goes into the background', async () => {
+    const check = expect(ensureCamera(video)).rejects.toMatchObject({ code: 'NOT_READY' });
+    await vi.advanceTimersByTimeAsync(50);
+    doc.hidden = true;
+    stopCamera('hidden');
+    await vi.advanceTimersByTimeAsync(1250);
+    await check;
+    expect(tracks).toHaveLength(1);
+  });
+  it('rejects a muted track even with buffered pixels', () => {
+    tracks[0].muted = true;
+    expect(isCameraReady(video)).toBe(false);
   });
 });

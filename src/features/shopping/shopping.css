@@ -12,15 +12,6 @@
   cursor: pointer;
   overflow-wrap: anywhere;
 }
-.shop-open {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 12px);
-  right: max(16px, env(safe-area-inset-right));
-  font-size: 1.2rem;
-}
-.app:has(.debug-panel) .shop-open {
-  top: 46%;
-}
 .theme-contrast .shop-open,
 .theme-contrast .shop {
   --accent: #ffd400;
@@ -42,7 +33,7 @@
   overscroll-behavior: contain;
 }
 .shop::backdrop {
-  background: rgb(0 0 0 / 85%);
+  background: transparent;
 }
 .shop-large {
   font-size: 1.6rem;
@@ -114,7 +105,7 @@
 
 .shop .scan-action,
 .shop .scan-wait {
-  min-height: 50dvh;
+  min-height: 26dvh;
   display: grid;
   align-content: center;
   gap: 1rem;
@@ -135,64 +126,97 @@
   width: 100%;
   margin-top: 1rem;
 }
+
+/* A single live video is shared by all modes. Only hide the previous captions
+   and toolbar when a modal is in the top layer. */
+.app:has(dialog.shop[open]) :is(.surface, .mode-bar) {
+  visibility: hidden;
+}
+.shop.shop-controls {
+  margin: auto auto 0;
+  max-height: 72dvh;
+  border-radius: 1rem 1rem 0 0;
+  background: rgb(0 0 0 / 92%);
+}
 .shop.shop-guided {
-  width: 100vw;
+  width: 100%;
   height: 100dvh;
   padding: 0;
   border-radius: 0;
-  background: #000;
+  background: transparent;
+}
+.mode-screen {
+  height: 100%;
+  position: relative;
 }
 .shop .shop-pad {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
-  align-items: center;
-  justify-content: safe center;
+  justify-content: flex-end;
   width: 100%;
   height: 100%;
-  padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom));
+  padding: 0;
   border: 0;
   border-radius: 0;
-  background: #000;
+  background: transparent;
   color: var(--accent);
   touch-action: none;
   outline-offset: -4px;
-  line-height: 1.35;
+  text-align: left;
 }
-.shop-pad strong {
-  font-size: 1.55em;
-  margin: 0;
+.shop-pad .mode-caption {
+  display: block;
+  width: 100%;
+  padding: var(--caption-inset);
+  background: var(--caption-bg);
 }
-.shop-pad span {
-  max-width: 32rem;
+.mode-caption .captions__status {
+  display: block;
+}
+.mode-copy {
+  display: block;
   font-weight: 500;
+  line-height: 1.35;
+  font-size: var(--caption-body);
+  max-height: 46dvh;
+  overflow: hidden;
 }
-.shop-pad span:first-child {
-  color: white;
+.mode-caption strong {
+  font-size: var(--caption-title);
+  line-height: 1.16;
+  font-weight: 700;
+  margin: 0 0 0.35rem;
 }
-
-.shop-open.compare-open {
-  right: auto;
-  left: max(16px, env(safe-area-inset-left));
+#shop-instructions {
+  display: block;
 }
-
-.compare-view {
-  height: 100%;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-}
-.compare-view .shop-pad {
-  height: auto;
-  min-height: 100%;
-  padding-bottom: max(3rem, env(safe-area-inset-bottom));
-}
-.compare-view::after {
-  content: '↑ Swipe up to page through long text';
-  position: fixed;
-  inset: auto 0 0;
-  padding: 0.45rem 0 max(0.45rem, env(safe-area-inset-bottom));
-  font-size: 1rem;
-  background: #101010;
-  text-align: center;
+.mode-actions {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: max(8px, env(safe-area-inset-left));
+  right: max(8px, env(safe-area-inset-right));
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: 6px;
   pointer-events: none;
+}
+.mode-actions button {
+  pointer-events: auto;
+  font-size: clamp(1rem, 4.5vw, 1.2rem);
+  color: var(--accent);
+  padding: 0.5rem;
+  min-height: 48px;
+}
+@media (max-height: 480px) {
+  .mode-caption .captions__status {
+    margin-bottom: 4px;
+  }
+  .mode-caption strong {
+    display: inline;
+    font-size: 1.25rem;
+  }
+  .mode-copy {
+    max-height: 40dvh;
+  }
 }

@@ -1,4 +1,3 @@
-import { Compare } from '../compare/Compare';
 import { type ScanSource, PriceScanner, scanInstructions } from './PriceScanner';
 import { GuidedShopping } from './GuidedShopping';
 import { useEffect, useRef, useState, type RefObject } from 'react';
@@ -39,9 +38,8 @@ function spokenBalance(purchase: Purchase, suggestVerification = true) {
 interface ShoppingProps {
   guided: boolean;
   longPressMs: number;
-  onGuide: () => void;
+  compare: () => void;
   videoRef: RefObject<HTMLVideoElement | null>;
-  available: boolean;
   large: boolean;
   say: Say;
   onClose: () => void;
@@ -50,14 +48,13 @@ interface ShoppingProps {
 export function Shopping({
   guided,
   longPressMs,
-  onGuide,
+  compare,
   videoRef,
-  available,
   large,
   say,
   onClose,
 }: ShoppingProps) {
-  const [comparing, setComparing] = useState(false);
+  const [manual, setManual] = useState(false);
   const [scanning, setScanning] = useState<ScanSource | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const wasGuided = useRef(false);
@@ -87,9 +84,9 @@ export function Shopping({
     wasGuided.current = guided;
   }, [guided]);
 
-  function open() {
+  function openControls() {
     unlockSpeech();
-    dialog.current?.showModal();
+    setManual(true);
     void say(
       'Shopping. For spoken menus, choose Gesture navigation. ' +
         (price === null
@@ -176,269 +173,244 @@ export function Shopping({
   }
 
   return (
-    <>
-      {available && (
-        <button
-          type="button"
-          className="shop-open compare-open"
-          aria-haspopup="dialog"
-          onClick={() => {
-            unlockSpeech();
-            setComparing(true);
-            onGuide();
-          }}
-        >
-          Compare
-        </button>
-      )}
-      {available && (
-        <button type="button" className="shop-open" aria-haspopup="dialog" onClick={open}>
-          Shopping
-        </button>
-      )}
-      <dialog
-        ref={dialog}
-        className={'shop' + (large ? ' shop-large' : '') + (guided ? ' shop-guided' : '')}
-        aria-label={comparing ? 'Compare products' : guided ? 'Shopping' : undefined}
-        aria-labelledby={guided ? undefined : 'shop-title'}
-        onClose={() => {
-          setComparing(false);
-          cancelEntry();
-          onClose();
-        }}
-      >
-        {comparing ? (
-          <Compare
-            videoRef={videoRef}
-            say={say}
-            longPressMs={longPressMs}
-            close={() => dialog.current?.close()}
-          />
-        ) : guided ? (
-          <GuidedShopping
-            compare={() => setComparing(true)}
-            state={state}
-            update={setState}
-            longPressMs={longPressMs}
-            say={say}
-            videoRef={videoRef}
-            close={() => dialog.current?.close()}
-          />
-        ) : (
-          <>
-            <header>
-              <h1 id="shop-title">Shopping</h1>
-              <button type="button" onClick={() => dialog.current?.close()}>
-                Close
-              </button>
-            </header>
-            {scanning ? (
-              <PriceScanner
-                source={scanning}
-                videoRef={videoRef}
-                say={say}
-                onConfirm={confirmScan}
-                onCancel={() => {
-                  setScanning(null);
-                  void say(
-                    scanning === 'change'
-                      ? 'Scan cancelled. No change added.'
-                      : scanning === 'banknote'
-                        ? 'Scan cancelled. Payment unchanged.'
-                        : 'Scan cancelled. Choose a scan or enter the price.',
-                  );
-                }}
-              />
-            ) : (
-              <>
-                {!pending && !resetting && (
-                  <button
-                    className="shop-guide-link"
-                    onClick={() => {
-                      cancelEntry();
-                      onGuide();
-                    }}
-                  >
-                    Gesture navigation
+    <dialog
+      ref={dialog}
+      className={
+        'shop' + (large ? ' shop-large' : '') + (manual ? ' shop-controls' : ' shop-guided')
+      }
+      aria-label={manual ? undefined : 'Shopping'}
+      aria-labelledby={manual ? 'shop-title' : undefined}
+      onClose={() => {
+        setManual(false);
+        cancelEntry();
+        onClose();
+      }}
+    >
+      {!guided ? null : !manual ? (
+        <GuidedShopping
+          compare={compare}
+          controls={openControls}
+          state={state}
+          update={setState}
+          longPressMs={longPressMs}
+          say={say}
+          videoRef={videoRef}
+          close={() => dialog.current?.close()}
+        />
+      ) : (
+        <>
+          <header>
+            <h1 id="shop-title">Shopping</h1>
+            <button type="button" onClick={() => dialog.current?.close()}>
+              Close
+            </button>
+          </header>
+          {scanning ? (
+            <PriceScanner
+              source={scanning}
+              videoRef={videoRef}
+              say={say}
+              onConfirm={confirmScan}
+              onCancel={() => {
+                setScanning(null);
+                void say(
+                  scanning === 'change'
+                    ? 'Scan cancelled. No change added.'
+                    : scanning === 'banknote'
+                      ? 'Scan cancelled. Payment unchanged.'
+                      : 'Scan cancelled. Choose a scan or enter the price.',
+                );
+              }}
+            />
+          ) : (
+            <>
+              {!pending && !resetting && (
+                <button
+                  className="shop-guide-link"
+                  onClick={() => {
+                    cancelEntry();
+                    setManual(false);
+                  }}
+                >
+                  Gesture navigation
+                </button>
+              )}
+              <section aria-label="Current purchase" aria-live="polite" aria-atomic="true">
+                <dl>
+                  <div>
+                    <dt>Price</dt>
+                    <dd>{price === null ? 'Not set' : rupees(price)}</dd>
+                  </div>
+                  <div>
+                    <dt>Paid</dt>
+                    <dd>{rupees(paid)}</dd>
+                  </div>
+                </dl>
+                <strong>{balanceText(purchase)}</strong>
+                {lastChange !== undefined && <strong>{changeReport(purchase, rupees)}</strong>}
+              </section>
+              {resetting ? (
+                <div className="shop-entry">
+                  <h2>Clear this purchase?</h2>
+                  <button autoFocus onClick={() => setResetting(false)}>
+                    Keep purchase
                   </button>
-                )}
-                <section aria-label="Current purchase" aria-live="polite" aria-atomic="true">
-                  <dl>
-                    <div>
-                      <dt>Price</dt>
-                      <dd>{price === null ? 'Not set' : rupees(price)}</dd>
-                    </div>
-                    <div>
-                      <dt>Paid</dt>
-                      <dd>{rupees(paid)}</dd>
-                    </div>
-                  </dl>
-                  <strong>{balanceText(purchase)}</strong>
-                  {lastChange !== undefined && <strong>{changeReport(purchase, rupees)}</strong>}
-                </section>
-                {resetting ? (
-                  <div className="shop-entry">
-                    <h2>Clear this purchase?</h2>
-                    <button autoFocus onClick={() => setResetting(false)}>
-                      Keep purchase
-                    </button>
-                    <button onClick={() => apply('reset')}>Clear and start over</button>
-                  </div>
-                ) : pending ? (
-                  <div className="shop-entry">
-                    <h2>
-                      Confirm {kind} of {rupees(pending.amount)}?
-                    </h2>
-                    <button autoFocus className="shop-primary" onClick={() => apply('confirm')}>
-                      Confirm {kind}
-                    </button>
-                    <button
-                      onClick={() => setState(shoppingReducer(state, { type: 'cancel', revision }))}
-                    >
-                      Edit amount
-                    </button>
-                    <button onClick={cancelEntry}>Cancel</button>
-                  </div>
-                ) : (
-                  <form
-                    onSubmit={(event) => {
-                      event.preventDefault();
-                      review();
-                    }}
+                  <button onClick={() => apply('reset')}>Clear and start over</button>
+                </div>
+              ) : pending ? (
+                <div className="shop-entry">
+                  <h2>
+                    Confirm {kind} of {rupees(pending.amount)}?
+                  </h2>
+                  <button autoFocus className="shop-primary" onClick={() => apply('confirm')}>
+                    Confirm {kind}
+                  </button>
+                  <button
+                    onClick={() => setState(shoppingReducer(state, { type: 'cancel', revision }))}
                   >
-                    {kind === 'payment' && expected !== null && (
+                    Edit amount
+                  </button>
+                  <button onClick={cancelEntry}>Cancel</button>
+                </div>
+              ) : (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    review();
+                  }}
+                >
+                  {kind === 'payment' && expected !== null && (
+                    <button
+                      type="button"
+                      className="shop-primary"
+                      onClick={() => {
+                        setDraft('');
+                        setState(shoppingReducer(state, { type: 'cancel', revision }));
+                        setChecking(true);
+                        void say(
+                          spokenBalance(purchase, false) +
+                            ' Scan one returned note or enter additional change, including coins.',
+                        );
+                      }}
+                    >
+                      Verify change
+                    </button>
+                  )}
+                  {kind === 'change' && (
+                    <>
                       <button
                         type="button"
                         className="shop-primary"
+                        onClick={() => startScan('change')}
+                      >
+                        Scan returned banknote
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => {
-                          setDraft('');
-                          setState(shoppingReducer(state, { type: 'cancel', revision }));
-                          setChecking(true);
-                          void say(
-                            spokenBalance(purchase, false) +
-                              ' Scan one returned note or enter additional change, including coins.',
-                          );
+                          cancelEntry();
+                          void say('Back to payments. ' + spokenBalance(purchase));
                         }}
                       >
-                        Verify change
+                        Back to payments
                       </button>
-                    )}
-                    {kind === 'change' && (
-                      <>
-                        <button
-                          type="button"
-                          className="shop-primary"
-                          onClick={() => startScan('change')}
-                        >
-                          Scan returned banknote
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            cancelEntry();
-                            void say('Back to payments. ' + spokenBalance(purchase));
-                          }}
-                        >
-                          Back to payments
-                        </button>
-                      </>
-                    )}
-                    {kind === 'payment' && (
+                    </>
+                  )}
+                  {kind === 'payment' && (
+                    <button
+                      type="button"
+                      className="shop-primary"
+                      onClick={() => startScan('banknote')}
+                    >
+                      Scan banknote
+                    </button>
+                  )}
+                  {kind === 'price' && (
+                    <>
                       <button
                         type="button"
                         className="shop-primary"
-                        onClick={() => startScan('banknote')}
+                        onClick={() => startScan('tag')}
                       >
-                        Scan banknote
+                        Scan price tag
                       </button>
-                    )}
-                    {kind === 'price' && (
-                      <>
-                        <button
-                          type="button"
-                          className="shop-primary"
-                          onClick={() => startScan('tag')}
-                        >
-                          Scan price tag
-                        </button>
-                        <button type="button" onClick={() => startScan('receipt')}>
-                          Scan receipt
-                        </button>
-                      </>
-                    )}
-                    <label htmlFor="shop-input">
-                      {kind === 'change'
-                        ? 'Add received change or coins'
-                        : kind === 'price'
-                          ? 'Purchase price'
-                          : 'Add payment'}{' '}
-                      (PKR)
-                    </label>
-                    <input
-                      ref={input}
-                      id="shop-input"
-                      inputMode="numeric"
-                      autoComplete="off"
-                      value={draft}
-                      aria-invalid={!!error}
-                      aria-describedby="shop-help"
-                      onChange={(event) => {
-                        setDraft(event.target.value);
-                        if (state.error)
-                          setState(shoppingReducer(state, { type: 'cancel', revision }));
-                      }}
-                    />
-                    <div id="shop-help" role="status">
-                      {error || 'Enter whole rupees.'}
-                    </div>
-                    <button className="shop-primary" type="submit">
-                      Review {kind}
-                    </button>
-                    {editingPrice && (
-                      <button type="button" onClick={cancelEntry}>
-                        Cancel edit
+                      <button type="button" onClick={() => startScan('receipt')}>
+                        Scan receipt
                       </button>
-                    )}
-                  </form>
-                )}
-                {price !== null && !pending && !resetting && !editingPrice && (
-                  <div className="shop-actions">
-                    {lastChange !== undefined && (
-                      <button onClick={() => apply('undo', 'change')}>
-                        Undo last change ({rupees(lastChange)})
-                      </button>
-                    )}
-                    {!checking && last !== undefined && (
-                      <button onClick={() => apply('undo')}>
-                        Undo last payment ({rupees(last)})
-                      </button>
-                    )}
-                    <button
-                      onClick={() => {
-                        cancelEntry();
-                        setDraft(String(price));
-                        setEditingPrice(true);
-                        input.current?.focus();
-                        void say('Edit purchase price.');
-                      }}
-                    >
-                      Edit price
-                    </button>
-                    <button
-                      onClick={() => {
-                        setResetting(true);
-                        void say('Clear this purchase?');
-                      }}
-                    >
-                      New purchase
-                    </button>
+                    </>
+                  )}
+                  <label htmlFor="shop-input">
+                    {kind === 'change'
+                      ? 'Add received change or coins'
+                      : kind === 'price'
+                        ? 'Purchase price'
+                        : 'Add payment'}{' '}
+                    (PKR)
+                  </label>
+                  <input
+                    ref={input}
+                    id="shop-input"
+                    inputMode="numeric"
+                    autoComplete="off"
+                    value={draft}
+                    aria-invalid={!!error}
+                    aria-describedby="shop-help"
+                    onChange={(event) => {
+                      setDraft(event.target.value);
+                      if (state.error)
+                        setState(shoppingReducer(state, { type: 'cancel', revision }));
+                    }}
+                  />
+                  <div id="shop-help" role="status">
+                    {error || 'Enter whole rupees.'}
                   </div>
-                )}
-              </>
-            )}
-          </>
-        )}
-      </dialog>
-    </>
+                  <button className="shop-primary" type="submit">
+                    Review {kind}
+                  </button>
+                  {editingPrice && (
+                    <button type="button" onClick={cancelEntry}>
+                      Cancel edit
+                    </button>
+                  )}
+                </form>
+              )}
+              {price !== null && !pending && !resetting && !editingPrice && (
+                <div className="shop-actions">
+                  {lastChange !== undefined && (
+                    <button onClick={() => apply('undo', 'change')}>
+                      Undo last change ({rupees(lastChange)})
+                    </button>
+                  )}
+                  {!checking && last !== undefined && (
+                    <button onClick={() => apply('undo')}>
+                      Undo last payment ({rupees(last)})
+                    </button>
+                  )}
+                  <button
+                    onClick={() => {
+                      cancelEntry();
+                      setDraft(String(price));
+                      setEditingPrice(true);
+                      input.current?.focus();
+                      void say('Edit purchase price.');
+                    }}
+                  >
+                    Edit price
+                  </button>
+                  <button
+                    onClick={() => {
+                      setResetting(true);
+                      void say('Clear this purchase?');
+                    }}
+                  >
+                    New purchase
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+        </>
+      )}
+    </dialog>
   );
 }
