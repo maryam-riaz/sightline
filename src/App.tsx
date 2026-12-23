@@ -20,6 +20,7 @@ import {
   toCameraError,
 } from './input/camera';
 import { Appliance } from './features/appliance/Appliance';
+import { Clothing } from './features/clothing/Clothing';
 import { Compare } from './features/compare/Compare';
 import { FeatureDialog } from './features/FeatureDialog';
 import { Find } from './features/find/Find';
@@ -394,6 +395,7 @@ export default function App() {
             />
           )}
           {feature === 'appliance' && <Appliance {...featureProps} />}
+          {feature === 'clothing' && <Clothing {...featureProps} />}
           {feature === 'find' && <Find {...featureProps} />}
           {feature === 'compare' && (
             <Compare
