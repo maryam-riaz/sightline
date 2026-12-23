@@ -1,0 +1,132 @@
+/**
+ * English voice commands: one short push-to-talk session → one command. Owner: Member 3.
+ * Commands do what a gesture or menu item already does, so nothing depends on the microphone.
+ * What was said is never logged or stored.
+ */
+import type { Mode } from '../../shared/schemas';
+import type { FeatureId } from '../features/types';
+
+export type VoiceCommand =
+  | { type: 'find'; target: string }
+  | { type: 'open'; feature: FeatureId }
+  | { type: 'mode'; mode: Mode }
+  | { type: 'photo' | 'repeat' | 'cancel' | 'settings' };
+
+const FEATURE_WORDS: readonly [RegExp, FeatureId][] = [
+  [/^(shopping|shop)$/, 'shopping'],
+  [/^(compare|compare products|comparison)$/, 'compare'],
+  [/^(find|find an object)$/, 'find'],
+  [/^(appliance|appliances|appliance panel)$/, 'appliance'],
+  [/^(clothing|clothes)$/, 'clothing'],
+  [/^(labels|label|personal labels|my labels)$/, 'labels'],
+  [/^(menu|modes|all modes|modes menu)$/, 'menu'],
+];
+
+/** Null when it isn't clearly one of our commands: the app then asks again and changes nothing. */
+export function parseCommand(spoken: string): VoiceCommand | null {
+  const text = spoken
+    .toLowerCase()
+    .replace(/[.,!?]/g, '')
+    .replace(/\s+/g, ' ')
+    .replace(/^(please|sightline) /, '')
+    .replace(/ please$/, '')
+    .trim();
+
+  if (/^(take (a |the )?(photo|picture)|scan|capture)$/.test(text)) return { type: 'photo' };
+  if (/^(repeat|say (that|it) again|again)$/.test(text)) return { type: 'repeat' };
+  if (/^(cancel|stop|go back|back|close)$/.test(text)) return { type: 'cancel' };
+
+  const name = text.replace(/^(open|go to|start|switch to) /, '').replace(/ mode$/, '');
+  if (name === 'settings') return { type: 'settings' };
+  if (name === 'describe' || name === 'read') return { type: 'mode', mode: name };
+  const feature = FEATURE_WORDS.find(([words]) => words.test(name));
+  if (feature) return { type: 'open', feature: feature[1] };
+
+  const target = /^(?:find|look for|where (?:is|are)) (?:(?:my|the|a|an) )?(.+)$/.exec(text)?.[1];
+  return target && target.length <= 80 ? { type: 'find', target } : null;
+}
+
+export type ListenResult =
+  | { kind: 'command'; command: VoiceCommand }
+  | { kind: 'unclear' | 'silent' | 'denied' | 'offline' | 'failed' | 'cancelled' };
+
+/** The part of the browser's SpeechRecognition we use (TypeScript has no type for it). */
+interface Recognition {
+  lang: string;
+  maxAlternatives: number;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start(): void;
+  abort(): void;
+}
+type RecognitionClass = new () => Recognition;
+
+function recognitionClass(): RecognitionClass | undefined {
+  const w = window as unknown as Record<string, RecognitionClass | undefined>;
+  return w.SpeechRecognition ?? w.webkitSpeechRecognition;
+}
+export const voiceSupported = () => !!recognitionClass();
+
+const LISTEN_MS = 8000;
+
+/** Listen once. `done` is called exactly once; anything the browser reports later is ignored. */
+export function listen(done: (result: ListenResult) => void): { cancel: () => void } {
+  const Recognizer = recognitionClass();
+  if (!Recognizer) {
+    done({ kind: 'failed' });
+    return { cancel: () => {} };
+  }
+  const recognition = new Recognizer();
+  let settled = false;
+  const finish = (result: ListenResult) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(timer);
+    recognition.abort();
+    done(result);
+  };
+  const timer = setTimeout(() => finish({ kind: 'silent' }), LISTEN_MS);
+  recognition.lang = 'en-US';
+  recognition.maxAlternatives = 3;
+  recognition.onresult = (event) => {
+    for (const { transcript } of Array.from(event.results[0] ?? [])) {
+      const command = parseCommand(transcript);
+      if (command) return finish({ kind: 'command', command });
+    }
+    finish({ kind: 'unclear' });
+  };
+  recognition.onerror = ({ error }) =>
+    finish({
+      kind:
+        error === 'not-allowed' || error === 'service-not-allowed' || error === 'audio-capture'
+          ? 'denied'
+          : error === 'no-speech'
+            ? 'silent'
+            : error === 'network'
+              ? 'offline'
+              : 'failed',
+    });
+  recognition.onend = () => finish({ kind: 'silent' });
+  try {
+    recognition.start();
+  } catch {
+    finish({ kind: 'failed' });
+  }
+  return { cancel: () => finish({ kind: 'cancelled' }) };
+}
+
+export const VOICE_NOTICE =
+  "Voice commands use your browser's speech service, which may send your voice over the internet. " +
+  'Sightline does not keep it. Choose voice again to start.';
+export const VOICE_HELP = 'Try: Find keys. Open Shopping. Take photo. Repeat. Or Cancel.';
+export const VOICE_UNSUPPORTED =
+  'Voice commands do not work in this browser. You can do everything with gestures.';
+export const VOICE_PROBLEMS: Record<Exclude<ListenResult['kind'], 'command'>, string> = {
+  unclear: `I didn't understand that. Nothing changed. ${VOICE_HELP}`,
+  silent: `I didn't hear a command. ${VOICE_HELP}`,
+  denied: 'The microphone is blocked. You can allow it in the browser settings, or use gestures.',
+  offline: 'Voice needs an internet connection. Please use gestures for now.',
+  failed: 'Voice did not work this time. Try again, or use gestures.',
+  cancelled: 'Voice cancelled.',
+};

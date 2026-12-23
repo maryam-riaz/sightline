@@ -61,6 +61,7 @@ export function ScanPad<T>({
       longPressMs={settings.longPressMs}
       singleTapMode={settings.singleTapMode}
       select={() => void capture()}
+      photo={() => void capture()}
       back={() => {
         if (!busy) return back();
         cancel();

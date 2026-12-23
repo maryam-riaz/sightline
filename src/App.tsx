@@ -27,8 +27,18 @@ import { FeatureDialog } from './features/FeatureDialog';
 import { Find } from './features/find/Find';
 import { ModesMenu } from './features/ModesMenu';
 import { Shopping } from './features/shopping/Shopping';
+import { ListeningBanner } from './features/ListeningBanner';
 import type { FeatureId } from './features/types';
 import { useAppGestures } from './input/gestures';
+import { bindVoice, currentPad } from './input/padCommands';
+import {
+  listen,
+  VOICE_NOTICE,
+  VOICE_PROBLEMS,
+  VOICE_UNSUPPORTED,
+  voiceSupported,
+  type VoiceCommand,
+} from './input/voiceCommands';
 import {
   BUSY_MESSAGE,
   DETAIL_LABELS,
@@ -53,6 +63,21 @@ import { useTutorial } from './settings/useTutorial';
 import { StudyBar } from './study/StudyBar';
 import { getStudySession, isStudyActive, logStudy } from './study/studyLog';
 
+/** True once the online-processing notice has been spoken on this phone; the first call says it. */
+let noticeHeard = false; // for browsers that block storage: once per visit
+function voiceNoticeHeard(): boolean {
+  if (noticeHeard) return true;
+  noticeHeard = true;
+  const key = 'sightline.voiceNotice';
+  try {
+    if (localStorage.getItem(key)) return true;
+    localStorage.setItem(key, '1');
+    return false;
+  } catch {
+    return false;
+  }
+}
+
 export default function App() {
   // Live settings: a change in the settings screen applies immediately (Member 3).
   const settingsMenu = useSettingsMenu();
@@ -67,6 +92,11 @@ export default function App() {
   });
   // The full-screen mode that is open, if any (src/features/). Describe and Read stay on the main screen.
   const [feature, setFeature] = useState<FeatureId | null>(null);
+  // Set when a voice command opens Find with an object. `visit` restarts a mode that is opened again.
+  const [findTarget, setFindTarget] = useState('');
+  const [visit, setVisit] = useState(0);
+  const [listening, setListening] = useState(false);
+  const listener = useRef<{ cancel: () => void } | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const unlocked = useRef(false);
   const stateRef = useRef(state);
@@ -309,6 +339,12 @@ export default function App() {
     setFeature(null);
     void say(MODE_LABELS[state.mode]);
   };
+  const openFeature = (id: FeatureId, target = '') => {
+    if (id === 'shopping' && feature === 'shopping') return void say('Shopping is already open.');
+    setFindTarget(target);
+    setVisit((n) => n + 1);
+    setFeature(id);
+  };
   const chooseMode = (mode: Mode) => {
     setFeature(null);
     if (mode !== state.mode) {
@@ -318,6 +354,54 @@ export default function App() {
     playCue('modeChange');
     void say(MODE_LABELS[mode]);
   };
+  const runCommand = (command: VoiceCommand) => {
+    const pad = currentPad();
+    switch (command.type) {
+      case 'find':
+        return openFeature('find', command.target);
+      case 'open':
+        return openFeature(command.feature);
+      case 'mode':
+        return chooseMode(command.mode);
+      case 'settings':
+        setFeature(null);
+        return onAction({ type: 'OPEN_SETTINGS' });
+      case 'repeat':
+        return onAction({ type: 'REPEAT_LAST' });
+      case 'photo':
+        if (!pad) return onAction({ type: 'CAPTURE' });
+        if (!pad.photo) return void say('There is nothing to photograph on this screen.');
+        return pad.photo();
+      case 'cancel':
+        return pad ? pad.back() : void say('Nothing to cancel.');
+    }
+  };
+  const startVoice = () => {
+    if (listener.current || isStudyActive()) return;
+    if (!voiceSupported()) return void say(VOICE_UNSUPPORTED);
+    if (!voiceNoticeHeard()) return void say(VOICE_NOTICE);
+    stopSpeaking();
+    playCue('settings');
+    vibrate('tick');
+    setListening(true);
+    listener.current = listen((result) => {
+      // The command runs against the screen as it is now, not as it was when listening began.
+      listener.current = null;
+      setListening(false);
+      log.info('action', {
+        type: 'VOICE',
+        result: result.kind === 'command' ? result.command.type : result.kind,
+      });
+      if (result.kind === 'command') runCommandRef.current(result.command);
+      else void say(VOICE_PROBLEMS[result.kind]);
+    });
+  };
+  const runCommandRef = useRef(runCommand);
+  useEffect(() => {
+    runCommandRef.current = runCommand;
+    return bindVoice(startVoice);
+  });
+  useEffect(() => () => listener.current?.cancel(), []);
   const featureProps = { videoRef, say, settings, close: closeFeature };
 
   const isTutorialIntro =
@@ -361,7 +445,11 @@ export default function App() {
         available={available}
         large={settings.captionSize === 'xlarge'}
         say={say}
-        onClose={closeFeature}
+        onClose={() => {
+          // Closed because a voice command opened another mode or settings: that one is talking now.
+          if (state.screen === 'main' && (feature === null || feature === 'shopping'))
+            closeFeature();
+        }}
       />
       {available && (
         <div className="mode-bar">
@@ -373,15 +461,28 @@ export default function App() {
               unlockSpeech();
               unlockAudio();
               unlocked.current = true;
-              setFeature('menu');
+              openFeature('menu');
             }}
           >
             All modes
+          </button>
+          <button
+            type="button"
+            className="shop-open"
+            onClick={() => {
+              unlockSpeech();
+              unlockAudio();
+              unlocked.current = true;
+              startVoice();
+            }}
+          >
+            Voice
           </button>
         </div>
       )}
       {feature && feature !== 'shopping' && (
         <FeatureDialog
+          key={visit}
           label={feature === 'menu' ? 'Modes' : feature}
           large={settings.captionSize === 'xlarge'}
           onClose={closeFeature}
@@ -390,7 +491,7 @@ export default function App() {
             <ModesMenu
               say={say}
               settings={settings}
-              open={setFeature}
+              open={openFeature}
               setMode={chooseMode}
               close={closeFeature}
             />
@@ -398,7 +499,7 @@ export default function App() {
           {feature === 'appliance' && <Appliance {...featureProps} />}
           {feature === 'clothing' && <Clothing {...featureProps} />}
           {feature === 'labels' && <Labels {...featureProps} />}
-          {feature === 'find' && <Find {...featureProps} />}
+          {feature === 'find' && <Find {...featureProps} initialTarget={findTarget} />}
           {feature === 'compare' && (
             <Compare
               videoRef={videoRef}
@@ -409,6 +510,7 @@ export default function App() {
           )}
         </FeatureDialog>
       )}
+      {listening && <ListeningBanner cancel={() => listener.current?.cancel()} />}
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>

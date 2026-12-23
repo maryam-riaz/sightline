@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { registerPad, requestVoice } from '../../input/padCommands';
 import { useAppGestures } from '../../input/gestures';
 import type { Say } from '../../output/say';
 
@@ -13,6 +15,8 @@ interface Props {
   select: () => void;
   back: () => void;
   review?: () => void;
+  /** What the voice command "take photo" does here. Leave out where nothing is photographed. */
+  photo?: () => void;
 }
 
 // One touch surface, including the text. Native activation supports keyboards and
@@ -28,7 +32,9 @@ export function GesturePad({
   select,
   back,
   review,
+  photo,
 }: Props) {
+  useEffect(() => registerPad({ back, photo }));
   const bind = useAppGestures(
     (action) => {
       switch (action.type) {
@@ -49,6 +55,9 @@ export function GesturePad({
           break;
         case 'OPEN_SETTINGS':
           review?.();
+          break;
+        case 'TOGGLE_DETAIL': // two-finger tap
+          requestVoice();
           break;
       }
     },

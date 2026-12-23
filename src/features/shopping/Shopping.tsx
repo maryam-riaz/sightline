@@ -60,6 +60,7 @@ export function Shopping({
   const [comparing, setComparing] = useState(false);
   const [scanning, setScanning] = useState<ScanSource | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const wasGuided = useRef(false);
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState(initialShoppingState);
   const [draft, setDraft] = useState('');
@@ -81,6 +82,9 @@ export function Shopping({
 
   useEffect(() => {
     if (guided && !dialog.current?.open) dialog.current?.showModal();
+    // A voice command opened another mode: this dialog must not stay underneath it.
+    if (!guided && wasGuided.current) dialog.current?.close();
+    wasGuided.current = guided;
   }, [guided]);
 
   function open() {

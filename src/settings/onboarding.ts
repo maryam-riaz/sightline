@@ -52,7 +52,7 @@ export const STEPS: readonly TutorialStep[] = [
       'To switch between Describe mode and Read mode, swipe right or left with one finger. ' +
       'Try it now: swipe right.',
     tryIt: () => 'swipe right with one finger',
-    done: 'Good. The app then says the new mode. Keep swiping to reach the menu with all modes.',
+    done: 'Good. The app then says the new mode. Keep swiping to reach the menu with all modes and voice commands.',
   },
   {
     id: 'repeat',

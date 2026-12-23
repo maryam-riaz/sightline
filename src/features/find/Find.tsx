@@ -36,8 +36,14 @@ function report(result: InspectionResponse, target: string, extraHints: boolean)
 }
 
 /** Find mode: choose an object, then scan until it is found. The object stays chosen between photos. */
-export function Find({ videoRef, say, settings, close }: FeatureProps) {
-  const [target, setTarget] = useState('');
+export function Find({
+  videoRef,
+  say,
+  settings,
+  close,
+  initialTarget,
+}: FeatureProps & { initialTarget: string }) {
+  const [target, setTarget] = useState(initialTarget);
   const [typing, setTyping] = useState(false);
 
   if (typing)
