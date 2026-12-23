@@ -104,7 +104,15 @@ function isStreamLive(): boolean {
 
 /** True when a frame can be captured right now. */
 export function isCameraReady(video: HTMLVideoElement): boolean {
-  return isStreamLive() && video.readyState >= 2 && video.videoWidth > 0;
+  return (
+    !!stream &&
+    video.srcObject === stream &&
+    !video.paused &&
+    !video.ended &&
+    video.readyState >= 2 &&
+    video.videoWidth > 0 &&
+    stream.getVideoTracks().some((track) => track.readyState === 'live' && !track.muted)
+  );
 }
 
 function waitForFrames(video: HTMLVideoElement, timeoutMs = 3000): Promise<void> {
@@ -120,9 +128,32 @@ function waitForFrames(video: HTMLVideoElement, timeoutMs = 3000): Promise<void>
   });
 }
 
+function resumePlayback(video: HTMLVideoElement) {
+  void video.play().catch((e) => log.warn('camera.error', { code: 'PLAY', name: e?.name }));
+}
+
 function installVisibilityHandler(video: HTMLVideoElement) {
   visibilityVideo = video;
   if (installVisibilityHandler.done) return;
+  // An interruption (e.g. microphone use) may pause playback without ending the track.
+  // Try once on pause. A later scan checks actual progress and can restart the stream.
+  document.addEventListener(
+    'pause',
+    (event) => {
+      const current = visibilityVideo;
+      if (
+        current &&
+        event.target === current &&
+        !document.hidden &&
+        current.paused &&
+        current.srcObject === stream &&
+        isStreamLive()
+      ) {
+        resumePlayback(current);
+      }
+    },
+    true,
+  );
   installVisibilityHandler.done = true;
   document.addEventListener('visibilitychange', () => {
     if (!visibilityVideo) return;
@@ -144,7 +175,10 @@ installVisibilityHandler.done = false;
  */
 export function startCamera(video: HTMLVideoElement): Promise<void> {
   installVisibilityHandler(video);
-  if (isStreamLive() && video.srcObject === stream) return Promise.resolve();
+  if (isStreamLive() && video.srcObject === stream) {
+    if (video.paused && !document.hidden) resumePlayback(video);
+    return Promise.resolve();
+  }
   if (starting) return starting;
   starting = open(video).finally(() => {
     starting = null;
@@ -180,15 +214,20 @@ async function open(video: HTMLVideoElement): Promise<void> {
     throw e;
   }
 
+  if (document.hidden) {
+    stopCamera('hidden');
+    throw new CameraError('NOT_READY');
+  }
+  const opened = stream;
   const track = stream.getVideoTracks()[0];
   track?.addEventListener('ended', () => {
     // e.g. the OS took the camera away (phone call, another app).
     log.warn('camera.error', { code: 'TRACK_ENDED' });
-    stream = null;
+    if (stream === opened) stream = null;
   });
 
   video.srcObject = stream;
-  await video.play().catch((e) => log.warn('camera.error', { code: 'PLAY', name: e?.name }));
+  resumePlayback(video);
   await waitForFrames(video);
 
   const s = track?.getSettings();
@@ -212,11 +251,52 @@ export function stopCamera(reason = 'manual'): void {
   log.info('camera.start', { stopped: true, reason });
 }
 
-/** Starts the camera if needed (e.g. permission was granted after the first attempt). Throws CameraError. */
-export async function ensureCamera(video: HTMLVideoElement): Promise<void> {
-  if (isCameraReady(video)) return;
+// A paused or interrupted video can retain its last pixels and still have readyState >= 2.
+// Require new frames before any mode reads from it, including local QR decoding.
+function freshFrame(video: HTMLVideoElement): Promise<boolean> {
+  const source = video.srcObject;
+  const initial = video.currentTime;
+  return new Promise((resolve) => {
+    let callback: number | undefined;
+    let first: number | undefined;
+    let poll: ReturnType<typeof setInterval> | undefined;
+    const timer = setTimeout(() => finish(false), 1200);
+    function finish(ok: boolean) {
+      clearTimeout(timer);
+      if (poll !== undefined) clearInterval(poll);
+      if (callback !== undefined) video.cancelVideoFrameCallback(callback);
+      resolve(ok && !document.hidden && source === video.srcObject && isCameraReady(video));
+    }
+    function frame(_now: number, meta: VideoFrameCallbackMetadata) {
+      if (first !== undefined && meta.mediaTime > first) return finish(true);
+      first = meta.mediaTime;
+      callback = video.requestVideoFrameCallback(frame);
+    }
+    if (typeof video.requestVideoFrameCallback === 'function')
+      callback = video.requestVideoFrameCallback(frame);
+    else
+      poll = setInterval(() => {
+        if (video.currentTime > initial && isCameraReady(video)) finish(true);
+      }, 50);
+  });
+}
+
+let recovering: Promise<void> | null = null;
+async function recover(video: HTMLVideoElement) {
+  if (document.hidden) throw new CameraError('NOT_READY');
   await startCamera(video);
-  if (!isCameraReady(video)) throw new CameraError('NOT_READY');
+  const original = video.srcObject;
+  if (await freshFrame(video)) return;
+  if (document.hidden || video.srcObject !== original) throw new CameraError('NOT_READY');
+  stopCamera('stalled');
+  await startCamera(video);
+  if (!(await freshFrame(video))) throw new CameraError('NOT_READY');
+}
+export function ensureCamera(video: HTMLVideoElement): Promise<void> {
+  recovering ??= recover(video).finally(() => {
+    recovering = null;
+  });
+  return recovering;
 }
 
 /** Returns base64 JPEG (no data: prefix), longer side ≤ CONFIG.IMAGE_MAX_WIDTH. Throws CameraError. */
