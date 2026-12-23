@@ -5,6 +5,7 @@ import { formatError, formatImageIssue } from '../../ai/format';
 import { checkFrame } from '../../ai/imageCheck';
 import { inspectPrice } from '../../ai/inspectClient';
 import { CameraError, captureFrame, ensureCamera } from '../../input/camera';
+import { GesturePad } from './GesturePad';
 import { useAppGestures } from '../../input/gestures';
 import { newId } from '../../lib/ids';
 import type { Say } from '../../output/say';
@@ -17,7 +18,13 @@ export const scanInstructions = {
   receipt: 'Point the camera at the final total on the receipt. Double tap the center to scan.',
 };
 
+export function guidedScanInstructions(source: Source) {
+  const subject = source === 'tag' ? 'one price tag' : 'the final total on the receipt';
+  return 'Point the camera at ' + subject + '. Double tap anywhere to scan. Swipe down to cancel.';
+}
+
 interface Props {
+  guidedHoldMs?: number;
   source: Source;
   videoRef: RefObject<HTMLVideoElement | null>;
   say: Say;
@@ -68,8 +75,9 @@ function ScanAction({
   );
 }
 
-export function PriceScanner({ source, videoRef, say, onConfirm, onCancel }: Props) {
-  const [message, setMessage] = useState(scanInstructions[source]);
+export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, onCancel }: Props) {
+  const instructions = guidedHoldMs ? guidedScanInstructions(source) : scanInstructions[source];
+  const [message, setMessage] = useState(instructions);
   const [candidate, setCandidate] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
@@ -84,7 +92,7 @@ export function PriceScanner({ source, videoRef, say, onConfirm, onCancel }: Pro
 
   function retry() {
     setCandidate(null);
-    announce(scanInstructions[source]);
+    announce(instructions);
   }
 
   async function scan() {
@@ -146,6 +154,30 @@ export function PriceScanner({ source, videoRef, say, onConfirm, onCancel }: Pro
     }
   }
 
+  function cancel() {
+    active.current?.abort();
+    onCancel();
+  }
+
+  if (guidedHoldMs) {
+    return (
+      <GesturePad
+        key={busy ? 'busy' : 'ready'}
+        title="Shopping"
+        label={busy ? 'Reading' : candidate === null ? name : 'Confirm ' + candidate + ' rupees'}
+        message={message}
+        say={say}
+        longPressMs={guidedHoldMs}
+        select={() => {
+          if (busy) return;
+          if (candidate === null) void scan();
+          else onConfirm(candidate);
+        }}
+        back={candidate === null ? cancel : retry}
+      />
+    );
+  }
+
   return (
     <div className="shop-entry">
       {busy ? (
@@ -164,14 +196,7 @@ export function PriceScanner({ source, videoRef, say, onConfirm, onCancel }: Pro
         />
       )}
       {candidate !== null && <button onClick={retry}>Retake</button>}
-      <button
-        onClick={() => {
-          active.current?.abort();
-          onCancel();
-        }}
-      >
-        Cancel scan
-      </button>
+      <button onClick={cancel}>Cancel scan</button>
     </div>
   );
 }
