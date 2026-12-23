@@ -334,3 +334,91 @@ describe('unlocking speech', () => {
     expect(addEventListener.mock.calls.every(([, , opts]) => opts?.capture === true)).toBe(true);
   });
 });
+
+describe('speech recovery', () => {
+  it('recovers a dropped announcement after many normal messages', async () => {
+    const f = fakeSynth();
+    const { speak } = await load(f.synth);
+    for (let i = 0; i < 50; i++) {
+      const p = speak('Item ' + i);
+      f.end();
+      await p;
+    }
+    const p = speak('Keys on the left.');
+    f.synth.speaking = false;
+    vi.advanceTimersByTime(2500);
+    expect(f.texts().slice(50)).toEqual(['Keys on the left.', 'Keys on the left.']);
+    f.real()[50].onend?.();
+    expect(await settled(p)).toBe(false);
+    f.end();
+    await p;
+  });
+  it('does not let a retry interrupt a newer message', async () => {
+    const f = fakeSynth();
+    const { speak } = await load(f.synth);
+    const p = speak('First.');
+    f.synth.speaking = false;
+    vi.advanceTimersByTime(2000);
+    const next = speak('Second.');
+    vi.advanceTimersByTime(500);
+    expect(f.texts()).toEqual(['First.', 'Second.']);
+    f.end();
+    await Promise.all([p, next]);
+  });
+  it('limits automatic retries, then lets the next gesture unlock speech', async () => {
+    const f = fakeSynth();
+    const { speak, unlockSpeech, getLogs } = await load(f.synth);
+    const ok = speak('Working.');
+    f.end();
+    await ok;
+    f.synth.speak.mockImplementation((u) => {
+      void u;
+      f.synth.speaking = false;
+    });
+    const lost = speak('Lost.');
+    vi.advanceTimersByTime(10000);
+    expect(await settled(lost)).toBe(true);
+    expect(f.synth.speak).toHaveBeenCalledTimes(3);
+    expect(
+      getLogs()
+        .filter((e) => e.event === 'speech.end')
+        .at(-1)?.data?.reason,
+    ).toBe('error');
+    unlockSpeech();
+    expect(f.synth.speak.mock.calls.at(-1)?.[0].text).toBe('');
+  });
+  it('ignores stale callbacks after a failure and re-arms gesture unlock', async () => {
+    const f = fakeSynth();
+    const { speak, unlockSpeech } = await load(f.synth);
+    const p = speak('One.');
+    f.end();
+    await p;
+    const next = speak('Two.');
+    f.fail('not-allowed');
+    await next;
+    f.real()[0].onend?.();
+    unlockSpeech();
+    expect(f.synth.speak.mock.calls.at(-1)?.[0].text).toBe('');
+  });
+  it('does not repeat a message that actually started', async () => {
+    const f = fakeSynth();
+    const { speak } = await load(f.synth);
+    const p = speak('A message already playing.');
+    f.real()[0].onstart?.();
+    f.synth.speaking = false;
+    vi.advanceTimersByTime(2500);
+    expect(f.texts()).toHaveLength(1);
+    f.end();
+    await p;
+  });
+  it('clears a stuck native queue without skipping into the next sentence', async () => {
+    const f = fakeSynth();
+    const { speak } = await load(f.synth);
+    const p = speak('One long sentence. '.repeat(14));
+    f.real()[0].onstart?.();
+    vi.advanceTimersByTime(30000);
+    expect(f.synth.cancel).toHaveBeenCalledOnce();
+    expect(f.texts()).toHaveLength(1);
+    expect(await settled(p)).toBe(true);
+  });
+});

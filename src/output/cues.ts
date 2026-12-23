@@ -79,7 +79,11 @@ type AudioContextCtor = new () => AudioContext;
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
 let primed = false;
-let resuming = false;
+// A resume promise can stay pending across an interruption. Let a later touch
+// recover without issuing separate requests for pointerup, touchend and click.
+let resumeAttempt: { context: AudioContext; at: number; gesture: boolean } | null = null;
+let clockSample: { at: number; time: number } | null = null;
+const RECOVERY_MS = 1500;
 /** When a user gesture last asked a suspended context to resume. Sounds may be scheduled just after. */
 let gestureResumeAt = -Infinity;
 let unsupportedLogged = false;
@@ -113,7 +117,20 @@ function audioContextClass(): AudioContextCtor | null {
   return g.AudioContext ?? g.webkitAudioContext ?? null;
 }
 
+function releaseContext() {
+  const old = ctx;
+  ctx = null;
+  master = null;
+  primed = false;
+  gestureResumeAt = -Infinity;
+  cueEndsAt = 0;
+  resumeAttempt = null;
+  clockSample = null;
+  if (old && old.state !== 'closed') void old.close().catch(() => {});
+}
+
 function getContext(): AudioContext | null {
+  if (ctx?.state === 'closed') releaseContext();
   if (ctx) return ctx;
   const AC = audioContextClass();
   if (!AC) {
@@ -136,16 +153,22 @@ function getContext(): AudioContext | null {
   return ctx;
 }
 
-function tryResume(c: AudioContext): void {
-  if (resuming) return;
-  resuming = true;
-  c.resume()
-    .catch((e: unknown) =>
-      log.debug('cue.play', { resume: 'failed', message: (e as Error)?.message }),
-    )
-    .finally(() => {
-      resuming = false;
-    });
+async function tryResume(c: AudioContext, gesture = false): Promise<void> {
+  if (
+    resumeAttempt?.context === c &&
+    (!gesture || resumeAttempt.gesture) &&
+    Date.now() - resumeAttempt.at < RECOVERY_MS
+  )
+    return;
+  const attempt = { context: c, at: Date.now(), gesture };
+  resumeAttempt = attempt;
+  try {
+    await c.resume();
+  } catch {
+    log.debug('cue.play', { resume: 'failed', state: c.state });
+  } finally {
+    if (resumeAttempt === attempt) resumeAttempt = null;
+  }
 }
 
 /** True if a sound scheduled now will be heard now. */
@@ -153,7 +176,7 @@ function ready(c: AudioContext): boolean {
   if (c.state === 'running') return true;
   // Chrome can resume outside a touch once the page has been tapped. The sound plays only if a
   // touch just asked to resume (it is about to run); otherwise it is skipped, not saved for later.
-  tryResume(c);
+  void tryResume(c);
   return Date.now() - gestureResumeAt < 1000;
 }
 
@@ -264,11 +287,32 @@ export function msUntilCueEnds(): number {
  * and resumes it. Also runs automatically on every touch (userGesture.ts); cheap once audio runs.
  */
 export function unlockAudio(): void {
+  const now = Date.now();
+  if (ctx && (ctx.state === 'running' || resumeAttempt?.gesture)) {
+    const frozen =
+      ctx.state === 'running' &&
+      clockSample &&
+      ctx.currentTime === clockSample.time &&
+      now - clockSample.at >= RECOVERY_MS;
+    const stuck =
+      ctx.state !== 'running' && resumeAttempt?.gesture && now - resumeAttempt.at >= RECOVERY_MS;
+    if (frozen || stuck) {
+      log.warn('cue.play', {
+        recovery: frozen ? 'clock stalled' : 'resume stalled',
+        state: ctx.state,
+      });
+      releaseContext();
+    }
+  }
   const c = getContext();
   if (!c) return;
   if (c.state !== 'running') {
-    gestureResumeAt = Date.now();
-    tryResume(c);
+    clockSample = null;
+    primed = false;
+    gestureResumeAt = now;
+    void tryResume(c, true);
+  } else if (!clockSample || c.currentTime !== clockSample.time) {
+    clockSample = { at: now, time: c.currentTime };
   }
   // Older iOS Safari: playing one silent sample inside the touch fully unlocks Web Audio.
   if (!primed) {

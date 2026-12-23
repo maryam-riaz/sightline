@@ -49,6 +49,7 @@ export const DEFAULT_RATE = 1.1;
 export const MAX_CHUNK_CHARS = 150;
 /** Pause between cancel() and the next speak(): Chrome and Safari can drop an utterance queued right after a cancel. */
 const CANCEL_SETTLE_MS = 60;
+const START_GRACE_MS = 2000;
 
 type EndReason = 'done' | 'interrupted' | 'stopped' | 'error';
 
@@ -78,6 +79,7 @@ const queue: Job[] = [];
 let lastCancelAt = -Infinity;
 /** Speech has worked at least once (an utterance started or ended), so it is unlocked. */
 let unlocked = false;
+let unlockAttempt = 0;
 let unsupportedLogged = false;
 let voices: SpeechSynthesisVoice[] = [];
 let voicesWatched = false;
@@ -283,7 +285,7 @@ function startNext(): void {
   else speakChunk(job);
 }
 
-function speakChunk(job: Job): void {
+function speakChunk(job: Job, retry = false): void {
   job.timer = null;
   if (job.settled || active !== job) return;
   const synth = getSynth();
@@ -296,25 +298,42 @@ function speakChunk(job: Job): void {
   u.rate = job.rate;
   u.pitch = job.pitch;
   u.volume = job.volume;
+  let started = false;
   u.onstart = () => {
+    if (job.utterance !== u) return;
+    started = true;
     unlocked = true;
   };
   u.onend = () => {
+    if (job.utterance !== u) return;
     unlocked = true;
-    if (job.utterance === u) nextChunk(job);
+    nextChunk(job);
   };
   u.onerror = (e: SpeechSynthesisErrorEvent) => {
     if (job.utterance === u) chunkFailed(job, e.error);
   };
   job.utterance = u;
-  job.timer = setTimeout(
-    () => {
-      if (job.utterance !== u) return;
-      log.warn('speech.error', { id: job.id, reason: 'no end event', chunk: job.index });
-      nextChunk(job);
-    },
-    watchdogMs(text, job.rate),
-  );
+  // Some engines omit start events during normal playback. Only retry when the
+  // engine also reports silence. Never replay a chunk that actually started.
+  job.timer = setTimeout(() => {
+    if (job.utterance !== u) return;
+    if (!started && !synth.speaking) {
+      resetStalledSpeech(job, synth, 'no start event');
+      if (retry || (typeof document !== 'undefined' && document.hidden))
+        return endJob(job, 'error');
+      job.voice = null; // give the browser's default voice one attempt
+      job.timer = setTimeout(() => speakChunk(job, true), CANCEL_SETTLE_MS);
+      return;
+    }
+    job.timer = setTimeout(
+      () => {
+        if (job.utterance !== u) return;
+        resetStalledSpeech(job, synth, 'no end event');
+        endJob(job, 'error');
+      },
+      watchdogMs(text, job.rate) - START_GRACE_MS,
+    );
+  }, START_GRACE_MS);
 
   try {
     if (synth.paused) synth.resume(); // Chrome can get stuck paused after the tab was hidden
@@ -327,6 +346,18 @@ function speakChunk(job: Job): void {
     });
     endJob(job, 'error');
   }
+}
+
+function resetStalledSpeech(job: Job, synth: SpeechSynthesis, reason: string) {
+  log.warn('speech.error', { id: job.id, reason, chunk: job.index });
+  job.utterance = null; // cancel can synchronously notify the old utterance
+  unlocked = false;
+  try {
+    synth.cancel();
+  } catch {
+    /* the browser may already have cleared it */
+  }
+  lastCancelAt = Date.now();
 }
 
 function nextChunk(job: Job): void {
@@ -350,6 +381,7 @@ function chunkFailed(job: Job, error: string): void {
 
 /** Ends the job being spoken and starts the next queued one. */
 function endJob(job: Job, reason: EndReason): void {
+  if (reason !== 'done') unlocked = false;
   settle(job, reason);
   if (!active) startNext();
 }
@@ -378,6 +410,7 @@ function clearTimer(job: Job): void {
 
 /** Ends the current and all queued speech. Their promises resolve. */
 function cancelAll(reason: 'interrupted' | 'stopped'): void {
+  unlockAttempt++;
   const jobs = [...(active ? [active] : []), ...queue];
   queue.length = 0;
   // Settle first: the browser's 'interrupted' error for the cancelled utterance is then ignored.
@@ -420,19 +453,24 @@ export function getLastSpoken(): string {
  * Also runs automatically on every touch (userGesture.ts) until speech is confirmed to work; cheap after that.
  */
 export function unlockSpeech(): void {
-  if (unlocked) return;
   const synth = getSynth();
   if (!synth) return;
+  if (synth.paused) {
+    try {
+      synth.resume();
+    } catch {
+      unlocked = false;
+    }
+  }
+  if (unlocked) return;
   watchVoices(synth);
   if (active) return; // real speech is already on its way; its events confirm the unlock
   try {
     const u = newUtterance('');
     u.volume = 0;
-    u.onstart = () => {
-      unlocked = true;
-    };
-    u.onend = () => {
-      unlocked = true;
+    const attempt = ++unlockAttempt;
+    u.onstart = u.onend = () => {
+      if (attempt === unlockAttempt) unlocked = true;
     };
     synth.speak(u);
   } catch {
