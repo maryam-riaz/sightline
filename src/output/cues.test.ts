@@ -259,3 +259,22 @@ describe('audio interruptions', () => {
     expect(FakeAudioContext.last).not.toBe(old);
   });
 });
+
+it('keeps cues silent through recording and the reply until the next gesture', async () => {
+  const { unlockAudio, playCue, beginMicCuesPause, endMicCuesPause, msUntilCueEnds } = await load();
+  unlockAudio();
+  const old = FakeAudioContext.last!;
+  playCue('settings');
+  beginMicCuesPause();
+  expect(old.close).toHaveBeenCalledOnce();
+  unlockAudio();
+  playCue('capture');
+  endMicCuesPause();
+  playCue('modeChange');
+  expect(FakeAudioContext.last).toBe(old);
+  expect(msUntilCueEnds()).toBe(0);
+  unlockAudio();
+  playCue('success');
+  expect(FakeAudioContext.last).not.toBe(old);
+  expect(msUntilCueEnds()).toBeGreaterThan(0);
+});

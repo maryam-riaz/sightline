@@ -423,7 +423,7 @@ describe('speech recovery', () => {
   });
 });
 
-it('offers a direct retry for a blocked microphone reply and clears it on replay', async () => {
+it('flags blocked speech for captions and clears the flag on repeat', async () => {
   const f = fakeSynth();
   const { speak, watchSpeechBlocked, getLastSpoken } = await load(f.synth);
   const blocked = vi.fn();
@@ -438,4 +438,28 @@ it('offers a direct retry for a blocked microphone reply and clears it on replay
   expect(f.texts()).toEqual(['Read mode', 'Read mode']);
   expect(blocked).toHaveBeenLastCalledWith(false);
   unsubscribe();
+});
+
+it('resets a silent engine after recording even if paused is false', async () => {
+  const f = fakeSynth();
+  const { restoreSpeechAfterMic, speak } = await load(f.synth);
+  restoreSpeechAfterMic();
+  expect(f.synth.cancel).toHaveBeenCalledOnce();
+  expect(f.synth.resume).toHaveBeenCalledOnce();
+  const reply = speak('Read mode');
+  expect(f.texts()).toEqual([]);
+  vi.advanceTimersByTime(65);
+  expect(f.texts()).toEqual(['Read mode']);
+  f.end();
+  await reply;
+});
+
+it('does not cancel speech already in progress when recording ends', async () => {
+  const f = fakeSynth();
+  const { restoreSpeechAfterMic, speak } = await load(f.synth);
+  const reply = speak('Listening stopped');
+  restoreSpeechAfterMic();
+  expect(f.synth.cancel).not.toHaveBeenCalled();
+  f.end();
+  await reply;
 });

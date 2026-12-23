@@ -15,7 +15,7 @@ export function onEveryUserGesture(fn: () => void): void {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
   const run = (event: Event) => {
     try {
-      // Launch and recovery taps speak directly. Priming either audio engine
+      // Launch taps speak directly. Priming either audio engine
       // here would compete with that first utterance before the click handler.
       if (event.target instanceof Element && event.target.closest('[data-spoken-start]')) return;
       fn();
