@@ -2,7 +2,12 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '../shared/config';
 import { mockFindResponse } from '../shared/inspectionMock';
-import { inspectBanknote, inspectImage, inspectPrice } from '../src/ai/inspectClient';
+import {
+  inspectProduct,
+  inspectBanknote,
+  inspectImage,
+  inspectPrice,
+} from '../src/ai/inspectClient';
 import handler from './inspect';
 
 const generateContent = vi.hoisted(() => vi.fn());
@@ -272,5 +277,43 @@ describe('Pakistani banknotes', () => {
     vi.stubEnv('VITE_USE_MOCK_API', 'true');
     await expect(inspectBanknote(note)).resolves.toMatchObject({ mock: true, denomination: '500' });
     expect(fetch).not.toHaveBeenCalled();
+  });
+});
+
+describe('Compare inspection', () => {
+  const req = {
+    task: 'readProductFields',
+    slot: 'A',
+    requestId: 'r1',
+    image: request.image,
+  } as const;
+  const product = { name: 'Milk', size: '1 L', price: null, expiry: null, ingredients: null };
+  it('reads one label through the client and server', async () => {
+    generateContent.mockResolvedValue({ text: JSON.stringify({ product, confidence: 'high' }) });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => call(JSON.parse(String(init.body)))),
+    );
+    await expect(inspectProduct(req)).resolves.toMatchObject({ product, slot: 'A', mock: false });
+  });
+  it('rejects an unexpected slot before calling Gemini', async () => {
+    expect((await call({ ...req, slot: 'C' })).status).toBe(400);
+    expect(generateContent).not.toHaveBeenCalled();
+  });
+  it('rejects invalid product data', async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({ product: { ...product, size: 10 }, confidence: 'high' }),
+    });
+    expect((await call(req)).status).toBe(502);
+  });
+  it('keeps demo products distinct and rejects swapped responses', async () => {
+    vi.stubEnv('MOCK_AI', 'true');
+    const other = await call({ ...req, slot: 'B' });
+    expect((await other.clone().json()).product.size).toBe('1 L');
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => other),
+    );
+    await expect(inspectProduct(req)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
   });
 });

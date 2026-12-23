@@ -1,3 +1,4 @@
+import type { ProductRequest, ProductResponse } from '../../shared/productSchemas';
 import type { BanknoteRequest, BanknoteResponse } from '../../shared/banknoteSchemas';
 /**
  * Frontend client for POST /api/describe. Owner: Member 1 (Gemini backend). Error handling: Member 2.
@@ -52,8 +53,10 @@ type Attempt<T> =
   | { ok: true; data: T; clientMs: number }
   | { ok: false; error: DescribeError; retryable: boolean; details: Record<string, unknown> };
 
-type ImageRequest = DescribeRequest | InspectionRequest | PriceRequest | BanknoteRequest;
-type ImageResponse = DescribeResponse | InspectionResponse | PriceResponse | BanknoteResponse;
+type ImageRequest =
+  DescribeRequest | InspectionRequest | PriceRequest | BanknoteRequest | ProductRequest;
+type ImageResponse =
+  DescribeResponse | InspectionResponse | PriceResponse | BanknoteResponse | ProductResponse;
 
 async function attemptOnce<T extends ImageResponse>(
   url: string,
