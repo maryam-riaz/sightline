@@ -1,5 +1,4 @@
 import { createPortal } from 'react-dom';
-import { setAudioMode } from './output/audioSession';
 import { tapWord } from './settings/settings';
 /**
  * App shell: wires gestures → state → capture → API → speech/cues/captions.
@@ -432,8 +431,6 @@ export default function App() {
 
   const waiting = state.screen === 'tutorial' && tutorial.state.phase === 'waiting';
   function begin(tutorialRequested: boolean) {
-    setAudioMode('playback');
-    unlockAudio();
     unlocked.current = true;
     if (tutorialRequested) {
       void say(tutorial.start(currentSettings()).message);
@@ -586,8 +583,6 @@ export default function App() {
       {blocked && !listening && (
         <SpeechRecovery
           retry={() => {
-            setAudioMode('playback');
-            unlockAudio();
             void say(getLastSpoken() || state.lastMessage);
           }}
         />

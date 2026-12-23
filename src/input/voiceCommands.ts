@@ -1,4 +1,3 @@
-import { setAudioMode } from '../output/audioSession';
 /**
  * English voice commands: one short push-to-talk session → one command. Owner: Member 3.
  * Commands do what a gesture or menu item already does, so nothing depends on the microphone.
@@ -114,8 +113,6 @@ export function listen<T>(
     if (ended) return;
     ended = true;
     clearTimeout(timer);
-    // The browser may still be using the recording route when recognition ends.
-    setAudioMode('playback');
     // Give the device a moment to switch from recording back to playback.
     timer = setTimeout(() => {
       delivered = true;
@@ -168,7 +165,6 @@ export function listen<T>(
     });
   recognition.onend = release;
   try {
-    setAudioMode('auto');
     recognition.start();
   } catch {
     pending = { kind: 'failed' };

@@ -522,9 +522,4 @@ export function speechInfo() {
   };
 }
 
-onEveryUserGesture((event) => {
-  // A real announcement in this button's click handler must be the first utterance.
-  // A silent unlock just before it can force a delayed cancel-and-restart.
-  if (event.target instanceof Element && event.target.closest('[data-spoken-start]')) return;
-  unlockSpeech();
-});
+onEveryUserGesture(unlockSpeech);
