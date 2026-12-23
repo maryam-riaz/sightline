@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { FramingSchema } from './framing.js';
 import { ConfidenceSchema, DescribeResponseSchema } from './schemas.js';
 
 export const InspectionRequestSchema = z.strictObject({
@@ -14,7 +15,7 @@ export const FindFieldsSchema = z.strictObject({
   outcome: z.enum(['visible', 'unclear', 'absent']),
   position: z.enum(['left', 'center', 'right']).nullable(),
   confidence: ConfidenceSchema,
-  framing: z.enum(['hold_still', 'add_light', 'reduce_glare', 'reframe']).nullable(),
+  framing: FramingSchema.nullable(),
 });
 export type FindResult = z.infer<typeof FindFieldsSchema>;
 

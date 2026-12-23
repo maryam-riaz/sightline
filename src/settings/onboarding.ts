@@ -52,7 +52,7 @@ export const STEPS: readonly TutorialStep[] = [
       'To switch between Describe mode and Read mode, swipe right or left with one finger. ' +
       'Try it now: swipe right.',
     tryIt: () => 'swipe right with one finger',
-    done: 'Good. The app then says the new mode.',
+    done: 'Good. The app then says the new mode. Keep swiping to reach the menu with all modes.',
   },
   {
     id: 'repeat',
@@ -105,8 +105,7 @@ const SKIP_GESTURE: GestureName = 'swipeDown';
  */
 export const BYSTANDER_NOTICE = "Please don't point the camera at other people.";
 
-export const PHOTO_NOTICE =
-  `Photos are sent to Google Gemini to be described, and Sightline does not keep them. ${BYSTANDER_NOTICE}`;
+export const PHOTO_NOTICE = `Photos are sent to Google Gemini to be described, and Sightline does not keep them. ${BYSTANDER_NOTICE}`;
 
 export const WELCOME =
   'Welcome to Sightline. This app describes what your camera sees and reads text aloud. ' +

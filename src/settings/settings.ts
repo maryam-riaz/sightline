@@ -20,6 +20,8 @@ export interface Settings {
   /** Yellow-on-black high contrast theme (low vision). */
   highContrast: boolean;
   soundCues: boolean;
+  /** Also say how to centre something the camera already found (src/ai/framing.ts). */
+  framingHints: boolean;
   /** Android only. */
   haptics: boolean;
   /** Has the spoken tutorial been played? */
@@ -35,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   captionSize: 'large',
   highContrast: true,
   soundCues: true,
+  framingHints: true,
   haptics: true,
   onboarded: false,
 };

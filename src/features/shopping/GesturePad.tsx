@@ -7,6 +7,8 @@ interface Props {
   message: string;
   say: Say;
   longPressMs: number;
+  /** Only for screens whose instructions follow the setting: here a double tap would act twice. */
+  singleTapMode?: boolean;
   move?: (step: 1 | -1) => void;
   select: () => void;
   back: () => void;
@@ -21,6 +23,7 @@ export function GesturePad({
   message,
   say,
   longPressMs,
+  singleTapMode = false,
   move,
   select,
   back,
@@ -49,7 +52,7 @@ export function GesturePad({
           break;
       }
     },
-    { screen: 'main', singleTapMode: false, longPressMs },
+    { screen: 'main', singleTapMode, longPressMs },
   );
 
   return (
