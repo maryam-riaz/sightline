@@ -8,6 +8,7 @@ const FEATURES: readonly { id: Exclude<FeatureId, 'menu'>; label: string }[] = [
   { id: 'shopping', label: 'Shopping' },
   { id: 'find', label: 'Find an object' },
   { id: 'compare', label: 'Compare products' },
+  { id: 'clothing', label: 'Clothing' },
   { id: 'appliance', label: 'Appliance panel' },
 ];
 

@@ -1,4 +1,10 @@
 import {
+  ClothingRequestSchema,
+  ClothingResponseSchema,
+  mockClothingResponse,
+  type ClothingRequest,
+} from '../../shared/clothingSchemas';
+import {
   ApplianceRequestSchema,
   ApplianceResponseSchema,
   mockApplianceResponse,
@@ -112,4 +118,17 @@ export async function inspectAppliance(input: ApplianceRequest, signal?: AbortSi
   log.info('api.request', { requestId: req.requestId, task: req.task, mock });
   if (mock) return mockApplianceResponse(req.requestId);
   return postImage('/api/inspect', req, ApplianceResponseSchema, signal);
+}
+
+export async function describeClothing(input: ClothingRequest, signal?: AbortSignal) {
+  if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS)
+    throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
+  const parsed = ClothingRequestSchema.safeParse(input);
+  if (!parsed.success)
+    throw new DescribeError('BAD_REQUEST', 'Invalid clothing request', input.requestId);
+  const req = parsed.data;
+  const mock = import.meta.env.VITE_USE_MOCK_API === 'true';
+  log.info('api.request', { requestId: req.requestId, task: req.task, mock });
+  if (mock) return mockClothingResponse(req.requestId);
+  return postImage('/api/inspect', req, ClothingResponseSchema, signal);
 }

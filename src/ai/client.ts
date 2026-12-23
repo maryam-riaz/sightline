@@ -1,4 +1,5 @@
 import type { ApplianceRequest, ApplianceResponse } from '../../shared/applianceSchemas';
+import type { ClothingRequest, ClothingResponse } from '../../shared/clothingSchemas';
 import type { ProductRequest, ProductResponse } from '../../shared/productSchemas';
 import type { BanknoteRequest, BanknoteResponse } from '../../shared/banknoteSchemas';
 /**
@@ -60,14 +61,16 @@ type ImageRequest =
   | PriceRequest
   | BanknoteRequest
   | ProductRequest
-  | ApplianceRequest;
+  | ApplianceRequest
+  | ClothingRequest;
 type ImageResponse =
   | DescribeResponse
   | InspectionResponse
   | PriceResponse
   | BanknoteResponse
   | ProductResponse
-  | ApplianceResponse;
+  | ApplianceResponse
+  | ClothingResponse;
 
 async function attemptOnce<T extends ImageResponse>(
   url: string,
