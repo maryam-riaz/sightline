@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Say } from '../../output/say';
 import { unlockSpeech } from '../../output/speech';
 import {
+  changeReport,
   initialShoppingState,
   confirmScannedAmount,
   shoppingReducer,
@@ -22,6 +23,16 @@ function balanceText(purchase: Purchase, format = rupees) {
   if (stillDue > 0) return format(stillDue) + ' still due';
   if (!expected) return 'Paid in full. No change due.';
   return format(expected) + ' expected change';
+}
+
+function spokenBalance(purchase: Purchase, suggestVerification = true) {
+  const { paid, expected } = summarizePurchase(purchase);
+  const balance = balanceText(purchase, (value) => value + ' rupees');
+  const hint =
+    suggestVerification && expected && !purchase.receivedChange.length
+      ? ' Choose Verify change to count what you receive.'
+      : '';
+  return 'Paid ' + paid + ' rupees. ' + balance + '. ' + changeReport(purchase) + hint;
 }
 
 interface ShoppingProps {
@@ -51,15 +62,17 @@ export function Shopping({
   const [state, setState] = useState(initialShoppingState);
   const [draft, setDraft] = useState('');
   const [editingPrice, setEditingPrice] = useState(false);
+  const [checking, setChecking] = useState(false);
   const [resetting, setResetting] = useState(false);
   const { purchase, pending, revision } = state;
   const { price, payments } = purchase;
-  const { paid } = summarizePurchase(purchase);
-  const kind = price === null || editingPrice ? 'price' : 'payment';
+  const { paid, expected } = summarizePurchase(purchase);
+  const lastChange = purchase.receivedChange.at(-1);
+  const kind = price === null || editingPrice ? 'price' : checking ? 'change' : 'payment';
   const last = payments.at(-1);
   const error =
     state.error === 'totalTooLarge'
-      ? 'The payment total is too large. Check the amount.'
+      ? 'The total is too large. Check the amount.'
       : state.error
         ? 'Enter a positive whole number of rupees using digits only.'
         : '';
@@ -75,7 +88,7 @@ export function Shopping({
       'Shopping. For spoken menus, choose Gesture navigation. ' +
         (price === null
           ? 'Choose scan price tag or scan receipt, or enter a price manually.'
-          : balanceText(purchase, (value) => value + ' rupees')),
+          : spokenBalance(purchase)),
     );
   }
 
@@ -85,23 +98,22 @@ export function Shopping({
   }
 
   function confirmScan(amount: number) {
-    const payment = scanning === 'banknote';
-    const next = confirmScannedAmount(state, payment ? 'payment' : 'price', amount);
+    const next = confirmScannedAmount(state, kind, amount);
     setState(next);
     setScanning(null);
     setEditingPrice(false);
     setDraft('');
     if (next.error) {
-      void say('Payment could not be added. Check the total.');
+      void say('Amount could not be added. Check the total.');
       return;
     }
-    if (payment) {
+    if (kind !== 'price') {
       void say(
         amount +
-          ' rupees added. Set this note aside. Paid ' +
-          summarizePurchase(next.purchase).paid +
-          ' rupees. ' +
-          balanceText(next.purchase, (value) => value + ' rupees'),
+          ' rupees added as ' +
+          kind +
+          '. Set this note aside. ' +
+          spokenBalance(next.purchase),
       );
       return;
     }
@@ -110,12 +122,13 @@ export function Shopping({
         amount +
         ' rupees. ' +
         (payments.length
-          ? balanceText(next.purchase, (value) => value + ' rupees')
+          ? spokenBalance(next.purchase)
           : 'Scan one banknote or enter the payment amount.'),
     );
   }
 
   function cancelEntry() {
+    setChecking(false);
     setScanning(null);
     setDraft('');
     setEditingPrice(false);
@@ -132,29 +145,27 @@ export function Shopping({
       input.current?.focus();
       void say(
         next.error === 'totalTooLarge'
-          ? 'Payment total too large.'
+          ? 'Total too large.'
           : 'Enter a positive whole number of rupees.',
       );
     }
   }
 
-  function apply(action: 'confirm' | 'undo' | 'reset') {
+  function apply(action: 'confirm' | 'undo' | 'reset', undoKind: 'payment' | 'change' = 'payment') {
+    if (action === 'reset') setChecking(false);
     const next = shoppingReducer(
       state,
-      action === 'undo' ? { type: 'undo', kind: 'payment', revision } : { type: action, revision },
+      action === 'undo' ? { type: 'undo', kind: undoKind, revision } : { type: action, revision },
     );
     setState(next);
     setEditingPrice(false);
     setResetting(false);
     setDraft('');
-    const summary = summarizePurchase(next.purchase);
+    const feedback = action === 'undo' ? 'Last ' + undoKind + ' removed. ' : '';
     void say(
       action === 'reset'
         ? 'New purchase. Scan or enter the price.'
-        : 'Paid ' +
-            summary.paid +
-            ' rupees. ' +
-            balanceText(next.purchase, (value) => value + ' rupees'),
+        : feedback + spokenBalance(next.purchase, !checking),
     );
   }
 
@@ -201,9 +212,11 @@ export function Shopping({
                 onCancel={() => {
                   setScanning(null);
                   void say(
-                    scanning === 'banknote'
-                      ? 'Scan cancelled. Payment unchanged.'
-                      : 'Scan cancelled. Choose a scan or enter the price.',
+                    scanning === 'change'
+                      ? 'Scan cancelled. No change added.'
+                      : scanning === 'banknote'
+                        ? 'Scan cancelled. Payment unchanged.'
+                        : 'Scan cancelled. Choose a scan or enter the price.',
                   );
                 }}
               />
@@ -232,6 +245,7 @@ export function Shopping({
                     </div>
                   </dl>
                   <strong>{balanceText(purchase)}</strong>
+                  {lastChange !== undefined && <strong>{changeReport(purchase, rupees)}</strong>}
                 </section>
                 {resetting ? (
                   <div className="shop-entry">
@@ -263,6 +277,43 @@ export function Shopping({
                       review();
                     }}
                   >
+                    {kind === 'payment' && expected !== null && (
+                      <button
+                        type="button"
+                        className="shop-primary"
+                        onClick={() => {
+                          setDraft('');
+                          setState(shoppingReducer(state, { type: 'cancel', revision }));
+                          setChecking(true);
+                          void say(
+                            spokenBalance(purchase, false) +
+                              ' Scan one returned note or enter additional change, including coins.',
+                          );
+                        }}
+                      >
+                        Verify change
+                      </button>
+                    )}
+                    {kind === 'change' && (
+                      <>
+                        <button
+                          type="button"
+                          className="shop-primary"
+                          onClick={() => startScan('change')}
+                        >
+                          Scan returned banknote
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            cancelEntry();
+                            void say('Back to payments. ' + spokenBalance(purchase));
+                          }}
+                        >
+                          Back to payments
+                        </button>
+                      </>
+                    )}
                     {kind === 'payment' && (
                       <button
                         type="button"
@@ -287,7 +338,12 @@ export function Shopping({
                       </>
                     )}
                     <label htmlFor="shop-input">
-                      {kind === 'price' ? 'Purchase price' : 'Add payment'} (PKR)
+                      {kind === 'change'
+                        ? 'Add received change or coins'
+                        : kind === 'price'
+                          ? 'Purchase price'
+                          : 'Add payment'}{' '}
+                      (PKR)
                     </label>
                     <input
                       ref={input}
@@ -318,7 +374,12 @@ export function Shopping({
                 )}
                 {price !== null && !pending && !resetting && !editingPrice && (
                   <div className="shop-actions">
-                    {last !== undefined && (
+                    {lastChange !== undefined && (
+                      <button onClick={() => apply('undo', 'change')}>
+                        Undo last change ({rupees(lastChange)})
+                      </button>
+                    )}
+                    {!checking && last !== undefined && (
                       <button onClick={() => apply('undo')}>
                         Undo last payment ({rupees(last)})
                       </button>

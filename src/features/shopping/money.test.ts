@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  changeReport,
+  confirmScannedAmount,
   initialShoppingState,
   parseRupees,
   shoppingReducer,
@@ -107,5 +109,43 @@ describe('shopping cash workflow', () => {
 
   it('rejects totals that would lose integer precision', () => {
     expect(propose(paid, 'payment', String(Number.MAX_SAFE_INTEGER)).error).toBe('totalTooLarge');
+  });
+});
+
+describe('received change verification', () => {
+  const paid = enter(enter(initialShoppingState, 'price', '370'), 'payment', '500');
+  it('combines scanned notes and manually entered coins independently of the payment', () => {
+    const first = confirmScannedAmount(paid, 'change', 100);
+    expect(changeReport(first.purchase)).toBe('100 rupees received. 30 rupees still missing.');
+    const second = confirmScannedAmount(first, 'change', 20);
+    const exact = enter(second, 'change', '10');
+    expect(changeReport(exact.purchase)).toBe('130 rupees received. Correct change.');
+    const extra = confirmScannedAmount(exact, 'change', 50);
+    expect(changeReport(extra.purchase)).toBe('180 rupees received. 50 rupees extra.');
+    const undo = shoppingReducer(extra, { type: 'undo', kind: 'change', revision: extra.revision });
+    expect(undo.purchase).toEqual(exact.purchase);
+    expect(undo.purchase.payments).toEqual([500]);
+  });
+  it('keeps confirmed change through edits and pauses comparison while payment is incomplete', () => {
+    const counted = confirmScannedAmount(paid, 'change', 100);
+    const edited = enter(counted, 'price', '400');
+    expect(changeReport(edited.purchase)).toContain('Correct change');
+    const undone = shoppingReducer(edited, {
+      type: 'undo',
+      kind: 'payment',
+      revision: edited.revision,
+    });
+    expect(changeReport(undone.purchase)).toContain('Finish payment');
+    expect(confirmScannedAmount(undone, 'change', 50).error).toBe('paymentIncomplete');
+    const reset = shoppingReducer(undone, { type: 'reset', revision: undone.revision });
+    expect(changeReport(reset.purchase)).toBe('');
+  });
+  it('counts only confirmed amounts and reports unexpected change on exact payment', () => {
+    const exact = enter(paid, 'price', '500');
+    const pending = propose(exact, 'change', '25');
+    expect(changeReport(pending.purchase)).toBe('');
+    const cancel = shoppingReducer(pending, { type: 'cancel', revision: pending.revision });
+    expect(cancel.purchase.receivedChange).toEqual([]);
+    expect(changeReport(enter(cancel, 'change', '25').purchase)).toContain('25 rupees extra');
   });
 });
