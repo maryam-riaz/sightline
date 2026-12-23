@@ -134,6 +134,45 @@ describe('camera recovery', () => {
     await ready;
     expect(tracks).toHaveLength(1);
   });
+  it.each(['silent', 'throwing', 'fixed timestamp'])(
+    'accepts moving video with %s frame callbacks',
+    async (mode) => {
+      if (mode === 'throwing')
+        video.requestVideoFrameCallback = () => {
+          throw new Error('Unavailable');
+        };
+      const ready = ensureCamera(video);
+      await vi.advanceTimersByTimeAsync(80);
+      if (mode === 'fixed timestamp') {
+        deliver(0);
+        deliver(0);
+      }
+      video.currentTime += 0.1;
+      await vi.advanceTimersByTimeAsync(60);
+      await ready;
+      expect(tracks).toHaveLength(1);
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
+  it('uses advancing frame counts when timestamps are fixed', async () => {
+    const ready = ensureCamera(video);
+    await vi.advanceTimersByTimeAsync(0);
+    for (const presentedFrames of [11, 12])
+      frame(0, { mediaTime: 0, presentedFrames } as VideoFrameCallbackMetadata);
+    await ready;
+    expect(tracks).toHaveLength(1);
+    expect(vi.getTimerCount()).toBe(0);
+  });
+  it('does not accept clock changes when playback remains paused', async () => {
+    const ready = ensureCamera(video);
+    await vi.advanceTimersByTimeAsync(10);
+    Object.assign(video, { paused: true, currentTime: 2 });
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(tracks).toHaveLength(2);
+    deliver(1);
+    deliver(2);
+    await ready;
+  });
   it('shares one restart when the video stalls', async () => {
     const one = ensureCamera(video);
     const two = ensureCamera(video);
