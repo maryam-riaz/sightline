@@ -1,10 +1,15 @@
-import type { PriceRequest } from '../../../shared/priceSchemas';
-import { PriceScanner, scanInstructions } from './PriceScanner';
+import { type ScanSource, PriceScanner, scanInstructions } from './PriceScanner';
 import { GuidedShopping } from './GuidedShopping';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { Say } from '../../output/say';
 import { unlockSpeech } from '../../output/speech';
-import { initialShoppingState, shoppingReducer, summarizePurchase, type Purchase } from './money';
+import {
+  initialShoppingState,
+  confirmScannedAmount,
+  shoppingReducer,
+  summarizePurchase,
+  type Purchase,
+} from './money';
 import './shopping.css';
 
 function rupees(value: number) {
@@ -40,7 +45,7 @@ export function Shopping({
   say,
   onClose,
 }: ShoppingProps) {
-  const [scanning, setScanning] = useState<PriceRequest['source'] | null>(null);
+  const [scanning, setScanning] = useState<ScanSource | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const [state, setState] = useState(initialShoppingState);
@@ -74,30 +79,39 @@ export function Shopping({
     );
   }
 
-  function startScan(source: PriceRequest['source']) {
+  function startScan(source: ScanSource) {
     setScanning(source);
     void say(scanInstructions[source]);
   }
 
   function confirmScan(amount: number) {
-    const proposed = shoppingReducer(state, {
-      type: 'propose',
-      kind: 'price',
-      input: String(amount),
-      revision,
-    });
-    const next = shoppingReducer(proposed, { type: 'confirm', revision: proposed.revision });
+    const payment = scanning === 'banknote';
+    const next = confirmScannedAmount(state, payment ? 'payment' : 'price', amount);
     setState(next);
     setScanning(null);
     setEditingPrice(false);
     setDraft('');
+    if (next.error) {
+      void say('Payment could not be added. Check the total.');
+      return;
+    }
+    if (payment) {
+      void say(
+        amount +
+          ' rupees added. Set this note aside. Paid ' +
+          summarizePurchase(next.purchase).paid +
+          ' rupees. ' +
+          balanceText(next.purchase, (value) => value + ' rupees'),
+      );
+      return;
+    }
     void say(
       'Price confirmed. ' +
         amount +
         ' rupees. ' +
         (payments.length
           ? balanceText(next.purchase, (value) => value + ' rupees')
-          : 'Enter the payment amount.'),
+          : 'Scan one banknote or enter the payment amount.'),
     );
   }
 
@@ -186,7 +200,11 @@ export function Shopping({
                 onConfirm={confirmScan}
                 onCancel={() => {
                   setScanning(null);
-                  void say('Scan cancelled. Choose a scan or enter the price.');
+                  void say(
+                    scanning === 'banknote'
+                      ? 'Scan cancelled. Payment unchanged.'
+                      : 'Scan cancelled. Choose a scan or enter the price.',
+                  );
                 }}
               />
             ) : (
@@ -245,6 +263,15 @@ export function Shopping({
                       review();
                     }}
                   >
+                    {kind === 'payment' && (
+                      <button
+                        type="button"
+                        className="shop-primary"
+                        onClick={() => startScan('banknote')}
+                      >
+                        Scan banknote
+                      </button>
+                    )}
                     {kind === 'price' && (
                       <>
                         <button

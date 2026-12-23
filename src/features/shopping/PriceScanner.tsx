@@ -3,7 +3,7 @@ import { printedRupees, type PriceRequest } from '../../../shared/priceSchemas';
 import { DescribeError } from '../../ai/client';
 import { formatError, formatImageIssue } from '../../ai/format';
 import { checkFrame } from '../../ai/imageCheck';
-import { inspectPrice } from '../../ai/inspectClient';
+import { inspectPrice, inspectBanknote } from '../../ai/inspectClient';
 import { CameraError, captureFrame, ensureCamera } from '../../input/camera';
 import { GesturePad } from './GesturePad';
 import { useAppGestures } from '../../input/gestures';
@@ -12,24 +12,38 @@ import type { Say } from '../../output/say';
 import { playCue } from '../../output/cues';
 import { vibrate } from '../../output/haptics';
 
-type Source = PriceRequest['source'];
+export type ScanSource = PriceRequest['source'] | 'banknote';
+const noteInstructions = 'Hold one Pakistani banknote flat with all four corners in view.';
+const scanNames = { tag: 'Price tag', receipt: 'Receipt total', banknote: 'Banknote' };
 export const scanInstructions = {
+  banknote: noteInstructions + ' Double tap the center to scan.',
   tag: 'Point the camera at one price tag. Double tap the center to scan.',
   receipt: 'Point the camera at the final total on the receipt. Double tap the center to scan.',
 };
 
-export function guidedScanInstructions(source: Source) {
+export function guidedScanInstructions(source: ScanSource) {
+  if (source === 'banknote')
+    return noteInstructions + ' Double tap anywhere to scan. Swipe down to cancel.';
   const subject = source === 'tag' ? 'one price tag' : 'the final total on the receipt';
   return 'Point the camera at ' + subject + '. Double tap anywhere to scan. Swipe down to cancel.';
 }
 
 interface Props {
   guidedHoldMs?: number;
-  source: Source;
+  source: ScanSource;
   videoRef: RefObject<HTMLVideoElement | null>;
   say: Say;
   onConfirm: (amount: number) => void;
   onCancel: () => void;
+}
+
+// A pointer-up can replace the scanner with a payment button under the same finger.
+// Suppress the browser's follow-up touch click while keeping keyboard and AT activation.
+function preventTouchClick(button: HTMLButtonElement | null) {
+  if (!button) return;
+  const prevent = (event: TouchEvent) => event.preventDefault();
+  button.addEventListener('touchstart', prevent, { passive: false });
+  return () => button.removeEventListener('touchstart', prevent);
 }
 
 // The busy state unmounts this recognizer between capture and confirmation.
@@ -59,6 +73,7 @@ function ScanAction({
   return (
     <button
       type="button"
+      ref={preventTouchClick}
       className="scan-action"
       autoFocus
       {...bind()}
@@ -81,7 +96,7 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
   const [candidate, setCandidate] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
   const active = useRef<AbortController | null>(null);
-  const name = source === 'tag' ? 'Price tag' : 'Receipt total';
+  const name = scanNames[source];
 
   useEffect(() => () => active.current?.abort(), []);
 
@@ -103,7 +118,7 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
     setBusy(true);
     playCue('capture');
     vibrate('capture');
-    announce(source === 'tag' ? 'Reading price tag.' : 'Reading receipt total.');
+    announce('Reading ' + name.toLowerCase() + '.');
     try {
       const video = videoRef.current;
       if (!video) throw new Error('Camera unavailable');
@@ -116,18 +131,28 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
       }
       const image = await captureFrame(video);
       signal.throwIfAborted();
-      const result = await inspectPrice(
-        { task: 'readPrice', requestId: newId('r'), source, image },
-        signal,
-      );
+      const requestId = newId('r');
+      const result =
+        source === 'banknote'
+          ? await inspectBanknote({ task: 'identifyBanknote', requestId, image }, signal)
+          : await inspectPrice({ task: 'readPrice', requestId, source, image }, signal);
       signal.throwIfAborted();
-      const amount = printedRupees(result.printed);
+      const banknote = result.task === 'identifyBanknote';
+      const amount = printedRupees(banknote ? result.denomination : result.printed);
       if (result.outcome !== 'readable' || amount === null) {
         const reasons = {
-          multiple: 'Several amounts are visible. Frame only the one you want.',
-          missing: name + ' was not found. Move the camera slightly.',
-          unclear: 'The digits are unclear. Hold still and improve the lighting.',
-          unsupported: 'Only whole Pakistani rupees are supported.',
+          multiple: banknote
+            ? 'Several notes are visible. Separate them and show one note.'
+            : 'Several amounts are visible. Frame only the one you want.',
+          missing: banknote
+            ? 'No banknote found. Center one note in front of the camera.'
+            : name + ' was not found. Move the camera slightly.',
+          unclear: banknote
+            ? 'I could not read the note. Flatten it, improve the light or try the other side.'
+            : 'The digits are unclear. Hold still and improve the lighting.',
+          unsupported: banknote
+            ? 'This currency is unsupported. Show one Pakistani banknote.'
+            : 'Only whole Pakistani rupees are supported.',
           readable: 'I could not verify the amount.',
         };
         announce(reasons[result.outcome] + ' Double tap to retry.');
@@ -139,7 +164,9 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
           name +
           ' appears to be ' +
           amount +
-          ' rupees. Double tap to confirm or swipe down to retake.',
+          (banknote
+            ? ' rupees. Double tap to add this payment or swipe down to retake.'
+            : ' rupees. Double tap to confirm or swipe down to retake.'),
       );
     } catch (error) {
       if (signal.aborted) return;

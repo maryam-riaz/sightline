@@ -103,3 +103,19 @@ export function shoppingReducer(state: ShoppingState, action: ShoppingAction): S
     }
   }
 }
+
+// Both Shopping interfaces call this only after the user confirms a scanned amount.
+export function confirmScannedAmount(
+  state: ShoppingState,
+  kind: 'price' | 'payment',
+  amount: number,
+) {
+  const proposed = shoppingReducer(state, {
+    type: 'propose',
+    kind,
+    input: String(amount),
+    revision: state.revision,
+  });
+  if (!proposed.pending) return proposed;
+  return shoppingReducer(proposed, { type: 'confirm', revision: proposed.revision });
+}

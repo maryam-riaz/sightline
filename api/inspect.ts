@@ -1,3 +1,9 @@
+import {
+  BanknoteRequestSchema,
+  mockBanknoteResponse,
+  type BanknoteResponse,
+} from '../shared/banknoteSchemas.js';
+import { identifyBanknote } from './_lib/banknote.js';
 import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { z } from 'zod';
 import {
@@ -14,7 +20,11 @@ import { findTarget } from './_lib/find.js';
 import { ModelError } from './_lib/gemini.js';
 import { slog } from './_lib/log.js';
 
-const requestSchema = z.discriminatedUnion('task', [InspectionRequestSchema, PriceRequestSchema]);
+const requestSchema = z.discriminatedUnion('task', [
+  InspectionRequestSchema,
+  PriceRequestSchema,
+  BanknoteRequestSchema,
+]);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const started = Date.now();
@@ -37,8 +47,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   requestId = parsed.data.requestId;
 
   try {
-    let body: InspectionResponse | PriceResponse;
-    if (process.env.MOCK_AI === 'true') {
+    let body: InspectionResponse | PriceResponse | BanknoteResponse;
+    const mock = process.env.MOCK_AI === 'true';
+    if (parsed.data.task === 'identifyBanknote') {
+      if (mock) body = mockBanknoteResponse(requestId);
+      else {
+        const { output, modelMs } = await identifyBanknote(image);
+        body = {
+          requestId,
+          task: 'identifyBanknote',
+          ...output,
+          timing: { modelMs, totalMs: 0 },
+          mock: false,
+        };
+      }
+    } else if (mock) {
       body =
         parsed.data.task === 'readPrice'
           ? mockPriceResponse(parsed.data)

@@ -1,4 +1,10 @@
 import {
+  BanknoteRequestSchema,
+  BanknoteResponseSchema,
+  mockBanknoteResponse,
+  type BanknoteRequest,
+} from '../../shared/banknoteSchemas';
+import {
   PriceRequestSchema,
   PriceResponseSchema,
   mockPriceResponse,
@@ -49,4 +55,17 @@ export async function inspectPrice(input: PriceRequest, signal?: AbortSignal) {
   if (response.source !== req.source)
     throw new DescribeError('MODEL_ERROR', 'Unexpected price source', req.requestId);
   return response;
+}
+
+export async function inspectBanknote(input: BanknoteRequest, signal?: AbortSignal) {
+  if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS)
+    throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
+  const parsed = BanknoteRequestSchema.safeParse(input);
+  if (!parsed.success)
+    throw new DescribeError('BAD_REQUEST', 'Invalid banknote request', input.requestId);
+  const req = parsed.data;
+  const mock = import.meta.env.VITE_USE_MOCK_API === 'true';
+  log.info('api.request', { requestId: req.requestId, task: req.task, mock });
+  if (mock) return mockBanknoteResponse(req.requestId);
+  return postImage('/api/inspect', req, BanknoteResponseSchema, signal);
 }
