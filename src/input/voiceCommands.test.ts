@@ -98,20 +98,21 @@ it('delivers a synchronous startup failure after session registration', () => {
   expect(done).toHaveBeenCalledWith({ kind: 'failed' });
 });
 
-it('releases playback for recognition, then returns to playback before replying', () => {
-  const session = { type: 'playback' };
+it('waits for stop without overriding the browser audio session', () => {
+  const setType = vi.fn();
+  const session = Object.defineProperty({}, 'type', { get: () => 'auto', set: setType });
   vi.stubGlobal('navigator', { audioSession: session });
   const stop = vi.fn();
   Object.assign(mic, { stop });
   const done = vi.fn();
   listen(parseCommand, done);
-  expect(session.type).toBe('auto');
+  expect(setType).not.toHaveBeenCalled();
   mic.hear('read');
   expect(stop).toHaveBeenCalledOnce();
   expect(mic.abort).not.toHaveBeenCalled();
   expect(done).not.toHaveBeenCalled();
   mic.onend();
-  expect(session.type).toBe('playback');
+  expect(setType).not.toHaveBeenCalled();
   expect(done).not.toHaveBeenCalled();
   vi.advanceTimersByTime(250);
   expect(done).toHaveBeenCalledWith({ kind: 'heard', value: { type: 'mode', mode: 'read' } });
