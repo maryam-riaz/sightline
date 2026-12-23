@@ -3,6 +3,7 @@ import type { Say } from '../../output/say';
 import { GesturePad } from './GesturePad';
 import { type ScanSource, PriceScanner, guidedScanInstructions } from './PriceScanner';
 import {
+  changeReport,
   confirmScannedAmount,
   shoppingReducer,
   summarizePurchase,
@@ -18,7 +19,7 @@ interface Props {
   close: () => void;
 }
 
-type Page = 'menu' | 'price' | 'payment' | 'confirm' | 'reset' | 'undo';
+type Page = 'menu' | 'price' | 'payment' | 'change' | 'confirm' | 'reset' | 'undo' | 'undoChange';
 const navigation =
   'Swipe right or left for options. Double tap anywhere to select. Hold to repeat. Swipe down to go back.';
 const digits = [
@@ -45,7 +46,16 @@ function summary(state: ShoppingState) {
     : expected
       ? expected + ' rupees expected change.'
       : 'Paid in full. No change due.';
-  return 'Price ' + price + ' rupees. Paid ' + paid + ' rupees. ' + balance;
+  return (
+    'Price ' +
+    price +
+    ' rupees. Paid ' +
+    paid +
+    ' rupees. ' +
+    balance +
+    ' ' +
+    changeReport(state.purchase)
+  );
 }
 
 export function GuidedShopping({ state, update, say, longPressMs, videoRef, close }: Props) {
@@ -57,8 +67,15 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
   const [notice, setNotice] = useState('');
   const { purchase, revision, pending } = state;
   const last = purchase.payments.at(-1);
+  const lastChange = purchase.receivedChange.at(-1);
+  const { expected, changeShort } = summarizePurchase(purchase);
+  const checking = expected !== null && (expected > 0 || lastChange !== undefined);
+  const changeActions = ['Scan returned banknote', 'Enter received change'];
   const options = [
+    ...(checking ? changeActions : []),
+    ...(lastChange !== undefined ? ['Undo last change'] : []),
     ...(purchase.price === null ? [] : ['Add payment', 'Scan banknote', 'Hear totals']),
+    ...(expected === 0 && !checking ? changeActions : []),
     'Scan price tag',
     'Scan receipt',
     purchase.price === null ? 'Enter price' : 'Edit price',
@@ -66,7 +83,7 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
     ...(purchase.price === null ? [] : ['New purchase']),
     'Close Shopping',
   ];
-  const entering = page === 'price' || page === 'payment';
+  const entering = page === 'price' || page === 'payment' || page === 'change';
   const choices = entering ? digits : options;
   const selected = choices[index];
   const current = amount ? 'Entered ' + amount.split('').join(' ') + '.' : 'No digits entered.';
@@ -74,7 +91,13 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
   let label = selected;
   let prompt = selected + '. ' + navigation;
   if (page === 'menu' && index === 0) {
-    const hint = purchase.price === null ? '' : 'Swipe right to scan a banknote. ';
+    const hint = checking
+      ? changeShort
+        ? 'Swipe right to enter coins. '
+        : ''
+      : purchase.price === null || lastChange !== undefined
+        ? ''
+        : 'Swipe right to scan a banknote. ';
     prompt = 'Shopping. ' + summary(state) + ' ' + hint + prompt;
   }
   if (entering) {
@@ -89,8 +112,13 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
   } else if (page === 'confirm' && pending) {
     label = 'Confirm ' + pending.kind + ' of ' + pending.amount + ' rupees';
     prompt = label + '? Double tap to confirm or swipe down to edit.';
-  } else if (page === 'reset' || page === 'undo') {
-    label = page === 'reset' ? 'Clear this purchase' : 'Undo last payment of ' + last + ' rupees';
+  } else if (page === 'reset' || page === 'undo' || page === 'undoChange') {
+    label =
+      page === 'undoChange'
+        ? 'Undo returned change of ' + lastChange + ' rupees'
+        : page === 'reset'
+          ? 'Clear this purchase'
+          : 'Undo last payment of ' + last + ' rupees';
     prompt = label + '? Double tap to confirm or swipe down to cancel.';
   }
   const message = notice ? notice + ' ' + prompt : prompt;
@@ -129,7 +157,7 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
 
   function back() {
     if (page === 'menu') return close();
-    if (page === 'confirm' && pending && pending.kind !== 'change') {
+    if (page === 'confirm' && pending) {
       update(shoppingReducer(state, { type: 'cancel', revision }));
       go(pending.kind);
       return;
@@ -159,6 +187,11 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
     }
     if (page === 'confirm')
       return finish(shoppingReducer(state, { type: 'confirm', revision }), 'Amount confirmed.');
+    if (page === 'undoChange')
+      return finish(
+        shoppingReducer(state, { type: 'undo', kind: 'change', revision }),
+        'Last change entry removed.',
+      );
     if (page === 'undo')
       return finish(
         shoppingReducer(state, { type: 'undo', kind: 'payment', revision }),
@@ -167,6 +200,16 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
     if (page === 'reset')
       return finish(shoppingReducer(state, { type: 'reset', revision }), 'New purchase.');
     switch (selected) {
+      case 'Scan returned banknote':
+        setScan('change');
+        void say(guidedScanInstructions('change'));
+        break;
+      case 'Enter received change':
+        go('change', 'Enter only the additional change received, including coins.');
+        break;
+      case 'Undo last change':
+        go('undoChange');
+        break;
       case 'Scan banknote':
         setScan('banknote');
         void say(guidedScanInstructions('banknote'));
@@ -212,12 +255,14 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
           go('menu', 'Scan cancelled.');
         }}
         onConfirm={(value) => {
-          const payment = scan === 'banknote';
-          const next = confirmScannedAmount(state, payment ? 'payment' : 'price', value);
-          if (next.error) return finish(next, 'Payment could not be added. Check the total.');
+          const kind = scan === 'change' ? 'change' : scan === 'banknote' ? 'payment' : 'price';
+          const next = confirmScannedAmount(state, kind, value);
+          if (next.error) return finish(next, 'Amount could not be added. Check the total.');
           finish(
             next,
-            payment ? value + ' rupees added. Set this note aside.' : 'Price confirmed.',
+            kind === 'price'
+              ? 'Price confirmed.'
+              : value + ' rupees added as ' + kind + '. Set this note aside.',
           );
         }}
       />

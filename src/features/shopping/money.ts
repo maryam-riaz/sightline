@@ -107,7 +107,7 @@ export function shoppingReducer(state: ShoppingState, action: ShoppingAction): S
 // Both Shopping interfaces call this only after the user confirms a scanned amount.
 export function confirmScannedAmount(
   state: ShoppingState,
-  kind: 'price' | 'payment',
+  kind: CashEntry['kind'],
   amount: number,
 ) {
   const proposed = shoppingReducer(state, {
@@ -118,4 +118,18 @@ export function confirmScannedAmount(
   });
   if (!proposed.pending) return proposed;
   return shoppingReducer(proposed, { type: 'confirm', revision: proposed.revision });
+}
+
+/** The same comparison is shown in the dialog and spoken in both shopping flows. */
+export function changeReport(
+  purchase: Purchase,
+  format: (value: number) => string = (value) => value + ' rupees',
+) {
+  const { expected, received, changeShort, changeExtra } = summarizePurchase(purchase);
+  if (!received) return '';
+  const counted = format(received) + ' received.';
+  if (expected === null) return counted + ' Finish payment to check change.';
+  if (changeShort) return counted + ' ' + format(changeShort) + ' still missing.';
+  if (changeExtra) return counted + ' ' + format(changeExtra) + ' extra.';
+  return counted + ' Correct change.';
 }

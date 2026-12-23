@@ -12,16 +12,24 @@ import type { Say } from '../../output/say';
 import { playCue } from '../../output/cues';
 import { vibrate } from '../../output/haptics';
 
-export type ScanSource = PriceRequest['source'] | 'banknote';
+export type ScanSource = PriceRequest['source'] | 'banknote' | 'change';
 const noteInstructions = 'Hold one Pakistani banknote flat with all four corners in view.';
-const scanNames = { tag: 'Price tag', receipt: 'Receipt total', banknote: 'Banknote' };
+const scanNames = {
+  tag: 'Price tag',
+  receipt: 'Receipt total',
+  banknote: 'Banknote',
+  change: 'Returned banknote',
+};
 export const scanInstructions = {
+  change: 'Show one banknote received as change. Double tap the center to scan.',
   banknote: noteInstructions + ' Double tap the center to scan.',
   tag: 'Point the camera at one price tag. Double tap the center to scan.',
   receipt: 'Point the camera at the final total on the receipt. Double tap the center to scan.',
 };
 
 export function guidedScanInstructions(source: ScanSource) {
+  if (source === 'change')
+    return 'Show one banknote received as change. Double tap anywhere to scan. Swipe down to cancel.';
   if (source === 'banknote')
     return noteInstructions + ' Double tap anywhere to scan. Swipe down to cancel.';
   const subject = source === 'tag' ? 'one price tag' : 'the final total on the receipt';
@@ -133,7 +141,7 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
       signal.throwIfAborted();
       const requestId = newId('r');
       const result =
-        source === 'banknote'
+        source === 'banknote' || source === 'change'
           ? await inspectBanknote({ task: 'identifyBanknote', requestId, image }, signal)
           : await inspectPrice({ task: 'readPrice', requestId, source, image }, signal);
       signal.throwIfAborted();
@@ -164,9 +172,11 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
           name +
           ' appears to be ' +
           amount +
-          (banknote
-            ? ' rupees. Double tap to add this payment or swipe down to retake.'
-            : ' rupees. Double tap to confirm or swipe down to retake.'),
+          (source === 'change'
+            ? ' rupees. Double tap to count this as received change or swipe down to retake.'
+            : banknote
+              ? ' rupees. Double tap to add this payment or swipe down to retake.'
+              : ' rupees. Double tap to confirm or swipe down to retake.'),
       );
     } catch (error) {
       if (signal.aborted) return;
