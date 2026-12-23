@@ -1,0 +1,99 @@
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { listen, parseCommand, parseName } from './voiceCommands';
+
+let mic: FakeMic;
+class FakeMic {
+  start = vi.fn();
+  abort = vi.fn();
+  onresult!: (event: { results: { transcript: string }[][] }) => void;
+  onend!: () => void;
+  onerror!: (event: { error: string }) => void;
+  hear(transcript: string) {
+    this.onresult({ results: [[{ transcript }]] });
+  }
+}
+beforeEach(() => {
+  vi.useFakeTimers();
+  mic = new FakeMic();
+  vi.stubGlobal('window', {
+    webkitSpeechRecognition: vi.fn(function () {
+      return mic;
+    }),
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
+
+it('holds a command until microphone shutdown and ignores late events', () => {
+  const done = vi.fn();
+  listen(parseCommand, done);
+  mic.hear('Open Clothing');
+  mic.onerror({ error: 'aborted' });
+  vi.advanceTimersByTime(600);
+  expect(done).not.toHaveBeenCalled();
+  mic.onend();
+  expect(done).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(250);
+  expect(done).toHaveBeenCalledWith({
+    kind: 'heard',
+    value: { type: 'open', feature: 'clothing' },
+  });
+  mic.onend();
+  mic.hear('Read');
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledOnce();
+});
+it('also waits for shutdown before speaking a label name', () => {
+  const done = vi.fn();
+  listen(parseName, done);
+  mic.abort.mockImplementation(() => mic.onend());
+  mic.hear('Green tea.');
+  expect(done).not.toHaveBeenCalled();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledWith({ kind: 'heard', value: 'Green tea' });
+  expect(mic.abort).toHaveBeenCalledOnce();
+});
+it('cancelling during shutdown prevents a delayed command', () => {
+  const done = vi.fn();
+  const session = listen(parseCommand, done);
+  mic.hear('Take a photo');
+  mic.onend();
+  session.cancel();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledWith({ kind: 'cancelled' });
+  expect(done).toHaveBeenCalledOnce();
+});
+it('recovers when end never arrives', () => {
+  const done = vi.fn();
+  listen(parseCommand, done);
+  mic.onerror({ error: 'not-allowed' });
+  vi.advanceTimersByTime(2000);
+  expect(done).toHaveBeenCalledWith({ kind: 'denied' });
+  mic.onend();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledOnce();
+});
+it('handles a silent end without aborting again', () => {
+  const done = vi.fn();
+  listen(parseCommand, done);
+  mic.onend();
+  vi.runAllTimers();
+  expect(mic.abort).not.toHaveBeenCalled();
+  expect(done).toHaveBeenCalledWith({ kind: 'silent' });
+});
+it('delivers a synchronous startup failure after session registration', () => {
+  vi.stubGlobal('window', {
+    SpeechRecognition: class extends FakeMic {
+      start = vi.fn(() => {
+        throw Error('blocked');
+      });
+    },
+  });
+  const done = vi.fn();
+  listen(parseCommand, done);
+  expect(done).not.toHaveBeenCalled();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledWith({ kind: 'failed' });
+});

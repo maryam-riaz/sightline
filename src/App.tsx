@@ -59,7 +59,13 @@ import { Captions } from './output/Captions';
 import { bindCueSetting, playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
 import { bindHapticsSetting, vibrate } from './output/haptics';
 import { createSay } from './output/say';
-import { getLastSpoken, speechSupported, stopSpeaking, unlockSpeech } from './output/speech';
+import {
+  getLastSpoken,
+  restoreSpeechAfterMic,
+  speechSupported,
+  stopSpeaking,
+  unlockSpeech,
+} from './output/speech';
 import { BYSTANDER_NOTICE, TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { useSettingsMenu } from './settings/useSettingsMenu';
@@ -376,8 +382,11 @@ export default function App() {
     vibrate('tick');
     setListening(kind);
     const session = listen(parse, (result) => {
+      if (listener.current !== session) return;
       listener.current = null;
       setListening(null);
+      unlockAudio();
+      restoreSpeechAfterMic();
       log.info('action', { type: 'VOICE', for: kind, result: result.kind });
       done(result);
     });
@@ -403,7 +412,14 @@ export default function App() {
     runCommandRef.current = runCommand;
     return bindVoice({ command: startVoice, name: startName });
   });
-  useEffect(() => () => listener.current?.cancel(), []);
+  useEffect(
+    () => () => {
+      const active = listener.current;
+      listener.current = null;
+      active?.cancel();
+    },
+    [],
+  );
   const featureProps = { videoRef, say, settings, close: closeFeature };
 
   const isTutorialIntro =
