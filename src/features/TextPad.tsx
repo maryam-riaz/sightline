@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Say } from '../output/say';
 
 interface Props {
@@ -15,8 +15,13 @@ interface Props {
 export function TextPad({ title, label, initial = '', maxLength, say, submit, cancel }: Props) {
   const [text, setText] = useState(initial);
   const [error, setError] = useState('');
+  // Phones often open the keyboard only after a real tap, so the first thing here is a big button.
+  const [opened, setOpened] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    void say(`${title}. ${label}. Then press Enter.`);
+    void say(
+      `${title}. ${label}. Tap the top of the screen to open the keyboard. Then press Enter.`,
+    );
   }, [say, title, label]);
 
   return (
@@ -31,16 +36,30 @@ export function TextPad({ title, label, initial = '', maxLength, say, submit, ca
       }}
     >
       <h1>{title}</h1>
+      {!opened && (
+        <button
+          type="button"
+          autoFocus
+          className="open-keyboard"
+          onClick={() => {
+            input.current?.focus();
+            setOpened(true);
+          }}
+        >
+          Open keyboard
+        </button>
+      )}
       <label htmlFor="feature-text">{label}</label>
       <input
         id="feature-text"
-        autoFocus
+        ref={input}
         autoComplete="off"
         enterKeyHint="done"
         maxLength={maxLength}
         value={text}
         aria-invalid={!!error}
         aria-describedby="feature-text-error"
+        onFocus={() => setOpened(true)}
         onChange={(event) => {
           setText(event.target.value);
           setError('');

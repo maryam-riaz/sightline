@@ -43,3 +43,7 @@
   display: block;
   font-size: 1.8rem;
 }
+.shop .open-keyboard {
+  min-height: 40dvh;
+  font-size: 1.6rem;
+}

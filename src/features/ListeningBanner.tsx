@@ -4,7 +4,7 @@ import { useEffect, useRef } from 'react';
  * Shown while the microphone is on. A popover, so it also appears above an open full-screen mode.
  * Touching anywhere cancels, and that touch does nothing else.
  */
-export function ListeningBanner({ cancel }: { cancel: () => void }) {
+export function ListeningBanner({ hint, cancel }: { hint: string; cancel: () => void }) {
   const banner = useRef<HTMLDivElement>(null);
   const cancelRef = useRef(cancel);
   useEffect(() => {
@@ -28,7 +28,7 @@ export function ListeningBanner({ cancel }: { cancel: () => void }) {
   return (
     <div ref={banner} popover="manual" className="listening" role="status">
       <strong>Listening</strong>
-      <span>Say a command. Touch anywhere to cancel.</span>
+      <span>{hint} Touch anywhere to cancel.</span>
     </div>
   );
 }
