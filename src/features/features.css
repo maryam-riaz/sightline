@@ -26,3 +26,20 @@
   padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem;
   color: var(--accent);
 }
+.listening {
+  position: fixed;
+  inset: 0 0 auto;
+  width: 100%;
+  margin: 0;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem 1.5rem;
+  border: 0;
+  border-bottom: 4px solid #000;
+  background: #ffd400;
+  color: #000;
+  font-size: 1.25rem;
+  text-align: center;
+}
+.listening strong {
+  display: block;
+  font-size: 1.8rem;
+}

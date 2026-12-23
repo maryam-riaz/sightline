@@ -210,6 +210,7 @@ export function PriceScanner({ guidedHoldMs, source, videoRef, say, onConfirm, o
           if (candidate === null) void scan();
           else onConfirm(candidate);
         }}
+        photo={candidate === null && !busy ? () => void scan() : undefined}
         back={candidate === null ? cancel : retry}
       />
     );

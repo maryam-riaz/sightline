@@ -208,6 +208,7 @@ export function Compare({ videoRef, say, longPressMs, close }: Props) {
         longPressMs={longPressMs}
         move={page.kind === 'results' ? move : undefined}
         select={select}
+        photo={page.kind === 'scan' ? () => void capture() : undefined}
         back={back}
       />
     </div>

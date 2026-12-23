@@ -1,4 +1,5 @@
 import type { Mode } from '../../shared/schemas';
+import { requestVoice } from '../input/padCommands';
 import type { Say } from '../output/say';
 import type { Settings } from '../settings/settings';
 import { MenuPad } from './MenuPad';
@@ -26,11 +27,12 @@ export function ModesMenu({ say, settings, open, setMode, close }: Props) {
   return (
     <MenuPad
       title="Modes"
-      intro="Modes menu."
+      intro="Modes menu. In any mode, tap with two fingers for a voice command."
       say={say}
       settings={settings}
       back={close}
       options={[
+        { label: 'Voice command', select: requestVoice },
         ...FEATURES.map(({ id, label }) => ({ label, select: () => open(id) })),
         { label: 'Describe', select: () => setMode('describe') },
         { label: 'Read', select: () => setMode('read') },
