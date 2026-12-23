@@ -1,7 +1,7 @@
 /**
  * Gemini call. Owner: Member 1.
  *
- * Sends the photo + prompt to Gemini, asks for JSON that matches ModelOutputSchema,
+ * Sends the photo + prompt to Gemini, asks for JSON that matches the task schema,
  * validates it, and returns it with the time the model took (modelMs).
  *
  * Errors the rest of the app understands (ModelError):
@@ -91,6 +91,18 @@ export async function callGemini(
   mode: Mode,
   detail: Detail,
 ): Promise<{ output: ModelOutput; modelMs: number }> {
+  return generateStructuredImage(imageBase64, buildPrompt(mode, detail), ModelOutputSchema, {
+    responseJsonSchema: mode === 'read' ? READ_JSON_SCHEMA : MODEL_JSON_SCHEMA,
+    ...(mode === 'read' ? { temperature: 0 } : {}),
+  });
+}
+
+export async function generateStructuredImage<T>(
+  imageBase64: string,
+  prompt: string,
+  schema: z.ZodType<T>,
+  config: { responseJsonSchema: Record<string, unknown>; temperature?: number },
+): Promise<{ output: T; modelMs: number }> {
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL;
   if (!apiKey || !model) {
@@ -108,18 +120,12 @@ export async function callGemini(
       contents: [
         {
           role: 'user',
-          parts: [
-            { inlineData: { mimeType: 'image/jpeg', data: imageBase64 } },
-            { text: buildPrompt(mode, detail) },
-          ],
+          parts: [{ inlineData: { mimeType: 'image/jpeg', data: imageBase64 } }, { text: prompt }],
         },
       ],
       config: {
         responseMimeType: 'application/json',
-        responseJsonSchema: mode === 'read' ? READ_JSON_SCHEMA : MODEL_JSON_SCHEMA,
-        // Read mode copies text, so no variety is wanted: temperature 0 (Member 2, read-v0.3).
-        // Describe keeps the model's default.
-        ...(mode === 'read' ? { temperature: 0 } : {}),
+        ...config,
       },
     });
     replyText = res.text;
@@ -142,7 +148,7 @@ export async function callGemini(
   } catch {
     throw new ModelError('MODEL_ERROR', 'Gemini returned invalid JSON');
   }
-  const parsed = ModelOutputSchema.safeParse(raw);
+  const parsed = schema.safeParse(raw);
   if (!parsed.success) {
     throw new ModelError('MODEL_ERROR', 'Gemini output did not match the schema');
   }

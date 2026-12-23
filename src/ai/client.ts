@@ -15,6 +15,8 @@
  *  [x] RATE_LIMITED is distinct: a 429 is not retried and the app says "The service is busy. Please
  *      try again in a minute." (formatError in format.read.ts)
  */
+import type { ZodType } from 'zod';
+import type { InspectionRequest, InspectionResponse } from '../../shared/inspectionSchemas';
 import { CONFIG } from '../../shared/config';
 import { mockDescribeResponse } from '../../shared/mock';
 import {
@@ -44,17 +46,22 @@ export const RETRY_DELAY_MS = 400;
 export const MIN_RETRY_BUDGET_MS = 1000;
 
 /** One try's outcome. A failure says whether it is worth a retry and what to log. */
-type Attempt =
-  | { ok: true; data: DescribeResponse; clientMs: number }
+type Attempt<T> =
+  | { ok: true; data: T; clientMs: number }
   | { ok: false; error: DescribeError; retryable: boolean; details: Record<string, unknown> };
 
-async function attemptOnce(
-  req: DescribeRequest,
+type ImageRequest = DescribeRequest | InspectionRequest;
+type ImageResponse = DescribeResponse | InspectionResponse;
+
+async function attemptOnce<T extends ImageResponse>(
+  url: string,
+  req: ImageRequest,
+  schema: ZodType<T>,
   signal: AbortSignal,
   started: number,
-): Promise<Attempt> {
+): Promise<Attempt<T>> {
   try {
-    const httpRes = await fetch('/api/describe', {
+    const httpRes = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', [CONFIG.REQUEST_ID_HEADER]: req.requestId },
       body: JSON.stringify(req),
@@ -79,8 +86,8 @@ async function attemptOnce(
       };
     }
 
-    const parsed = DescribeResponseSchema.safeParse(body);
-    if (!parsed.success) {
+    const parsed = schema.safeParse(body);
+    if (!parsed.success || parsed.data.requestId !== req.requestId) {
       return {
         ok: false,
         error: new DescribeError('MODEL_ERROR', 'Unexpected response from server', req.requestId),
@@ -88,7 +95,7 @@ async function attemptOnce(
         details: {
           code: 'MODEL_ERROR',
           message: 'response failed schema',
-          issues: parsed.error.issues.slice(0, 3),
+          issues: parsed.error?.issues.slice(0, 3),
         },
       };
     }
@@ -128,6 +135,15 @@ export async function describeImage(req: DescribeRequest): Promise<DescribeRespo
     return res;
   }
 
+  return postImage('/api/describe', req, DescribeResponseSchema);
+}
+
+export async function postImage<T extends ImageResponse>(
+  url: '/api/describe' | '/api/inspect',
+  req: ImageRequest,
+  schema: ZodType<T>,
+): Promise<T> {
+  const started = performance.now();
   // One deadline for the whole call, retry included: the user never waits longer than before.
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
@@ -135,7 +151,7 @@ export async function describeImage(req: DescribeRequest): Promise<DescribeRespo
 
   try {
     for (let attempt = 1; ; attempt++) {
-      const result = await attemptOnce(req, controller.signal, started);
+      const result = await attemptOnce(url, req, schema, controller.signal, started);
       if (result.ok) {
         const { data, clientMs } = result;
         log.info('api.response', {
@@ -143,9 +159,10 @@ export async function describeImage(req: DescribeRequest): Promise<DescribeRespo
           clientMs,
           serverMs: data.timing.totalMs,
           modelMs: data.timing.modelMs,
-          objects: data.objects.length,
+          ...('objects' in data
+            ? { objects: data.objects.length, imageIssue: data.imageIssue }
+            : { task: data.task, mock: data.mock }),
           confidence: data.confidence,
-          imageIssue: data.imageIssue,
           attempts: attempt,
         });
         return data;
