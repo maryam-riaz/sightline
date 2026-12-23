@@ -1,4 +1,3 @@
-import { createPortal } from 'react-dom';
 import { tapWord } from './settings/settings';
 /**
  * App shell: wires gestures → state → capture → API → speech/cues/captions.
@@ -58,7 +57,15 @@ import { DebugPanel } from './lib/DebugPanel';
 import { newId } from './lib/ids';
 import { exportLogs, isDebugMode, log } from './lib/logger';
 import { Captions } from './output/Captions';
-import { bindCueSetting, playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
+import {
+  bindCueSetting,
+  beginMicCuesPause,
+  endMicCuesPause,
+  playCue,
+  startThinking,
+  stopThinking,
+  unlockAudio,
+} from './output/cues';
 import { bindHapticsSetting, vibrate } from './output/haptics';
 import { createSay } from './output/say';
 import {
@@ -385,14 +392,14 @@ export default function App() {
     done: (result: ListenResult<T>) => void,
   ) => {
     stopSpeaking();
-    playCue('settings');
+    beginMicCuesPause();
     vibrate('tick');
     setListening(kind);
     const session = listen(parse, (result) => {
       if (listener.current !== session) return;
       listener.current = null;
       setListening(null);
-      unlockAudio();
+      endMicCuesPause();
       restoreSpeechAfterMic();
       log.info('action', { type: 'VOICE', for: kind, result: result.kind });
       done(result);
@@ -423,6 +430,7 @@ export default function App() {
     () => () => {
       const active = listener.current;
       listener.current = null;
+      if (active) endMicCuesPause();
       active?.cancel();
     },
     [],
@@ -580,28 +588,9 @@ export default function App() {
           cancel={() => listener.current?.cancel()}
         />
       )}
-      {blocked && !listening && (
-        <SpeechRecovery
-          retry={() => {
-            void say(getLastSpoken() || state.lastMessage);
-          }}
-        />
-      )}
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>
     </div>
-  );
-}
-
-// A direct action can re-authorize speech if the browser blocks the automatic reply.
-function SpeechRecovery({ retry }: { retry: () => void }) {
-  // Native modal dialogs make controls outside the dialog inert.
-  const host = document.querySelector('dialog[open]') ?? document.body;
-  return createPortal(
-    <button type="button" className="speech-retry" data-spoken-start onClick={retry}>
-      Tap to restore speech and repeat
-    </button>,
-    host,
   );
 }

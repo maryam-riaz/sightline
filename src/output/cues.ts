@@ -117,6 +117,20 @@ function audioContextClass(): AudioContextCtor | null {
   return g.AudioContext ?? g.webkitAudioContext ?? null;
 }
 
+// Keep Web Audio out of microphone capture and the first spoken response.
+// Recreate it from a real gesture, never from the recognition callback.
+let cuePhase: 'ready' | 'recording' | 'awaiting-touch' = 'ready';
+
+export function beginMicCuesPause() {
+  cuePhase = 'recording';
+  stopThinking();
+  releaseContext();
+}
+
+export function endMicCuesPause() {
+  cuePhase = 'awaiting-touch';
+}
+
 function releaseContext() {
   const old = ctx;
   ctx = null;
@@ -207,6 +221,7 @@ function schedule(c: AudioContext, out: AudioNode, tones: readonly Tone[]): void
 
 /** Plays a cue now. Returns false if it could not (no Web Audio, locked, suspended). */
 function sound(name: CueName): boolean {
+  if (cuePhase !== 'ready') return false;
   const c = getContext();
   if (!c || !master) return false;
   if (!ready(c)) {
@@ -287,6 +302,8 @@ export function msUntilCueEnds(): number {
  * and resumes it. Also runs automatically on every touch (userGesture.ts); cheap once audio runs.
  */
 export function unlockAudio(): void {
+  if (cuePhase === 'recording') return;
+  cuePhase = 'ready';
   const now = Date.now();
   if (ctx && (ctx.state === 'running' || resumeAttempt?.gesture)) {
     const frozen =

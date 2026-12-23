@@ -438,18 +438,23 @@ function cancelAll(reason: 'interrupted' | 'stopped'): void {
   }
 }
 
-/** The recording session may have paused speech or invalidated its previous unlock.
- * Resume now and allow the next genuine gesture to unlock it again if needed. */
+/** Clear stale native state only after recognition has released the microphone. */
 export function restoreSpeechAfterMic(): void {
   unlocked = false;
   unlockAttempt++;
   const synth = getSynth();
-  if (synth?.paused) {
-    try {
-      synth.resume();
-    } catch {
-      log.warn('speech.error', { reason: 'resume after microphone failed' });
-    }
+  if (!synth || active) return;
+  try {
+    synth.cancel();
+    lastCancelAt = Date.now();
+  } catch {
+    log.warn('speech.error', { reason: 'reset after microphone failed' });
+  }
+  // A native interruption may leave the engine idle even when paused is false.
+  try {
+    synth.resume();
+  } catch {
+    log.warn('speech.error', { reason: 'resume after microphone failed' });
   }
 }
 
