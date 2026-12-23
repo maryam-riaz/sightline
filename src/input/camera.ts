@@ -258,26 +258,42 @@ function freshFrame(video: HTMLVideoElement): Promise<boolean> {
   const initial = video.currentTime;
   return new Promise((resolve) => {
     let callback: number | undefined;
-    let first: number | undefined;
-    let poll: ReturnType<typeof setInterval> | undefined;
+    let previous: VideoFrameCallbackMetadata | undefined;
+    // A browser can expose frame callbacks but never deliver them for a live camera.
+    // Check playback in parallel, even if the callback API is present.
+    const poll = setInterval(() => {
+      if (video.currentTime > initial && isCameraReady(video)) finish(true);
+    }, 50);
+    let finished = false;
     const timer = setTimeout(() => finish(false), 1200);
     function finish(ok: boolean) {
+      if (finished) return;
+      finished = true;
       clearTimeout(timer);
-      if (poll !== undefined) clearInterval(poll);
-      if (callback !== undefined) video.cancelVideoFrameCallback(callback);
+      clearInterval(poll);
+      if (callback !== undefined) video.cancelVideoFrameCallback?.(callback);
       resolve(ok && !document.hidden && source === video.srcObject && isCameraReady(video));
     }
     function frame(_now: number, meta: VideoFrameCallbackMetadata) {
-      if (first !== undefined && meta.mediaTime > first) return finish(true);
-      first = meta.mediaTime;
-      callback = video.requestVideoFrameCallback(frame);
+      if (finished) return;
+      if (
+        previous &&
+        (meta.mediaTime > previous.mediaTime || meta.presentedFrames > previous.presentedFrames) &&
+        isCameraReady(video)
+      )
+        return finish(true);
+      previous = meta;
+      listen();
     }
-    if (typeof video.requestVideoFrameCallback === 'function')
-      callback = video.requestVideoFrameCallback(frame);
-    else
-      poll = setInterval(() => {
-        if (video.currentTime > initial && isCameraReady(video)) finish(true);
-      }, 50);
+    function listen() {
+      try {
+        callback = video.requestVideoFrameCallback?.(frame);
+      } catch {
+        // Keep the playback clock check running when registration fails.
+        callback = undefined;
+      }
+    }
+    listen();
   });
 }
 
@@ -290,7 +306,17 @@ async function recover(video: HTMLVideoElement) {
   if (document.hidden || video.srcObject !== original) throw new CameraError('NOT_READY');
   stopCamera('stalled');
   await startCamera(video);
-  if (!(await freshFrame(video))) throw new CameraError('NOT_READY');
+  if (!(await freshFrame(video))) {
+    log.warn('camera.error', {
+      code: 'NOT_READY',
+      when: 'afterRestart',
+      paused: video.paused,
+      readyState: video.readyState,
+      live: isStreamLive(),
+      muted: stream?.getVideoTracks()[0]?.muted,
+    });
+    throw new CameraError('NOT_READY');
+  }
 }
 export function ensureCamera(video: HTMLVideoElement): Promise<void> {
   recovering ??= recover(video).finally(() => {
