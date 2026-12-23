@@ -1,0 +1,28 @@
+/* Modes opened from the Modes menu. Pads and dialogs reuse shopping.css. */
+.mode-bar {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 76px);
+  left: max(16px, env(safe-area-inset-left));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  gap: 12px;
+  /* Only the buttons take touches; the gaps stay part of the gesture surface. */
+  pointer-events: none;
+}
+.app:has(.debug-panel) .mode-bar {
+  top: calc(46% + 64px);
+}
+.mode-bar .shop-open {
+  position: static;
+  flex: 1;
+  pointer-events: auto;
+}
+.feature-form {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  height: 100%;
+  overflow-y: auto;
+  padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem;
+  color: var(--accent);
+}

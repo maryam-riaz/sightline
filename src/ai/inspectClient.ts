@@ -27,7 +27,10 @@ import {
 import { log } from '../lib/logger';
 import { DescribeError, postImage } from './client';
 
-export async function inspectImage(input: InspectionRequest): Promise<InspectionResponse> {
+export async function inspectImage(
+  input: InspectionRequest,
+  signal?: AbortSignal,
+): Promise<InspectionResponse> {
   if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS) {
     throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
   }
@@ -44,7 +47,7 @@ export async function inspectImage(input: InspectionRequest): Promise<Inspection
     mock,
   });
   if (mock) return mockFindResponse(req.requestId, 'visible');
-  return postImage('/api/inspect', req, InspectionResponseSchema);
+  return postImage('/api/inspect', req, InspectionResponseSchema, signal);
 }
 
 export async function inspectPrice(input: PriceRequest, signal?: AbortSignal) {

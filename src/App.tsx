@@ -8,7 +8,7 @@
  */
 import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import type { AppAction } from '../shared/events';
-import type { Detail } from '../shared/schemas';
+import type { Detail, Mode } from '../shared/schemas';
 import { describeImage, DescribeError } from './ai/client';
 import { formatError, formatImageIssue, formatResponse, isImageAdvice } from './ai/format';
 import { checkFrame } from './ai/imageCheck';
@@ -19,7 +19,12 @@ import {
   startCamera,
   toCameraError,
 } from './input/camera';
+import { Compare } from './features/compare/Compare';
+import { FeatureDialog } from './features/FeatureDialog';
+import { Find } from './features/find/Find';
+import { ModesMenu } from './features/ModesMenu';
 import { Shopping } from './features/shopping/Shopping';
+import type { FeatureId } from './features/types';
 import { useAppGestures } from './input/gestures';
 import {
   BUSY_MESSAGE,
@@ -57,7 +62,8 @@ export default function App() {
     detail: (isStudyActive() && getStudySession()?.condition) || settings.defaultDetail,
     ...(settings.onboarded ? {} : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
   });
-  const [guidedShopping, setGuidedShopping] = useState(false);
+  // The full-screen mode that is open, if any (src/features/). Describe and Read stay on the main screen.
+  const [feature, setFeature] = useState<FeatureId | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const unlocked = useRef(false);
   const stateRef = useRef(state);
@@ -183,10 +189,10 @@ export default function App() {
           break;
         case 'NEXT_MODE':
         case 'PREV_MODE': {
-          const shopping = a.type === 'NEXT_MODE' ? s.mode === 'read' : s.mode === 'describe';
-          if (shopping && !isStudyActive()) {
+          const menu = a.type === 'NEXT_MODE' ? s.mode === 'read' : s.mode === 'describe';
+          if (menu && !isStudyActive()) {
             if (isBusy(s)) void say(BUSY_MESSAGE);
-            else setGuidedShopping(true);
+            else setFeature('menu');
             break;
           }
           dispatch({ type: a.type });
@@ -194,8 +200,9 @@ export default function App() {
           vibrate('modeChange');
           const next = stepMode(s.mode, a.type === 'NEXT_MODE' ? 1 : -1);
           log.info('mode.change', { from: s.mode, to: next });
-          const hint = next === 'read' ? ' Swipe right for Shopping.' : ' Swipe left for Shopping.';
-          void say(MODE_LABELS[next] + (isStudyActive() ? '' : hint));
+          const hint =
+            next === 'read' ? ' Swipe right for more modes.' : ' Swipe left for more modes.';
+          void say(MODE_LABELS[next] + (isStudyActive() ? '' : '.' + hint));
           break;
         }
         case 'TOGGLE_DETAIL': {
@@ -264,7 +271,7 @@ export default function App() {
           const finished = r.event === 'finish' || r.event === 'skip';
           void say(
             r.message +
-              (finished && !isStudyActive() ? ' Swipe left from Describe for Shopping.' : ''),
+              (finished && !isStudyActive() ? ' Swipe left from Describe for more modes.' : ''),
           );
           break;
         }
@@ -293,6 +300,22 @@ export default function App() {
     },
     [say],
   );
+
+  const available = state.screen === 'main' && !isBusy(state) && !isStudyActive();
+  const closeFeature = () => {
+    setFeature(null);
+    void say(MODE_LABELS[state.mode]);
+  };
+  const chooseMode = (mode: Mode) => {
+    setFeature(null);
+    if (mode !== state.mode) {
+      dispatch({ type: 'NEXT_MODE' }); // two modes: next is the other one
+      log.info('mode.change', { from: state.mode, to: mode });
+    }
+    playCue('modeChange');
+    void say(MODE_LABELS[mode]);
+  };
+  const featureProps = { videoRef, say, settings, close: closeFeature };
 
   const isTutorialIntro =
     state.screen === 'tutorial' && tutorial.state.phase === 'running' && tutorial.state.step === 0;
@@ -328,18 +351,58 @@ export default function App() {
         )}
       </div>
       <Shopping
-        guided={guidedShopping}
+        guided={feature === 'shopping'}
         longPressMs={settings.longPressMs}
-        onGuide={() => setGuidedShopping(true)}
+        onGuide={() => setFeature('shopping')}
         videoRef={videoRef}
-        available={state.screen === 'main' && !isBusy(state) && !isStudyActive()}
+        available={available}
         large={settings.captionSize === 'xlarge'}
         say={say}
-        onClose={() => {
-          setGuidedShopping(false);
-          void say(MODE_LABELS[state.mode]);
-        }}
+        onClose={closeFeature}
       />
+      {available && (
+        <div className="mode-bar">
+          <button
+            type="button"
+            className="shop-open"
+            aria-haspopup="dialog"
+            onClick={() => {
+              unlockSpeech();
+              unlockAudio();
+              unlocked.current = true;
+              setFeature('menu');
+            }}
+          >
+            All modes
+          </button>
+        </div>
+      )}
+      {feature && feature !== 'shopping' && (
+        <FeatureDialog
+          label={feature === 'menu' ? 'Modes' : feature}
+          large={settings.captionSize === 'xlarge'}
+          onClose={closeFeature}
+        >
+          {feature === 'menu' && (
+            <ModesMenu
+              say={say}
+              settings={settings}
+              open={setFeature}
+              setMode={chooseMode}
+              close={closeFeature}
+            />
+          )}
+          {feature === 'find' && <Find {...featureProps} />}
+          {feature === 'compare' && (
+            <Compare
+              videoRef={videoRef}
+              say={say}
+              longPressMs={settings.longPressMs}
+              close={closeFeature}
+            />
+          )}
+        </FeatureDialog>
+      )}
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>

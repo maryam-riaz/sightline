@@ -64,6 +64,7 @@ export const MENU: readonly MenuItem[] = [
   item('highContrast', 'High contrast', [true, false], onOff),
   item('soundCues', 'Sound cues', [true, false], onOff),
   item('haptics', 'Vibration', [true, false], onOff),
+  item('framingHints', 'Extra framing hints', [true, false], onOff),
   { kind: 'action', id: 'replayTutorial', label: 'Replay tutorial' },
 ];
 
@@ -72,7 +73,7 @@ export function wrapIndex(i: number): number {
   return ((i % MENU.length) + MENU.length) % MENU.length;
 }
 
-/** "Speech rate: 1.1 times. 1 of 10." */
+/** "Speech rate: 1.1 times. 1 of 11." */
 export function describeItem(index: number, s: Settings): string {
   const it = MENU[wrapIndex(index)];
   const pos = `${wrapIndex(index) + 1} of ${MENU.length}.`;

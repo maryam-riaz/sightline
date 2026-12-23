@@ -25,9 +25,9 @@ describe('settings menu', () => {
 
 describe('spoken text', () => {
   it('says name, value and position', () => {
-    expect(describeItem(0, s)).toBe('Speech rate: 1.1 times. 1 of 10.');
+    expect(describeItem(0, s)).toBe('Speech rate: 1.1 times. 1 of 11.');
     expect(describeItem(indexOf('Hold time to repeat'), s)).toBe(
-      'Hold time to repeat: 0.6 seconds. 4 of 10.',
+      'Hold time to repeat: 0.6 seconds. 4 of 11.',
     );
     expect(describeItem(indexOf('Caption size'), { ...s, captionSize: 'xlarge' })).toMatch(
       /^Caption size: extra large\./,
@@ -45,7 +45,7 @@ describe('spoken text', () => {
     expect(openMessage(0, single)).toContain('tap to change');
     expect(openMessage(0, single)).not.toContain('double tap');
     expect(describeItem(indexOf('Replay tutorial'), single)).toBe(
-      'Replay tutorial. Tap to start. 10 of 10.',
+      'Replay tutorial. Tap to start. 11 of 11.',
     );
   });
 });
