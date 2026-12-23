@@ -19,6 +19,7 @@ import {
   startCamera,
   toCameraError,
 } from './input/camera';
+import { Shopping } from './features/shopping/Shopping';
 import { useAppGestures } from './input/gestures';
 import {
   BUSY_MESSAGE,
@@ -282,9 +283,7 @@ export default function App() {
   );
 
   const isTutorialIntro =
-    state.screen === 'tutorial' &&
-    tutorial.state.phase === 'running' &&
-    tutorial.state.step === 0;
+    state.screen === 'tutorial' && tutorial.state.phase === 'running' && tutorial.state.step === 0;
   const hasBystanderNotice = isTutorialIntro && state.lastMessage.includes(BYSTANDER_NOTICE);
   const captionText = hasBystanderNotice
     ? state.lastMessage.replace(` ${BYSTANDER_NOTICE}`, '')
@@ -316,6 +315,13 @@ export default function App() {
           )
         )}
       </div>
+      <Shopping
+        videoRef={videoRef}
+        available={state.screen === 'main' && !isBusy(state) && !isStudyActive()}
+        large={settings.captionSize === 'xlarge'}
+        say={say}
+        onClose={() => void say(MODE_LABELS[state.mode])}
+      />
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>

@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '../shared/config';
 import { mockFindResponse } from '../shared/inspectionMock';
-import { inspectImage } from '../src/ai/inspectClient';
+import { inspectImage, inspectPrice } from '../src/ai/inspectClient';
 import handler from './inspect';
 
 const generateContent = vi.hoisted(() => vi.fn());
@@ -160,4 +160,57 @@ describe('Find inspection', () => {
       expect(vi.getTimerCount()).toBe(0);
     },
   );
+});
+
+describe('Shopping price inspection', () => {
+  const price = {
+    requestId: 'price-1',
+    task: 'readPrice',
+    source: 'tag',
+    image: request.image,
+  } as const;
+
+  it.each(['tag', 'receipt'] as const)(
+    'reads a %s through the client and server',
+    async (source) => {
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ outcome: 'readable', printed: '1,250.00', confidence: 'high' }),
+      });
+      vi.mocked(fetch).mockImplementation((_, init) => call(JSON.parse(String(init?.body))));
+      const reply = await inspectPrice({ ...price, source });
+      expect(reply).toMatchObject({ source, printed: '1,250.00', mock: false });
+      const prompt = generateContent.mock.calls[0][0].contents[0].parts[1].text;
+      expect(prompt).toContain(source === 'tag' ? 'selling price' : 'final purchase total');
+    },
+  );
+
+  it.each(['370.50', '3,70', '-50', '0', '9007199254740992', '100 or 200'])(
+    'rejects invalid printed amount %s',
+    async (printed) => {
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ outcome: 'readable', confidence: 'high', printed }),
+      });
+      expect((await call(price)).status).toBe(502);
+    },
+  );
+
+  it.each(['multiple', 'unclear', 'unsupported', 'missing'])(
+    'keeps %s scans out of confirmation',
+    async (outcome) => {
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ outcome, confidence: 'low', printed: null }),
+      });
+      expect(await (await call(price)).json()).toMatchObject({ outcome, printed: null });
+    },
+  );
+
+  it('rejects wrong source and low confidence candidates', async () => {
+    vi.stubEnv('MOCK_AI', 'true');
+    const fixture = await (await call(price)).json();
+    vi.mocked(fetch)
+      .mockResolvedValueOnce(Response.json({ ...fixture, source: 'receipt' }))
+      .mockResolvedValueOnce(Response.json({ ...fixture, confidence: 'low' }));
+    await expect(inspectPrice(price)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+    await expect(inspectPrice(price)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+  });
 });

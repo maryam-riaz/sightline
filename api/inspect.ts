@@ -1,4 +1,11 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node';
+import { z } from 'zod';
+import {
+  PriceRequestSchema,
+  mockPriceResponse,
+  type PriceResponse,
+} from '../shared/priceSchemas.js';
+import { readPrice } from './_lib/price.js';
 import { CONFIG } from '../shared/config.js';
 import { mockFindResponse } from '../shared/inspectionMock.js';
 import { InspectionRequestSchema, type InspectionResponse } from '../shared/inspectionSchemas.js';
@@ -6,6 +13,8 @@ import type { ErrorCode } from '../shared/schemas.js';
 import { findTarget } from './_lib/find.js';
 import { ModelError } from './_lib/gemini.js';
 import { slog } from './_lib/log.js';
+
+const requestSchema = z.discriminatedUnion('task', [InspectionRequestSchema, PriceRequestSchema]);
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   const started = Date.now();
@@ -22,18 +31,37 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   ) {
     return fail(413, 'IMAGE_TOO_LARGE', 'Image too large');
   }
-  const parsed = InspectionRequestSchema.safeParse(req.body);
+  const parsed = requestSchema.safeParse(req.body);
   if (!parsed.success) return fail(400, 'BAD_REQUEST', 'Invalid inspection request');
-  const { task, image, target } = parsed.data;
+  const { task, image } = parsed.data;
   requestId = parsed.data.requestId;
 
   try {
-    let body: InspectionResponse;
+    let body: InspectionResponse | PriceResponse;
     if (process.env.MOCK_AI === 'true') {
-      body = mockFindResponse(requestId, 'visible');
+      body =
+        parsed.data.task === 'readPrice'
+          ? mockPriceResponse(parsed.data)
+          : mockFindResponse(requestId, 'visible');
+    } else if (parsed.data.task === 'readPrice') {
+      const { output, modelMs } = await readPrice(parsed.data);
+      body = {
+        requestId,
+        task: 'readPrice',
+        source: parsed.data.source,
+        ...output,
+        timing: { modelMs, totalMs: 0 },
+        mock: false,
+      };
     } else {
-      const { output, modelMs } = await findTarget(image, target);
-      body = { requestId, task, ...output, timing: { modelMs, totalMs: 0 }, mock: false };
+      const { output, modelMs } = await findTarget(image, parsed.data.target);
+      body = {
+        requestId,
+        task: 'findTarget',
+        ...output,
+        timing: { modelMs, totalMs: 0 },
+        mock: false,
+      };
     }
     body.timing.totalMs = Date.now() - started;
     slog('info', 'inspect.done', { requestId, task, mock: body.mock, ...body.timing });

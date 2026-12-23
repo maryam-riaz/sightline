@@ -1,3 +1,9 @@
+import {
+  PriceRequestSchema,
+  PriceResponseSchema,
+  mockPriceResponse,
+  type PriceRequest,
+} from '../../shared/priceSchemas';
 import { CONFIG } from '../../shared/config';
 import { mockFindResponse } from '../../shared/inspectionMock';
 import {
@@ -27,4 +33,20 @@ export async function inspectImage(input: InspectionRequest): Promise<Inspection
   });
   if (mock) return mockFindResponse(req.requestId, 'visible');
   return postImage('/api/inspect', req, InspectionResponseSchema);
+}
+
+export async function inspectPrice(input: PriceRequest, signal?: AbortSignal) {
+  if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS)
+    throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
+  const parsed = PriceRequestSchema.safeParse(input);
+  if (!parsed.success)
+    throw new DescribeError('BAD_REQUEST', 'Invalid price request', input.requestId);
+  const req = parsed.data;
+  const mock = import.meta.env.VITE_USE_MOCK_API === 'true';
+  log.info('api.request', { requestId: req.requestId, task: req.task, source: req.source, mock });
+  if (mock) return mockPriceResponse(req);
+  const response = await postImage('/api/inspect', req, PriceResponseSchema, signal);
+  if (response.source !== req.source)
+    throw new DescribeError('MODEL_ERROR', 'Unexpected price source', req.requestId);
+  return response;
 }
