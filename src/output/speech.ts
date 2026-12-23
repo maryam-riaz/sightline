@@ -72,6 +72,14 @@ interface Job {
   timer: ReturnType<typeof setTimeout> | null;
 }
 
+let onBlocked: ((blocked: boolean) => void) | undefined;
+export function watchSpeechBlocked(notify: (blocked: boolean) => void) {
+  onBlocked = notify;
+  return () => {
+    if (onBlocked === notify) onBlocked = undefined;
+  };
+}
+
 let lastSpoken = '';
 let nextId = 1;
 let active: Job | null = null;
@@ -228,6 +236,7 @@ function watchVoices(synth: SpeechSynthesis): void {
 // ---------- The queue ----------
 
 export function speak(text: string, opts: SpeakOptions = {}): Promise<void> {
+  onBlocked?.(false);
   lastSpoken = text;
   const interrupt = opts.interrupt ?? true;
   const synth = getSynth();
@@ -381,7 +390,10 @@ function chunkFailed(job: Job, error: string): void {
 
 /** Ends the job being spoken and starts the next queued one. */
 function endJob(job: Job, reason: EndReason): void {
-  if (reason !== 'done') unlocked = false;
+  if (reason !== 'done') {
+    unlocked = false;
+    onBlocked?.(true);
+  }
   settle(job, reason);
   if (!active) startNext();
 }
@@ -510,4 +522,9 @@ export function speechInfo() {
   };
 }
 
-onEveryUserGesture(unlockSpeech);
+onEveryUserGesture((event) => {
+  // A real announcement in this button's click handler must be the first utterance.
+  // A silent unlock just before it can force a delayed cancel-and-restart.
+  if (event.target instanceof Element && event.target.closest('[data-spoken-start]')) return;
+  unlockSpeech();
+});

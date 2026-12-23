@@ -1,7 +1,7 @@
 /**
  * Spoken, interactive tutorial. Owner: Member 3. Pure logic (no React, no DOM); tested in onboarding.test.ts.
  *
- * Plays on first launch (settings.onboarded === false) and from settings → "Replay tutorial".
+ * Offered on each launch and from settings. Returning users can start Describe directly.
  * Each step explains one gesture, then asks the user to try it. The tutorial only moves on when
  * the right gesture is detected; a wrong one is named ("That was a swipe left, not a double tap.
  * Try again: double tap anywhere on the screen."). Practice gestures never trigger the real
@@ -119,7 +119,7 @@ const finished = (s: Settings) =>
 const SKIPPED = 'Tutorial skipped. You can replay it from settings. Describe mode.';
 
 /** Shown on first launch: speech is only allowed after the first touch. */
-export const TAP_TO_START = 'Tap anywhere to start the tutorial.';
+export const TAP_TO_START = 'Tap to start the spoken tutorial.';
 
 export type TutorialState =
   { phase: 'waiting' } | { phase: 'running'; step: number } | { phase: 'done'; skipped: boolean };

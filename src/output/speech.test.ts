@@ -422,3 +422,20 @@ describe('speech recovery', () => {
     expect(await settled(p)).toBe(true);
   });
 });
+
+it('offers a direct retry for a blocked microphone reply and clears it on replay', async () => {
+  const f = fakeSynth();
+  const { speak, watchSpeechBlocked, getLastSpoken } = await load(f.synth);
+  const blocked = vi.fn();
+  const unsubscribe = watchSpeechBlocked(blocked);
+  const first = speak('Read mode');
+  f.fail('not-allowed');
+  await first;
+  expect(blocked).toHaveBeenLastCalledWith(true);
+  const next = speak(getLastSpoken());
+  f.end();
+  await next;
+  expect(f.texts()).toEqual(['Read mode', 'Read mode']);
+  expect(blocked).toHaveBeenLastCalledWith(false);
+  unsubscribe();
+});

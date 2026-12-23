@@ -11,11 +11,11 @@
  */
 const EVENTS = ['pointerup', 'touchend', 'click', 'keydown'] as const;
 
-export function onEveryUserGesture(fn: () => void): void {
+export function onEveryUserGesture(fn: (event: Event) => void): void {
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
-  const run = () => {
+  const run = (event: Event) => {
     try {
-      fn();
+      fn(event);
     } catch {
       /* unlocking audio must never break a gesture */
     }
