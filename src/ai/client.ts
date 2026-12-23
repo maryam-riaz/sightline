@@ -15,6 +15,7 @@
  *  [x] RATE_LIMITED is distinct: a 429 is not retried and the app says "The service is busy. Please
  *      try again in a minute." (formatError in format.read.ts)
  */
+import type { PriceRequest, PriceResponse } from '../../shared/priceSchemas';
 import type { ZodType } from 'zod';
 import type { InspectionRequest, InspectionResponse } from '../../shared/inspectionSchemas';
 import { CONFIG } from '../../shared/config';
@@ -50,8 +51,8 @@ type Attempt<T> =
   | { ok: true; data: T; clientMs: number }
   | { ok: false; error: DescribeError; retryable: boolean; details: Record<string, unknown> };
 
-type ImageRequest = DescribeRequest | InspectionRequest;
-type ImageResponse = DescribeResponse | InspectionResponse;
+type ImageRequest = DescribeRequest | InspectionRequest | PriceRequest;
+type ImageResponse = DescribeResponse | InspectionResponse | PriceResponse;
 
 async function attemptOnce<T extends ImageResponse>(
   url: string,
@@ -142,16 +143,21 @@ export async function postImage<T extends ImageResponse>(
   url: '/api/describe' | '/api/inspect',
   req: ImageRequest,
   schema: ZodType<T>,
+  signal?: AbortSignal,
 ): Promise<T> {
   const started = performance.now();
   // One deadline for the whole call, retry included: the user never waits longer than before.
   const controller = new AbortController();
+  const cancel = () => controller.abort();
+  signal?.addEventListener('abort', cancel, { once: true });
   const timer = setTimeout(() => controller.abort(), CONFIG.REQUEST_TIMEOUT_MS);
   const deadline = Date.now() + CONFIG.REQUEST_TIMEOUT_MS;
 
   try {
     for (let attempt = 1; ; attempt++) {
+      signal?.throwIfAborted();
       const result = await attemptOnce(url, req, schema, controller.signal, started);
+      signal?.throwIfAborted();
       if (result.ok) {
         const { data, clientMs } = result;
         log.info('api.response', {
@@ -187,6 +193,7 @@ export async function postImage<T extends ImageResponse>(
       await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
     }
   } finally {
+    signal?.removeEventListener('abort', cancel);
     clearTimeout(timer);
   }
 }
