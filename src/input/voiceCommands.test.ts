@@ -97,3 +97,46 @@ it('delivers a synchronous startup failure after session registration', () => {
   vi.runAllTimers();
   expect(done).toHaveBeenCalledWith({ kind: 'failed' });
 });
+
+it('releases playback for recognition, then returns to playback before replying', () => {
+  const session = { type: 'playback' };
+  vi.stubGlobal('navigator', { audioSession: session });
+  const stop = vi.fn();
+  Object.assign(mic, { stop });
+  const done = vi.fn();
+  listen(parseCommand, done);
+  expect(session.type).toBe('auto');
+  mic.hear('read');
+  expect(stop).toHaveBeenCalledOnce();
+  expect(mic.abort).not.toHaveBeenCalled();
+  expect(done).not.toHaveBeenCalled();
+  mic.onend();
+  expect(session.type).toBe('playback');
+  expect(done).not.toHaveBeenCalled();
+  vi.advanceTimersByTime(250);
+  expect(done).toHaveBeenCalledWith({ kind: 'heard', value: { type: 'mode', mode: 'read' } });
+});
+it('forces a hung stop to release without delivering a command twice', () => {
+  Object.assign(mic, { stop: vi.fn() });
+  const done = vi.fn();
+  listen(parseName, done);
+  mic.hear('Green tea');
+  vi.advanceTimersByTime(1900);
+  expect(mic.abort).toHaveBeenCalledOnce();
+  mic.onend();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledOnce();
+});
+it('still returns a result when audio session switching is unavailable', () => {
+  vi.stubGlobal('navigator', {
+    get audioSession() {
+      throw Error('unsupported');
+    },
+  });
+  const done = vi.fn();
+  listen(parseCommand, done);
+  mic.hear('Read');
+  mic.onend();
+  vi.runAllTimers();
+  expect(done).toHaveBeenCalledOnce();
+});

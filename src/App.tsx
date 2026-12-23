@@ -1,3 +1,6 @@
+import { createPortal } from 'react-dom';
+import { setAudioMode } from './output/audioSession';
+import { tapWord } from './settings/settings';
 /**
  * App shell: wires gestures → state → capture → API → speech/cues/captions.
  * Shared integration point (built together in Phase 1). Each member wires their own feature's actions;
@@ -61,6 +64,7 @@ import { bindHapticsSetting, vibrate } from './output/haptics';
 import { createSay } from './output/say';
 import {
   getLastSpoken,
+  watchSpeechBlocked,
   restoreSpeechAfterMic,
   speechSupported,
   stopSpeaking,
@@ -78,12 +82,14 @@ export default function App() {
   const settingsMenu = useSettingsMenu();
   const { settings, currentSettings } = settingsMenu;
   const tutorial = useTutorial();
-  // First launch: the tutorial screen. Speech needs a touch first, so the caption asks for one.
+  // Offer an audible start on every fresh launch, preserving the study flow.
   const [state, dispatch] = useReducer(reducer, {
     ...initialState,
     // In a user study the condition (short/detailed) decides, not the setting (Member 3, studyLog.ts).
     detail: (isStudyActive() && getStudySession()?.condition) || settings.defaultDetail,
-    ...(settings.onboarded ? {} : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
+    ...(isStudyActive() && settings.onboarded
+      ? {}
+      : { screen: 'tutorial' as const, lastMessage: TAP_TO_START }),
   });
   // The full-screen mode that is open, if any (src/features/). Describe and Read stay on the main screen.
   const [feature, setFeature] = useState<FeatureId | null>(null);
@@ -318,7 +324,9 @@ export default function App() {
   });
   const debug = isDebugMode();
   // Without speech, captions are the only output left: shown even if turned off (Member 2).
-  const noSpeech = !speechSupported();
+  const [blocked, setBlocked] = useState(false);
+  useEffect(() => watchSpeechBlocked(setBlocked), []);
+  const noSpeech = !speechSupported() || blocked;
 
   // Operator switched the study condition: the app's description length follows it.
   const onStudyCondition = useCallback(
@@ -422,6 +430,22 @@ export default function App() {
   );
   const featureProps = { videoRef, say, settings, close: closeFeature };
 
+  const waiting = state.screen === 'tutorial' && tutorial.state.phase === 'waiting';
+  function begin(tutorialRequested: boolean) {
+    setAudioMode('playback');
+    unlockAudio();
+    unlocked.current = true;
+    if (tutorialRequested) {
+      void say(tutorial.start(currentSettings()).message);
+    } else {
+      dispatch({ type: 'SCREEN', screen: 'main' });
+      void say(
+        'Welcome to Sightline. Describe mode. ' +
+          tapWord(currentSettings()) +
+          ' to describe. Swipe left for All modes.',
+      );
+    }
+  }
   const isTutorialIntro =
     state.screen === 'tutorial' && tutorial.state.phase === 'running' && tutorial.state.step === 0;
   const hasBystanderNotice = isTutorialIntro && state.lastMessage.includes(BYSTANDER_NOTICE);
@@ -432,30 +456,55 @@ export default function App() {
   return (
     <div className={`app ${settings.highContrast ? 'theme-contrast' : ''}`}>
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
-      <div
-        className={isTutorialIntro ? 'surface surface--tutorial-intro' : 'surface'}
-        {...bind()}
-        data-testid="surface"
-      >
-        {state.screen === 'settings' ? (
-          <SettingsScreen settings={settings} index={settingsMenu.index} />
-        ) : (
-          (settings.captions || noSpeech) && (
-            <Captions
-              paged={state.screen === 'main' && !isStudyActive()}
-              size={settings.captionSize}
-              text={captionText}
-              note={hasBystanderNotice ? BYSTANDER_NOTICE : undefined}
-              status={
-                (state.screen === 'tutorial'
-                  ? tutorialStatus(tutorial.state)
-                  : `${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`) +
-                (noSpeech ? ' · no speech' : '')
-              }
-            />
-          )
-        )}
-      </div>
+      {waiting ? (
+        <div className="launch">
+          <button
+            className="launch-main"
+            type="button"
+            data-spoken-start
+            onClick={() => begin(true)}
+          >
+            <span>Sightline</span>
+            <strong>Tap to start the spoken tutorial</strong>
+            <span>Swipe down during the tutorial to skip it.</span>
+          </button>
+          {settings.onboarded && (
+            <button
+              className="launch-direct"
+              type="button"
+              data-spoken-start
+              onClick={() => begin(false)}
+            >
+              Start Describe with speech
+            </button>
+          )}
+        </div>
+      ) : (
+        <div
+          className={isTutorialIntro ? 'surface surface--tutorial-intro' : 'surface'}
+          {...bind()}
+          data-testid="surface"
+        >
+          {state.screen === 'settings' ? (
+            <SettingsScreen settings={settings} index={settingsMenu.index} />
+          ) : (
+            (state.screen === 'tutorial' || settings.captions || noSpeech) && (
+              <Captions
+                paged={state.screen === 'main' && !isStudyActive()}
+                size={settings.captionSize}
+                text={captionText}
+                note={hasBystanderNotice ? BYSTANDER_NOTICE : undefined}
+                status={
+                  (state.screen === 'tutorial'
+                    ? tutorialStatus(tutorial.state)
+                    : `${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`) +
+                  (noSpeech ? ' · no speech' : '')
+                }
+              />
+            )
+          )}
+        </div>
+      )}
       <Shopping
         guided={feature === 'shopping'}
         longPressMs={settings.longPressMs}
@@ -534,9 +583,30 @@ export default function App() {
           cancel={() => listener.current?.cancel()}
         />
       )}
+      {blocked && !listening && (
+        <SpeechRecovery
+          retry={() => {
+            setAudioMode('playback');
+            unlockAudio();
+            void say(getLastSpoken() || state.lastMessage);
+          }}
+        />
+      )}
       <StudyBar onCondition={onStudyCondition} />
       {debug && <DebugPanel />}
       <noscript>Sightline needs JavaScript.</noscript>
     </div>
+  );
+}
+
+// A direct action can re-authorize speech if the browser blocks the automatic reply.
+function SpeechRecovery({ retry }: { retry: () => void }) {
+  // Native modal dialogs make controls outside the dialog inert.
+  const host = document.querySelector('dialog[open]') ?? document.body;
+  return createPortal(
+    <button type="button" className="speech-retry" data-spoken-start onClick={retry}>
+      Tap to restore speech and repeat
+    </button>,
+    host,
   );
 }

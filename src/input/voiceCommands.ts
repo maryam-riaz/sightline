@@ -1,3 +1,4 @@
+import { setAudioMode } from '../output/audioSession';
 /**
  * English voice commands: one short push-to-talk session → one command. Owner: Member 3.
  * Commands do what a gesture or menu item already does, so nothing depends on the microphone.
@@ -68,6 +69,7 @@ interface Recognition {
   onerror: ((e: { error: string }) => void) | null;
   onend: (() => void) | null;
   start(): void;
+  stop?(): void;
   abort(): void;
 }
 type RecognitionClass = new () => Recognition;
@@ -112,6 +114,8 @@ export function listen<T>(
     if (ended) return;
     ended = true;
     clearTimeout(timer);
+    // The browser may still be using the recording route when recognition ends.
+    setAudioMode('playback');
     // Give the device a moment to switch from recording back to playback.
     timer = setTimeout(() => {
       delivered = true;
@@ -123,10 +127,20 @@ export function listen<T>(
     if (pending || ended) return;
     pending = result;
     clearTimeout(timer);
-    // Install the fallback first: abort may synchronously fire error and end.
-    timer = setTimeout(release, END_TIMEOUT_MS);
+    // A final result can precede microphone shutdown. Stop normally first.
+    // Reserve abort for cancellation, errors or an engine that never closes.
+    timer = setTimeout(() => {
+      try {
+        recognition.abort();
+      } catch {
+        /* already stopped */
+      }
+      release();
+    }, END_TIMEOUT_MS);
     try {
-      recognition.abort();
+      if ((result.kind === 'heard' || result.kind === 'unclear') && recognition.stop)
+        recognition.stop();
+      else recognition.abort();
     } catch {
       release();
     }
@@ -154,6 +168,7 @@ export function listen<T>(
     });
   recognition.onend = release;
   try {
+    setAudioMode('auto');
     recognition.start();
   } catch {
     pending = { kind: 'failed' };
