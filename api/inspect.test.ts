@@ -2,7 +2,7 @@ import type { VercelRequest, VercelResponse } from '@vercel/node';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '../shared/config';
 import { mockFindResponse } from '../shared/inspectionMock';
-import { inspectImage, inspectPrice } from '../src/ai/inspectClient';
+import { inspectBanknote, inspectImage, inspectPrice } from '../src/ai/inspectClient';
 import handler from './inspect';
 
 const generateContent = vi.hoisted(() => vi.fn());
@@ -212,5 +212,65 @@ describe('Shopping price inspection', () => {
       .mockResolvedValueOnce(Response.json({ ...fixture, confidence: 'low' }));
     await expect(inspectPrice(price)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
     await expect(inspectPrice(price)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+  });
+});
+
+describe('Pakistani banknotes', () => {
+  const note = { task: 'identifyBanknote', requestId: 'note-1', image: request.image } as const;
+  it.each(['10', '20', '50', '75', '100', '500', '1000', '5000'])(
+    'passes a single clear Rs %s note through both validators',
+    async (denomination) => {
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ outcome: 'readable', confidence: 'high', denomination }),
+      });
+      vi.mocked(fetch).mockImplementation((_, init) => call(JSON.parse(String(init?.body))));
+      await expect(inspectBanknote(note)).resolves.toMatchObject({
+        task: note.task,
+        requestId: note.requestId,
+        mock: false,
+        denomination,
+      });
+      expect(generateContent.mock.calls[0][0].contents[0].parts[1].text).toContain(
+        'Pakistani banknote',
+      );
+    },
+  );
+
+  it.each(['unclear', 'multiple', 'missing', 'unsupported'])(
+    'returns no amount for %s',
+    async (outcome) => {
+      generateContent.mockResolvedValue({
+        text: JSON.stringify({ outcome, confidence: 'low', denomination: null }),
+      });
+      expect(await (await call(note)).json()).toMatchObject({ outcome, denomination: null });
+    },
+  );
+
+  it.each([
+    { denomination: '200' },
+    { denomination: '50', confidence: 'low' },
+    { denomination: '100', outcome: 'multiple' },
+    { denomination: null },
+    { denomination: '10', serial: 'unexpected' },
+  ])('rejects inconsistent or unsafe output %o', async (invalid) => {
+    const result = { outcome: 'readable', confidence: 'high', ...invalid };
+    generateContent.mockResolvedValue({ text: JSON.stringify(result) });
+    expect((await call(note)).status).toBe(502);
+    vi.mocked(fetch).mockResolvedValue(
+      Response.json({
+        requestId: note.requestId,
+        task: note.task,
+        ...result,
+        mock: false,
+        timing: { modelMs: 0, totalMs: 0 },
+      }),
+    );
+    await expect(inspectBanknote(note)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+  });
+
+  it('labels demo results and keeps mock scans local', async () => {
+    vi.stubEnv('VITE_USE_MOCK_API', 'true');
+    await expect(inspectBanknote(note)).resolves.toMatchObject({ mock: true, denomination: '500' });
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

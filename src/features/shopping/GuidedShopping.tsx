@@ -1,9 +1,13 @@
 import { useEffect, useState, type RefObject } from 'react';
-import type { PriceRequest } from '../../../shared/priceSchemas';
 import type { Say } from '../../output/say';
 import { GesturePad } from './GesturePad';
-import { PriceScanner, guidedScanInstructions } from './PriceScanner';
-import { shoppingReducer, summarizePurchase, type ShoppingState } from './money';
+import { type ScanSource, PriceScanner, guidedScanInstructions } from './PriceScanner';
+import {
+  confirmScannedAmount,
+  shoppingReducer,
+  summarizePurchase,
+  type ShoppingState,
+} from './money';
 
 interface Props {
   state: ShoppingState;
@@ -46,7 +50,7 @@ function summary(state: ShoppingState) {
 
 export function GuidedShopping({ state, update, say, longPressMs, videoRef, close }: Props) {
   const [page, setPage] = useState<Page>('menu');
-  const [scan, setScan] = useState<PriceRequest['source'] | null>(null);
+  const [scan, setScan] = useState<ScanSource | null>(null);
   const [index, setIndex] = useState(0);
   const [amount, setAmount] = useState('');
   const [announcement, setAnnouncement] = useState<'full' | 'choice' | 'digits'>('full');
@@ -54,7 +58,7 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
   const { purchase, revision, pending } = state;
   const last = purchase.payments.at(-1);
   const options = [
-    ...(purchase.price === null ? [] : ['Add payment', 'Hear totals']),
+    ...(purchase.price === null ? [] : ['Add payment', 'Scan banknote', 'Hear totals']),
     'Scan price tag',
     'Scan receipt',
     purchase.price === null ? 'Enter price' : 'Edit price',
@@ -69,7 +73,10 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
   const heading = page === 'menu' ? 'Shopping' : entering ? 'Enter ' + page : 'Review';
   let label = selected;
   let prompt = selected + '. ' + navigation;
-  if (page === 'menu' && index === 0) prompt = 'Shopping. ' + summary(state) + ' ' + prompt;
+  if (page === 'menu' && index === 0) {
+    const hint = purchase.price === null ? '' : 'Swipe right to scan a banknote. ';
+    prompt = 'Shopping. ' + summary(state) + ' ' + hint + prompt;
+  }
   if (entering) {
     label = index < 10 ? 'Digit ' + selected : selected;
     prompt =
@@ -160,6 +167,10 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
     if (page === 'reset')
       return finish(shoppingReducer(state, { type: 'reset', revision }), 'New purchase.');
     switch (selected) {
+      case 'Scan banknote':
+        setScan('banknote');
+        void say(guidedScanInstructions('banknote'));
+        break;
       case 'Scan price tag':
       case 'Scan receipt': {
         const source = selected === 'Scan receipt' ? 'receipt' : 'tag';
@@ -201,15 +212,12 @@ export function GuidedShopping({ state, update, say, longPressMs, videoRef, clos
           go('menu', 'Scan cancelled.');
         }}
         onConfirm={(value) => {
-          const proposed = shoppingReducer(state, {
-            type: 'propose',
-            kind: 'price',
-            input: String(value),
-            revision,
-          });
+          const payment = scan === 'banknote';
+          const next = confirmScannedAmount(state, payment ? 'payment' : 'price', value);
+          if (next.error) return finish(next, 'Payment could not be added. Check the total.');
           finish(
-            shoppingReducer(proposed, { type: 'confirm', revision: proposed.revision }),
-            'Price confirmed.',
+            next,
+            payment ? value + ' rupees added. Set this note aside.' : 'Price confirmed.',
           );
         }}
       />

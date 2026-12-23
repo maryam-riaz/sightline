@@ -1,3 +1,4 @@
+import type { BanknoteRequest, BanknoteResponse } from '../../shared/banknoteSchemas';
 /**
  * Frontend client for POST /api/describe. Owner: Member 1 (Gemini backend). Error handling: Member 2.
  * Handles: timeout, one automatic retry, requestId header, response validation, logging, mock mode.
@@ -51,8 +52,8 @@ type Attempt<T> =
   | { ok: true; data: T; clientMs: number }
   | { ok: false; error: DescribeError; retryable: boolean; details: Record<string, unknown> };
 
-type ImageRequest = DescribeRequest | InspectionRequest | PriceRequest;
-type ImageResponse = DescribeResponse | InspectionResponse | PriceResponse;
+type ImageRequest = DescribeRequest | InspectionRequest | PriceRequest | BanknoteRequest;
+type ImageResponse = DescribeResponse | InspectionResponse | PriceResponse | BanknoteResponse;
 
 async function attemptOnce<T extends ImageResponse>(
   url: string,
