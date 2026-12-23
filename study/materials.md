@@ -47,7 +47,7 @@ Instruction: _"Tell me the expiry date on this box."_ Correct = the right month 
 **Keep the sets equal:**
 
 - Expiry date printed clearly (not embossed or on a curved crimp), similar text size.
-- **As little other text as possible.** Read mode currently reads the whole label aloud (about 200 words in a test run), so a busy label makes the task long. The participant may swipe down to stop once they heard the date.
+- **As little other text as possible.** In the short condition Read mode gives the key facts in at most 40 words, with the expiry date near the start; in the detailed condition it reads the whole label aloud (about 200 words on a busy label in a test run), so a busy label makes the task long. The participant may swipe down to stop once they heard the date.
 - Give the product to the participant in the same way each time: placed in their free hand, date side facing **away** from them (they must find the right side by trying).
 - No prescription labels with a person's name on them.
 

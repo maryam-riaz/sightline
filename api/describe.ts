@@ -60,12 +60,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   try {
     let body: DescribeResponse;
+    let droppedObjects = 0;
     if (useMock) {
       body = mockDescribeResponse(requestId, mode, detail);
     } else {
       try {
         const { output, modelMs } = await callGemini(image, mode, detail);
-        body = { requestId, mode, ...output, timing: { modelMs, totalMs: 0 }, mock: false };
+        // Read mode returns no objects, even if the model sends some (Member 2, read-v0.3).
+        const objects = mode === 'read' ? [] : output.objects;
+        droppedObjects = output.objects.length - objects.length;
+        body = {
+          requestId,
+          mode,
+          ...output,
+          objects,
+          timing: { modelMs, totalMs: 0 },
+          mock: false,
+        };
       } catch (err) {
         // Until Gemini is wired up, keep the app usable end to end.
         if (err instanceof ModelError && err.code === 'NOT_IMPLEMENTED') {
@@ -80,6 +91,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       totalMs: body.timing.totalMs,
       modelMs: body.timing.modelMs,
       objects: body.objects.length,
+      droppedObjects,
       confidence: body.confidence,
       imageIssue: body.imageIssue,
       mock: body.mock,

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { GestureName } from '../../shared/events';
 import {
   handleTutorialGesture,
+  PHOTO_NOTICE,
   startTutorial,
   STEPS,
   tutorialStatus,
@@ -117,6 +118,15 @@ describe('tutorial: skipping', () => {
 
   it('the welcome says how to skip', () => {
     expect(WELCOME).toContain('Swipe down at any time to skip');
+  });
+
+  it('the welcome warns about bystanders and says where photos go, before any skip', () => {
+    expect(WELCOME).toContain(PHOTO_NOTICE);
+    expect(PHOTO_NOTICE).toContain('Google Gemini');
+    expect(PHOTO_NOTICE).toContain('other people');
+    // Heard even by a user who skips at the first chance (the skip hint comes last).
+    expect(WELCOME.indexOf(PHOTO_NOTICE)).toBeLessThan(WELCOME.indexOf('Swipe down'));
+    expect(startTutorial(s).message).toContain(PHOTO_NOTICE);
   });
 });
 

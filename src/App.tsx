@@ -6,11 +6,11 @@
  * Everything this file calls is behind an interface owned by one track, so each
  * track can replace its stub without touching this file.
  */
-import { useCallback, useEffect, useReducer, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { AppAction } from '../shared/events';
 import type { Detail } from '../shared/schemas';
 import { describeImage, DescribeError } from './ai/client';
-import { formatError, formatImageIssue, formatResponse } from './ai/format';
+import { formatError, formatImageIssue, formatResponse, isImageAdvice } from './ai/format';
 import { checkFrame } from './ai/imageCheck';
 import {
   CameraError,
@@ -20,15 +20,24 @@ import {
   toCameraError,
 } from './input/camera';
 import { useAppGestures } from './input/gestures';
-import { initialState, isBusy, MODE_LABELS, reducer, stepMode } from './input/modes';
+import {
+  BUSY_MESSAGE,
+  DETAIL_LABELS,
+  initialState,
+  isBusy,
+  MODE_LABELS,
+  reducer,
+  stepMode,
+} from './input/modes';
 import { DebugPanel } from './lib/DebugPanel';
 import { newId } from './lib/ids';
 import { exportLogs, isDebugMode, log } from './lib/logger';
 import { Captions } from './output/Captions';
-import { playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
-import { vibrate } from './output/haptics';
-import { getLastSpoken, speak, stopSpeaking, unlockSpeech } from './output/speech';
-import { TAP_TO_START, tutorialStatus } from './settings/onboarding';
+import { bindCueSetting, playCue, startThinking, stopThinking, unlockAudio } from './output/cues';
+import { bindHapticsSetting, vibrate } from './output/haptics';
+import { createSay } from './output/say';
+import { getLastSpoken, speechSupported, stopSpeaking, unlockSpeech } from './output/speech';
+import { BYSTANDER_NOTICE, TAP_TO_START, tutorialStatus } from './settings/onboarding';
 import { SettingsScreen } from './settings/SettingsScreen';
 import { useSettingsMenu } from './settings/useSettingsMenu';
 import { useTutorial } from './settings/useTutorial';
@@ -54,6 +63,13 @@ export default function App() {
     stateRef.current = state;
   }, [state]);
 
+  // Sound cues and vibration follow the live settings (Member 2, cues.ts / haptics.ts). A getter, not
+  // a value: a change made in settings applies to the very next cue or vibration.
+  useEffect(() => {
+    bindCueSetting(() => currentSettings().soundCues);
+    bindHapticsSetting(() => currentSettings().haptics);
+  }, [currentSettings]);
+
   useEffect(() => {
     // Speech isn't allowed before the first tap, so a camera problem is captioned now
     // and spoken on the first double-tap (capture() retries the camera and speaks the error).
@@ -63,23 +79,24 @@ export default function App() {
       );
   }, []);
 
-  const say = useCallback(
-    (message: string) => {
-      dispatch({ type: 'MESSAGE', message });
-      dispatch({ type: 'STATUS', status: 'speaking' });
-      // currentSettings(): a rate just changed in settings is used for this very sentence.
-      // SPEECH_DONE (not STATUS idle): if a capture started while this was being said,
-      // its 'capturing'/'thinking' status must survive, or isBusy() would allow a second capture.
-      return speak(message, { rate: currentSettings().speechRate }).finally(() =>
-        dispatch({ type: 'SPEECH_DONE' }),
-      );
-    },
+  // Caption + speech + status (Member 2, src/output/say.ts). currentSettings(): a rate just changed in
+  // settings is used for this very sentence. Speech never clears 'capturing'/'thinking' (isBusy() must
+  // keep blocking a second capture), and only the newest message sets the status back to idle.
+  const say = useMemo(
+    () => createSay(dispatch, () => currentSettings().speechRate),
     [currentSettings],
   );
 
   const capture = useCallback(async () => {
     const s = stateRef.current;
-    if (isBusy(s) || !videoRef.current) return;
+    if (!videoRef.current) return;
+    if (isBusy(s)) {
+      // Never silent: say that the last capture is still running. It carries on (Member 2).
+      log.info('action', { type: 'CAPTURE', ignored: 'busy', status: s.status });
+      vibrate('tick');
+      void say(BUSY_MESSAGE);
+      return;
+    }
     const requestId = newId('r');
     const t0 = performance.now();
     log.info('capture.start', { requestId, mode: s.mode, detail: s.detail });
@@ -114,9 +131,14 @@ export default function App() {
       startThinking();
       const res = await describeImage({ image, mode: s.mode, detail: s.detail, requestId });
       stopThinking();
-      playCue('success');
-      vibrate('success');
       const text = formatResponse(res, s.detail);
+      // A photo problem the AI found sounds like one the phone found: error cue, then the advice.
+      // A description that only adds a caution is still an answer: success cue (Member 2).
+      const outcome = isImageAdvice(text) ? 'error' : 'success';
+      playCue(outcome);
+      vibrate(outcome);
+      // The capture is over, so the answer may now show as 'speaking' (say → SPEECH_START).
+      dispatch({ type: 'STATUS', status: 'idle' });
       logStudy('response.spoken', {
         requestId,
         ms: Math.round(performance.now() - t0),
@@ -174,7 +196,8 @@ export default function App() {
             break;
           }
           dispatch({ type: 'TOGGLE_DETAIL' });
-          void say(s.detail === 'short' ? 'Detailed descriptions' : 'Short descriptions');
+          // In the words of the current mode: "Short reading. Key facts only." in Read (Member 2).
+          void say(DETAIL_LABELS[s.mode][s.detail === 'short' ? 'detailed' : 'short']);
           break;
         }
         case 'REPEAT_LAST':
@@ -246,31 +269,48 @@ export default function App() {
     longPressMs: settings.longPressMs,
   });
   const debug = isDebugMode();
+  // Without speech, captions are the only output left: shown even if turned off (Member 2).
+  const noSpeech = !speechSupported();
 
   // Operator switched the study condition: the app's description length follows it.
   const onStudyCondition = useCallback(
     (detail: Detail) => {
       dispatch({ type: 'SET_DETAIL', detail });
-      void say(detail === 'short' ? 'Short descriptions' : 'Detailed descriptions');
+      void say(DETAIL_LABELS[stateRef.current.mode][detail]);
     },
     [say],
   );
 
+  const isTutorialIntro =
+    state.screen === 'tutorial' &&
+    tutorial.state.phase === 'running' &&
+    tutorial.state.step === 0;
+  const hasBystanderNotice = isTutorialIntro && state.lastMessage.includes(BYSTANDER_NOTICE);
+  const captionText = hasBystanderNotice
+    ? state.lastMessage.replace(` ${BYSTANDER_NOTICE}`, '')
+    : state.lastMessage;
+
   return (
     <div className={`app ${settings.highContrast ? 'theme-contrast' : ''}`}>
       <video ref={videoRef} className="camera" playsInline muted autoPlay aria-hidden="true" />
-      <div className="surface" {...bind()} data-testid="surface">
+      <div
+        className={isTutorialIntro ? 'surface surface--tutorial-intro' : 'surface'}
+        {...bind()}
+        data-testid="surface"
+      >
         {state.screen === 'settings' ? (
           <SettingsScreen settings={settings} index={settingsMenu.index} />
         ) : (
-          settings.captions && (
+          (settings.captions || noSpeech) && (
             <Captions
               size={settings.captionSize}
-              text={state.lastMessage}
+              text={captionText}
+              note={hasBystanderNotice ? BYSTANDER_NOTICE : undefined}
               status={
-                state.screen === 'tutorial'
+                (state.screen === 'tutorial'
                   ? tutorialStatus(tutorial.state)
-                  : `${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`
+                  : `${MODE_LABELS[state.mode]} · ${state.detail} · ${state.status}`) +
+                (noSpeech ? ' · no speech' : '')
               }
             />
           )

@@ -53,6 +53,49 @@ describe('callGemini', () => {
     expect(generateContent.mock.calls[0]?.[0].contents[0].parts[1].text).toContain('read the main text');
   });
 
+  // Member 2, read-v0.3: Read copies text, so no variety; Describe keeps the model's default.
+  it('uses temperature 0 in read mode only', async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({ ...VALID, objects: [], text: 'Honey Oat' }),
+    });
+    await callGemini('abc', 'read', 'detailed');
+    expect(generateContent.mock.calls[0]?.[0].config.temperature).toBe(0);
+    generateContent.mockResolvedValue({ text: JSON.stringify(VALID) });
+    await callGemini('abc', 'describe', 'short');
+    expect(generateContent.mock.calls[1]?.[0].config).not.toHaveProperty('temperature');
+  });
+
+  // Member 2, read-v0.5: in Read the photo is judged (imageIssue) before the text is read.
+  it('asks for imageIssue first in read mode only; same fields, same reply', async () => {
+    const READ_ORDER = ['imageIssue', 'summary', 'objects', 'text', 'confidence'];
+    // The model answers in the read order...
+    const { imageIssue, summary, text, confidence } = { ...VALID, text: 'Honey Oat' };
+    const readReply = { imageIssue, summary, objects: [], text, confidence };
+    generateContent.mockResolvedValue({ text: JSON.stringify(readReply) });
+    const { output } = await callGemini('abc', 'read', 'short');
+    generateContent.mockResolvedValue({ text: JSON.stringify(VALID) });
+    await callGemini('abc', 'describe', 'short');
+
+    const read = generateContent.mock.calls[0]?.[0].config.responseJsonSchema;
+    const describeSchema = generateContent.mock.calls[1]?.[0].config.responseJsonSchema;
+    expect(Object.keys(read.properties)).toEqual(READ_ORDER);
+    expect(read.propertyOrdering).toEqual(READ_ORDER);
+    expect(Object.keys(describeSchema.properties)).toEqual([
+      'summary',
+      'objects',
+      'text',
+      'confidence',
+      'imageIssue',
+    ]);
+    expect(describeSchema).not.toHaveProperty('propertyOrdering');
+    // Only the order differs: the same fields, types and required list.
+    expect(read.properties).toEqual(describeSchema.properties);
+    expect(read.required).toEqual(describeSchema.required);
+    // ...and the server's reply is the same as before: same values, same field order.
+    expect(output).toEqual(readReply);
+    expect(Object.keys(output)).toEqual(['summary', 'objects', 'text', 'confidence', 'imageIssue']);
+  });
+
   it('INTERNAL when the key or the model name is missing', async () => {
     delete process.env.GEMINI_API_KEY;
     await expect(callGemini('abc', 'describe', 'short')).rejects.toMatchObject({ code: 'INTERNAL' });

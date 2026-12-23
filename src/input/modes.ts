@@ -31,6 +31,16 @@ export const MODE_LABELS: Record<Mode, string> = {
   read: 'Read mode',
 };
 
+/**
+ * What the app says when the length changes (two-finger tap, or the operator's study condition),
+ * in the words of the current mode. Read mode reads, it doesn't describe: Short gives the key facts
+ * (name, expiry, price, dose), Detailed all the text (DECISIONS.md → Read mode).
+ */
+export const DETAIL_LABELS: Record<Mode, Record<Detail, string>> = {
+  describe: { short: 'Short descriptions', detailed: 'Detailed descriptions' },
+  read: { short: 'Short reading. Key facts only.', detailed: 'Detailed reading. All the text.' },
+};
+
 export const initialState: AppState = {
   mode: 'describe',
   detail: 'short',
@@ -45,6 +55,12 @@ export type StateEvent =
   | { type: 'SET_DETAIL'; detail: Detail }
   | { type: 'TOGGLE_DETAIL' }
   | { type: 'STATUS'; status: Status }
+  /**
+   * Speech started (say() in src/output/say.ts): 'speaking', but NOT while a capture is running.
+   * A mode name or "Still working" said during a capture must keep it busy, or isBusy() would let a
+   * second capture start.
+   */
+  | { type: 'SPEECH_START' }
   /** Speech finished: back to 'idle' ONLY if still 'speaking' (a capture may have started meanwhile). */
   | { type: 'SPEECH_DONE' }
   | { type: 'MESSAGE'; message: string }
@@ -63,6 +79,8 @@ export function reducer(state: AppState, ev: StateEvent): AppState {
       return { ...state, detail: ev.detail };
     case 'STATUS':
       return { ...state, status: ev.status };
+    case 'SPEECH_START':
+      return isBusy(state) ? state : { ...state, status: 'speaking' };
     case 'SPEECH_DONE':
       return state.status === 'speaking' ? { ...state, status: 'idle' } : state;
     case 'MESSAGE':
@@ -72,7 +90,13 @@ export function reducer(state: AppState, ev: StateEvent): AppState {
   }
 }
 
-/** Ignore new captures while one is in flight. */
+/** No new capture while one is in flight (the user hears BUSY_MESSAGE instead). */
 export function isBusy(s: AppState): boolean {
   return s.status === 'capturing' || s.status === 'thinking';
 }
+
+/**
+ * Said when the user asks for a capture while one is still running: the app is never silent.
+ * Same pattern as the error messages (format.read.ts): what is happening, then what to do.
+ */
+export const BUSY_MESSAGE = 'Still working. Please wait.';

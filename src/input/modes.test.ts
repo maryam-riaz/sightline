@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { initialState, isBusy, reducer, stepMode } from './modes';
+import { DETAIL_LABELS, initialState, isBusy, reducer, stepMode } from './modes';
 
 describe('mode state machine', () => {
   it('cycles modes forward and backward', () => {
@@ -30,5 +30,24 @@ describe('mode state machine', () => {
     expect(reducer({ ...initialState, status: 'capturing' }, done).status).toBe('capturing');
     expect(reducer({ ...initialState, status: 'thinking' }, done).status).toBe('thinking');
     expect(reducer({ ...initialState, status: 'error' }, done).status).toBe('error');
+  });
+
+  it('SPEECH_START shows speaking, but never ends a running capture', () => {
+    const start = { type: 'SPEECH_START' } as const;
+    expect(reducer({ ...initialState, status: 'idle' }, start).status).toBe('speaking');
+    expect(reducer({ ...initialState, status: 'error' }, start).status).toBe('speaking');
+    // "Still working" or a mode name said while waiting: the capture must stay busy.
+    expect(reducer({ ...initialState, status: 'capturing' }, start).status).toBe('capturing');
+    expect(reducer({ ...initialState, status: 'thinking' }, start).status).toBe('thinking');
+  });
+
+  it('names the length in the words of the mode (Read reads, it does not describe)', () => {
+    expect(DETAIL_LABELS.describe).toEqual({
+      short: 'Short descriptions',
+      detailed: 'Detailed descriptions',
+    });
+    expect(DETAIL_LABELS.read.short).toBe('Short reading. Key facts only.');
+    expect(DETAIL_LABELS.read.detailed).toBe('Detailed reading. All the text.');
+    for (const label of Object.values(DETAIL_LABELS.read)) expect(label).not.toMatch(/descri/i);
   });
 });
