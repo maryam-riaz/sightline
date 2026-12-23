@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { CONFIG } from '../shared/config';
 import { mockFindResponse } from '../shared/inspectionMock';
 import {
+  inspectClothing,
   inspectProduct,
   inspectBanknote,
   inspectImage,
@@ -315,5 +316,55 @@ describe('Compare inspection', () => {
       vi.fn(async () => other),
     );
     await expect(inspectProduct(req)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+  });
+});
+
+describe('Clothing inspection', () => {
+  const req = {
+    task: 'describeClothing',
+    slot: 'A',
+    requestId: 'r1',
+    image: request.image,
+  } as const;
+  const garment = {
+    itemType: 'shirt',
+    colors: ['blue', 'white'],
+    colorUncertain: false,
+    pattern: 'striped',
+  };
+  it('describes one garment through the client and server', async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({ garment, confidence: 'high', issue: null }),
+    });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => call(JSON.parse(String(init.body)))),
+    );
+    await expect(inspectClothing(req)).resolves.toMatchObject({ garment, slot: 'A', mock: false });
+  });
+  it('rejects invalid colors from the model', async () => {
+    generateContent.mockResolvedValue({
+      text: JSON.stringify({
+        garment: { ...garment, colors: 'blue' },
+        confidence: 'high',
+        issue: null,
+      }),
+    });
+    expect((await call(req)).status).toBe(502);
+  });
+  it('does not accept the other garment response', async () => {
+    vi.stubEnv('MOCK_AI', 'true');
+    const other = await call({ ...req, slot: 'B' });
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => other),
+    );
+    await expect(inspectClothing(req)).rejects.toMatchObject({ code: 'MODEL_ERROR' });
+  });
+  it('offers two local examples without network access', async () => {
+    vi.stubEnv('VITE_USE_MOCK_API', 'true');
+    expect((await inspectClothing(req)).garment.pattern).toBe('striped');
+    expect((await inspectClothing({ ...req, slot: 'B' })).garment.pattern).toBe('plain');
+    expect(fetch).not.toHaveBeenCalled();
   });
 });

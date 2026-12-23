@@ -16,6 +16,7 @@ interface Props {
   say: Say;
   longPressMs: number;
   videoRef: RefObject<HTMLVideoElement | null>;
+  clothing: () => void;
   compare: () => void;
   close: () => void;
 }
@@ -66,6 +67,7 @@ export function GuidedShopping({
   longPressMs,
   videoRef,
   close,
+  clothing,
   compare,
 }: Props) {
   const [page, setPage] = useState<Page>('menu');
@@ -91,6 +93,7 @@ export function GuidedShopping({
     ...(last === undefined ? [] : ['Undo last payment']),
     ...(purchase.price === null ? [] : ['New purchase']),
     'Close Shopping',
+    'Clothing',
     'Compare products',
   ];
   const entering = page === 'price' || page === 'payment' || page === 'change';
@@ -109,7 +112,12 @@ export function GuidedShopping({
         ? ''
         : 'Swipe right to scan a banknote. ';
     prompt =
-      'Shopping. ' + summary(state) + ' ' + hint + prompt + ' Swipe left for Compare products.';
+      'Shopping. ' +
+      summary(state) +
+      ' ' +
+      hint +
+      prompt +
+      ' Swipe left once for Compare products or twice for Clothing.';
   }
   if (entering) {
     label = index < 10 ? 'Digit ' + selected : selected;
@@ -247,6 +255,9 @@ export function GuidedShopping({
         break;
       case 'New purchase':
         go('reset');
+        break;
+      case 'Clothing':
+        clothing();
         break;
       case 'Compare products':
         compare();

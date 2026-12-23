@@ -1,4 +1,10 @@
 import {
+  ClothingRequestSchema,
+  ClothingResponseSchema,
+  mockClothingResponse,
+  type ClothingRequest,
+} from '../../shared/clothingSchemas';
+import {
   ProductRequestSchema,
   ProductResponseSchema,
   mockProductResponse,
@@ -89,5 +95,21 @@ export async function inspectProduct(input: ProductRequest, signal?: AbortSignal
   const result = await postImage('/api/inspect', req, ProductResponseSchema, signal);
   if (result.slot !== req.slot)
     throw new DescribeError('MODEL_ERROR', 'Unexpected product slot', req.requestId);
+  return result;
+}
+
+export async function inspectClothing(input: ClothingRequest, signal?: AbortSignal) {
+  if (input.image.length > CONFIG.MAX_IMAGE_BASE64_CHARS)
+    throw new DescribeError('IMAGE_TOO_LARGE', 'Image too large', input.requestId);
+  const parsed = ClothingRequestSchema.safeParse(input);
+  if (!parsed.success)
+    throw new DescribeError('BAD_REQUEST', 'Invalid clothing request', input.requestId);
+  const req = parsed.data;
+  const mock = import.meta.env.VITE_USE_MOCK_API === 'true';
+  log.info('api.request', { requestId: req.requestId, task: req.task, mock });
+  if (mock) return mockClothingResponse(req);
+  const result = await postImage('/api/inspect', req, ClothingResponseSchema, signal);
+  if (result.slot !== req.slot)
+    throw new DescribeError('MODEL_ERROR', 'Unexpected clothing slot', req.requestId);
   return result;
 }

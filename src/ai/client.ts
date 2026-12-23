@@ -1,3 +1,4 @@
+import type { ClothingRequest, ClothingResponse } from '../../shared/clothingSchemas';
 import type { ProductRequest, ProductResponse } from '../../shared/productSchemas';
 import type { BanknoteRequest, BanknoteResponse } from '../../shared/banknoteSchemas';
 /**
@@ -54,9 +55,19 @@ type Attempt<T> =
   | { ok: false; error: DescribeError; retryable: boolean; details: Record<string, unknown> };
 
 type ImageRequest =
-  DescribeRequest | InspectionRequest | PriceRequest | BanknoteRequest | ProductRequest;
+  | DescribeRequest
+  | InspectionRequest
+  | PriceRequest
+  | BanknoteRequest
+  | ProductRequest
+  | ClothingRequest;
 type ImageResponse =
-  DescribeResponse | InspectionResponse | PriceResponse | BanknoteResponse | ProductResponse;
+  | DescribeResponse
+  | InspectionResponse
+  | PriceResponse
+  | BanknoteResponse
+  | ProductResponse
+  | ClothingResponse;
 
 async function attemptOnce<T extends ImageResponse>(
   url: string,
