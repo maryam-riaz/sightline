@@ -14,6 +14,21 @@ Hierarchical task analysis (HTA): goal → subtasks → steps, with the **feedba
 
 ## Task 1: Describe a scene (Member 1)
 
+**Goal:** Get a spoken overview of what is in front of the camera and locate a useful object, such as a chair.
+
+**Plan:** Choose Describe mode, aim, capture, and listen (steps 1–4). Recover from a failed capture at step 5. Repeat or request more detail at step 6 if needed.
+
+| Step | User action | App feedback | Possible error | Recovery |
+| ---- | ----------- | ------------ | -------------- | -------- |
+| 1 | Open Sightline and select Describe mode. | Describe is the default. Switching modes announces the selected mode. | The app is in Read mode. | Swipe left or right until the app announces “Describe mode”. |
+| 2 | Stand or sit still and point the phone’s rear camera toward the scene. | The app checks the image after capture. | The camera is blocked or aimed away from the object. | Uncover the lens, adjust the phone angle, and try another capture. |
+| 3 | Double-tap anywhere on the main screen and wait. Tap once if single-tap mode is enabled. | The app enters capturing, then thinking. Enabled sound cues give feedback for capture and waiting. Vibration is available on supported devices. | Camera permission is denied, or a response takes too long. | Allow camera access if prompted. If the app reports a timeout, try the capture gesture again. |
+| 4 | Listen for the scene summary and the object’s clock direction relative to the phone. | The description is spoken and shown in captions. Straight ahead is announced as “ahead”. | The chair is missing from the answer or the answer sounds uncertain. | Re-aim toward the likely area, hold the phone steady, and capture again. |
+| 5 | Follow the spoken advice if the image is too dark, blurry, or unclear. | The app suggests turning on a light, holding still, or moving the phone, depending on the issue. | The same issue persists. | Make one adjustment at a time and double-tap after each adjustment. |
+| 6 | Long-press to repeat the last message, or use a two-finger tap for more detail and capture again. | A long-press repeats the last message. A two-finger tap announces the new description length in normal use. | Description length is fixed during a study session. | Repeat the last message or take another photo under the current study condition. |
+
+Phone checks covered live captions, dark-frame rejection and recovery, and speech. Vibration was checked on Android Chrome by Member 2. The timed Find task still needs pilot verification.
+
 ## Task 2: Read a product label (Member 2)
 
 **Goal:** read the expiry date on a food packet. This is the study's Read task (`study/materials.md`, `study/session-script.md`).

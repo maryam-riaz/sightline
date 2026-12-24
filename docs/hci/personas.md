@@ -17,6 +17,22 @@ One persona + one scenario per member, written on Day 4 (see WORK_SPLIT.md). Kee
 
 ## Persona 1: Fully blind adult (Member 1, Describe mode)
 
+_Fictional design persona for the Describe flow. Validation with blind users is pending._
+
+**Name, age, occupation:** Nadia, 32, customer support specialist.
+
+**Vision / other abilities:** Fully blind. She hears phone speech clearly and uses a white cane when moving around unfamiliar spaces.
+
+**Tech experience:** Uses TalkBack on her Android phone every day for messages, maps, and work apps. She is comfortable with gestures and prefers quick, spoken feedback.
+
+**Goals:** Get a quick sense of an unfamiliar indoor space and find useful objects, such as an empty chair, with as little setup as possible.
+
+**Frustrations with current tools:** Camera controls that require visual framing, descriptions that bury useful objects in a long list, and errors that leave her guessing how to retry.
+
+**Illustrative quote:** “Tell me where the chair is, then let me decide what to do.”
+
+**Scenario:** Nadia arrives early for a training session in an unfamiliar meeting room and wants to find an empty chair. She stops inside the doorway, points her phone into the room, and double-taps in Describe mode. She has already learned Sightline’s gestures and uses its self-voicing mode with TalkBack off. Sightline says the picture may be blurry and asks her to hold the phone still. She steadies the phone and double-taps again. This time it describes a meeting table ahead and mentions a chair at 11 o’clock. She long-presses to hear the description again, then uses her cane to check the space before moving.
+
 ## Persona 2: Low-vision older adult reading labels (Member 2, Read mode)
 
 _Proto-persona: built from our assumptions, the proposal (primary and secondary users, the Read task) and published accessibility knowledge, not from interviews. It needs checking with real low-vision users. Our study uses blindfolded sighted participants (`study/session-script.md`), so it can test the Read task but not this persona._

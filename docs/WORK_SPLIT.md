@@ -127,8 +127,8 @@ One person types, the other two review and suggest; swap at each session. Everyo
 5. ✅ **Capture handler and two-finger tap → toggle short/detailed.** Both detail levels were verified through live captions. The spoken confirmation is part of the audio check.
 6. ✅ **Image check on the phone** (`imageCheck.ts`). Brightness and blur are checked before upload. A covered lens showed the too-dark caption and made no API request. Capture recovered after uncovering the lens. Blur thresholds are provisional.
 7. Tune your cues with Member 2: **capture, thinking, success**.
-8. **HCI:** Persona and Describe task analysis drafted locally. Both are pending a separate PR.
-9. ✅ **HCI:** Built the [study analysis script](../study/analysis/README.md) for task time and success, SUS scoring, and charts. Verified it with synthetic data from the app's logger. Confirm the browser export and SUS transcription with Member 3 during the pilot.
+8. ✅ **HCI.** Completed the [Member 1 persona](hci/personas.md#persona-1-fully-blind-adult-member-1-describe-mode) and [Describe task analysis](hci/task-analysis.md#task-1-describe-a-scene-member-1).
+9. ✅ **HCI:** Built the [study analysis script](../study/analysis/README.md) for task time and success, SUS scoring, and charts. Verified it with synthetic study logs and two synthetic browser downloads in opposite condition orders. Confirm real phone exports and SUS transcription with Member 3 during the pilot.
 
 **Phase 2 evidence.** All 20 harness photos returned valid replies in both modes across three runs. Pooled medians were under 3 s, and manual review found sensible directions in 14/20 photos. The covered-lens check and synthetic study analysis passed. Cue tuning and real pilot exports are pending.
 
